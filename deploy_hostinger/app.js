@@ -923,10 +923,12 @@ $('btnLogout').addEventListener('click', () => {
   showToast('Anda keluar. Silakan pilih peran lain.');
 });
 
-$('btnRefresh').addEventListener('click', () => {
-  fetchSia();
-  showToast('Data SIA tersinkronisasi!');
-});
+if ($('btnRefresh')) {
+  $('btnRefresh').addEventListener('click', () => {
+    fetchSia();
+    showToast('Data SIA tersinkronisasi!');
+  });
+}
 
 $('btnToggleSb').addEventListener('click', () => {
   if (window.innerWidth <= 820) {
