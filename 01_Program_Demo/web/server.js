@@ -191,6 +191,7 @@ const server = http.createServer(async (req, res) => {
           dosen: body.dosen !== undefined ? String(body.dosen).trim() : cur.dosen,
           jadwal: body.jadwal !== undefined ? String(body.jadwal).trim() : cur.jadwal,
           status_krs: ['Disetujui', 'Menunggu ACC', 'Ditolak'].includes(body.status_krs) ? body.status_krs : cur.status_krs,
+          disetujui_oleh: body.disetujui_oleh !== undefined ? String(body.disetujui_oleh).trim() : (cur.disetujui_oleh || 'Dosen Wali'),
           nilai_angka: nilaiAngka,
           nilai_huruf: g.huruf,
           bobot: g.bobot,

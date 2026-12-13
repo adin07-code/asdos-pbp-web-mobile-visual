@@ -396,7 +396,7 @@ class SiaDesktopApp(tk.Tk):
         if self.selected_id is None:
             messagebox.showinfo("Info", "Pilih mata kuliah di tabel terlebih dahulu.")
             return
-        self.repo.update_mk(self.selected_id, {"status_krs": "Disetujui"})
+        self.repo.update_mk(self.selected_id, {"status_krs": "Disetujui", "disetujui_oleh": "Operator BAAK (Desktop)"})
         self.refresh_data()
         messagebox.showinfo("KRS Disetujui", "Status KRS berhasil di-ACC! Mahasiswa langsung melihat status 'Disetujui' di Web & Mobile.")
 

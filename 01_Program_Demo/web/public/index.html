@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mini SIA Mahasiswa UMC — Demo Platform Web (PBP)</title>
-  <link rel="stylesheet" href="style.css?v=sia2" />
+  <link rel="stylesheet" href="style.css?v=sia3" />
 </head>
 <body>
   <!-- MODAL SIMULASI LOGIN SSO UMC -->
@@ -35,10 +35,11 @@
       <div class="logo-badge">UMC</div>
       <div>
         <h1>SIA Mahasiswa <span class="tag">Demo Platform Web</span></h1>
-        <p class="subtitle">Studi Kasus Pemrograman Berbasis Platform (Web, Mobile &amp; Visual) — Ala <code>sso.umc.ac.id</code></p>
+        <p class="subtitle">Studi Kasus Pemrograman Berbasis Platform (Web, Mobile &amp; Visual) — Universitas Muhammadiyah Cirebon</p>
       </div>
     </div>
     <div class="topbar-actions">
+      <button id="btnRoleToggle" class="btn btn-role" title="Ganti peran untuk demo persetujuan KRS">Mode: Mahasiswa</button>
       <a href="/asdos/" id="linkAsdos" class="btn btn-outline">Portal AsdosHub</a>
       <a href="/mobile-preview.html" id="linkMobile" class="btn btn-outline" target="_blank">Buka SIA Mobile</a>
       <button id="btnRefresh" class="btn btn-gold">Sinkronkan Data</button>
@@ -135,7 +136,7 @@
         <div class="card">
           <div class="list-header">
             <h2>Daftar Kartu Rencana Studi (KRS)</h2>
-            <span class="hint-text">Status ACC &amp; Nilai dapat diubah dari Desktop Operator BAAK</span>
+            <span id="roleHint" class="hint-text">KRS disetujui oleh <strong>Dosen Wali / BAAK</strong> (klik tombol <em>Mode: Mahasiswa</em> di atas untuk beralih ke Mode Dosen Wali)</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -201,6 +202,6 @@
   </footer>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=sia2"></script>
+  <script src="app.js?v=sia3"></script>
 </body>
 </html>
