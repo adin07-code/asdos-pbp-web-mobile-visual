@@ -5,7 +5,7 @@
  * - GET                         : ambil state AsdosHub (weights, classes, dosen, students, swot, logs)
  * - POST                        : simpan state AsdosHub (persisten penuh)
  * - GET  ?action=sia_full       : ambil seluruh data SIA (users, mata_kuliah, komplain, pengumuman)
- * - POST ?action=login          : autentikasi NIM/NIP/Username + Password Tanggal Lahir
+ * - POST ?action=login          : autentikasi NIM/NIDN/Username + Password Tanggal Lahir
  * - POST ?action=save_user      : tambah / edit akun SIA (semua role)
  * - DELETE ?action=delete_user  : hapus permanen akun mana pun (termasuk Sistem Demo, Dosen, Asdos)
  * - POST ?action=bulk_delete_users : hapus massal permanen akun
@@ -71,7 +71,7 @@ if ($action === 'login' && $method === 'POST') {
         }
     }
     http_response_code(404);
-    echo json_encode(['error' => 'NIM / NIP / Username tidak terdaftar di database SIA.']);
+    echo json_encode(['error' => 'NIM / NIDN / Username tidak terdaftar di database SIA.']);
     exit;
 }
 
@@ -105,7 +105,7 @@ if ($action === 'save_user' && ($method === 'POST' || $method === 'PUT')) {
 
     if ($username === '' || $nama === '' || strlen($password) < 4) {
         http_response_code(400);
-        echo json_encode(['error' => 'NIM/NIP/Username, Nama Lengkap, dan Password (min 4 karakter / DDMMYYYY) wajib diisi.']);
+        echo json_encode(['error' => 'NIM/NIDN/Username, Nama Lengkap, dan Password (min 4 karakter / DDMMYYYY) wajib diisi.']);
         exit;
     }
 
@@ -123,7 +123,7 @@ if ($action === 'save_user' && ($method === 'POST' || $method === 'PUT')) {
         foreach ($users as $i => $u) {
             if ($i !== $found && strtolower((string)($u['username'] ?? '')) === strtolower($username)) {
                 http_response_code(409);
-                echo json_encode(['error' => "NIM/NIP/Username \"$username\" sudah dipakai akun lain."]);
+                echo json_encode(['error' => "NIM/NIDN/Username \"$username\" sudah dipakai akun lain."]);
                 exit;
             }
         }
@@ -143,7 +143,7 @@ if ($action === 'save_user' && ($method === 'POST' || $method === 'PUT')) {
         foreach ($users as $u) {
             if (strtolower((string)($u['username'] ?? '')) === strtolower($username)) {
                 http_response_code(409);
-                echo json_encode(['error' => "NIM/NIP/Username \"$username\" sudah terdaftar."]);
+                echo json_encode(['error' => "NIM/NIDN/Username \"$username\" sudah terdaftar."]);
                 exit;
             }
         }

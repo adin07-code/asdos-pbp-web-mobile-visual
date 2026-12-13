@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIA Akademik UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
   <link rel="icon" type="image/png" href="logo-umc.png" />
-  <link rel="stylesheet" href="style.css?v=umc11" />
+  <link rel="stylesheet" href="style.css?v=umc12" />
 </head>
 <body>
   <!-- ==================== HALAMAN LOGIN & REGISTER BERSIH ==================== -->
@@ -26,9 +26,9 @@
         <div id="authLoginPanel">
           <form id="loginForm" novalidate>
             <div class="form-group">
-              <label for="loginUser">NIM / NIDN / NIP / Username</label>
-              <input type="text" id="loginUser" placeholder="NIM (24/25/26...), NIDN/NIP Dosen, atau Username" autocomplete="username" required />
-              <small class="field-hint" id="loginUserHint">Mahasiswa: NIM (<code>24...</code>/<code>25...</code>/<code>26...</code>) &bull; Dosen: NIDN/NIP &bull; Asdos: Username</small>
+              <label for="loginUser">NIM / NIDN / Username</label>
+              <input type="text" id="loginUser" placeholder="NIM (24/25/26...), NIDN Dosen, atau Username" autocomplete="username" required />
+              <small class="field-hint" id="loginUserHint">Mahasiswa: NIM (<code>24...</code>/<code>25...</code>/<code>26...</code>) &bull; Dosen: NIDN &bull; Asdos: Username</small>
             </div>
             <div class="form-group">
               <label for="loginPass">Password (Tanggal Lahir SIA)</label>
@@ -50,7 +50,7 @@
                 <label for="regRole">Daftar Sebagai</label>
                 <select id="regRole">
                   <option value="mahasiswa">Mahasiswa (NIM)</option>
-                  <option value="dosen">Dosen (NIP)</option>
+                  <option value="dosen">Dosen (NIDN)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -162,6 +162,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=umc11"></script>
+  <script src="app.js?v=umc12"></script>
 </body>
 </html>

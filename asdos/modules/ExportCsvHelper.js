@@ -3,7 +3,7 @@
  * Standar Export Excel (CSV) bersih:
  * - UTF-8 BOM (\uFEFF) agar langsung terbaca rapi di Microsoft Excel Windows/Mac
  * - Proper RFC-4180 quote escaping
- * - Format teks Excel (="...") untuk NIM, NIP, dan Tanggal Lahir (anti notasi ilmiah 2,40E+09 & anti hilang angka 0)
+ * - Format teks Excel (="...") untuk NIM, NIDN, dan Tanggal Lahir (anti notasi ilmiah 2,40E+09 & anti hilang angka 0)
  * - Kolom lengkap & dinamis mengikuti bobot persentase rubrik aktif (tanpa kolom tombol aksi UI)
  * - Penamaan file deskriptif otomatis
  */
@@ -27,7 +27,7 @@ function csvCell(val) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
-/** Paksa Excel memperlakukan kode angka panjang (NIM/NIP/Tanggal Lahir) sebagai teks */
+/** Paksa Excel memperlakukan kode angka panjang (NIM/NIDN/Tanggal Lahir) sebagai teks */
 function excelText(val) {
   const s = String(val ?? '').trim();
   if (!s) return '""';
@@ -113,7 +113,7 @@ export function exportStudentsCsv(students, weights, scopeTag = 'Semua') {
 }
 
 export function exportDosenCsv(dosen, classes, students) {
-  const headers = ['No', 'NIP', 'Nama Lengkap & Gelar', 'Program Studi', 'Bidang Keahlian', 'Tanggal Lahir (SIA)', 'Email', 'Jumlah Kelas', 'Total Mahasiswa'];
+  const headers = ['No', 'NIDN', 'Nama Lengkap & Gelar', 'Program Studi', 'Bidang Keahlian', 'Tanggal Lahir (SIA)', 'Email', 'Jumlah Kelas', 'Total Mahasiswa'];
   const rows = dosen.map((d, idx) => {
     const myClasses = classes.filter((c) => c.dosenNip === d.nip);
     const totalStu = myClasses.reduce((sum, c) => sum + students.filter((s) => String(s.angkatan) === String(c.angkatan) && s.kelas === c.kelas).length, 0);
@@ -133,7 +133,7 @@ export function exportDosenCsv(dosen, classes, students) {
 }
 
 export function exportAccountsCsv(accounts, scopeTag = 'AdminMaster') {
-  const headers = ['No', 'NIM / NIP / Username', 'Nama Lengkap', 'Program Studi', 'Role', 'Angkatan', 'Kelas', 'Tanggal Lahir (SIA)', 'Password', 'Sumber Akun'];
+  const headers = ['No', 'NIM / NIDN / Username', 'Nama Lengkap', 'Program Studi', 'Role', 'Angkatan', 'Kelas', 'Tanggal Lahir (SIA)', 'Password', 'Sumber Akun'];
   const rows = accounts.map((u, idx) => [
     csvCell(idx + 1),
     excelText(u.username),

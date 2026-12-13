@@ -3,7 +3,7 @@
  * Slide-over Drawer ergonomis untuk Tambah/Edit:
  * - Akun Admin Master (Mahasiswa / Dosen / Asdos)
  * - Data Mahasiswa (termasuk nilai rubrik & auto-sync akun)
- * - Data Dosen (berbasis NIP)
+ * - Data Dosen (berbasis NIDN)
  * - Item Analisis SWOT Global
  */
 
@@ -37,13 +37,13 @@ export function renderEntityDrawer(drawerState) {
           <label>Role Akun</label>
           <select name="role" id="drRole">
             <option value="mahasiswa" ${role === 'mahasiswa' ? 'selected' : ''}>Mahasiswa (NIM)</option>
-            <option value="dosen" ${role === 'dosen' ? 'selected' : ''}>Dosen (NIP)</option>
+            <option value="dosen" ${role === 'dosen' ? 'selected' : ''}>Dosen (NIDN)</option>
             <option value="asdos" ${role === 'asdos' ? 'selected' : ''}>Asdos / Operator</option>
           </select>
         </div>
         <div class="fg">
-          <label id="drUsernameLabel">${role === 'dosen' ? 'NIP Dosen (Angka)' : role === 'mahasiswa' ? 'NIM Mahasiswa (Prefix 24/25/26)' : 'Username Asdos / Operator'}</label>
-          <input type="text" name="username" id="drUsername" class="input-mono" value="${escapeHtml(d.username || '')}" placeholder="Contoh: 2505111050 / 198911032018011003" required />
+          <label id="drUsernameLabel">${role === 'dosen' ? 'NIDN Dosen (Angka)' : role === 'mahasiswa' ? 'NIM Mahasiswa (Prefix 24/25/26)' : 'Username Asdos / Operator'}</label>
+          <input type="text" name="username" id="drUsername" class="input-mono" value="${escapeHtml(d.username || '')}" placeholder="Contoh: 2505111050 / 0403118903" required />
           <small class="field-error hidden" id="drUserErr"></small>
         </div>
         <div class="fg">
@@ -164,8 +164,8 @@ export function renderEntityDrawer(drawerState) {
       <form id="drawerForm" novalidate>
         <input type="hidden" name="id" value="${d.id || 0}" />
         <div class="fg">
-          <label>NIP Dosen (Hanya Angka)</label>
-          <input type="text" name="nip" id="drNip" class="input-mono" value="${escapeHtml(d.nip || '')}" placeholder="198805122019031009" required />
+          <label>NIDN Dosen (Hanya Angka)</label>
+          <input type="text" name="nip" id="drNip" class="input-mono" value="${escapeHtml(d.nip || '')}" placeholder="0412058809" required />
           <small class="field-error hidden" id="drUserErr"></small>
         </div>
         <div class="fg">
@@ -281,7 +281,7 @@ export function bindDrawerEvents(root, drawerState, onClose, onSave) {
     drRole.addEventListener('change', () => {
       const lbl = root.querySelector('#drUsernameLabel');
       if (!lbl) return;
-      lbl.textContent = drRole.value === 'dosen' ? 'NIP Dosen (Angka)' : drRole.value === 'mahasiswa' ? 'NIM Mahasiswa (Prefix 24/25/26)' : 'Username Asdos / Operator';
+      lbl.textContent = drRole.value === 'dosen' ? 'NIDN Dosen (Angka)' : drRole.value === 'mahasiswa' ? 'NIM Mahasiswa (Prefix 24/25/26)' : 'Username Asdos / Operator';
     });
   }
   if (drUser && drAng) {
@@ -319,7 +319,7 @@ export function bindDrawerEvents(root, drawerState, onClose, onSave) {
         }
         if (data.role === 'dosen' && !/^\d{8,}$/.test(u)) {
           if (errEl) {
-            errEl.textContent = 'NIP Dosen harus berupa angka (minimal 8 digit).';
+            errEl.textContent = 'NIDN Dosen harus berupa angka (minimal 8 digit).';
             errEl.classList.remove('hidden');
           }
           return;
@@ -334,7 +334,7 @@ export function bindDrawerEvents(root, drawerState, onClose, onSave) {
       }
       if (drawerState.kind === 'dosen' && !/^\d{8,}$/.test(String(data.nip || '').trim())) {
         if (errEl) {
-          errEl.textContent = 'NIP Dosen harus berupa angka (minimal 8 digit).';
+          errEl.textContent = 'NIDN Dosen harus berupa angka (minimal 8 digit).';
           errEl.classList.remove('hidden');
         }
         return;

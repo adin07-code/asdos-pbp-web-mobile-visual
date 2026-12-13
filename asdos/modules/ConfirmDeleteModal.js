@@ -1,7 +1,7 @@
 /**
  * ConfirmDeleteModal.js
  * Modal konfirmasi destruktif (hapus akun tunggal, hapus massal, hapus entitas, reset demo).
- * Menampilkan Nama, NIM/NIP, Role, serta peringatan khusus bila menghapus akun yang sedang dipakai login.
+ * Menampilkan Nama, NIM/NIDN, Role, serta peringatan khusus bila menghapus akun yang sedang dipakai login.
  */
 
 import { escapeHtml } from './GradeCalculationHelper.js';
