@@ -112,10 +112,12 @@ function enterPortal() {
   if (!currentUser) {
     $('loginScreen').classList.remove('hidden');
     $('appShell').classList.add('hidden');
+    if ($('mobileBottomNav')) $('mobileBottomNav').classList.add('hidden');
     return;
   }
   $('loginScreen').classList.add('hidden');
   $('appShell').classList.remove('hidden');
+  if ($('mobileBottomNav')) $('mobileBottomNav').classList.remove('hidden');
   updateClock();
 
   const initials = (currentUser.nama || 'AN').split(' ').slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
@@ -142,7 +144,32 @@ function renderSidebar() {
         </button>`
       )
       .join('');
+
+  const bnav = $('mobileBottomNav');
+  if (bnav) {
+    const shortLbl = (txt) => txt.split(' ')[0].replace(/&/g, '');
+    const top4 = menus.slice(0, 4);
+    bnav.innerHTML =
+      top4
+        .map(
+          (m) => `
+          <button type="button" class="mbn-item ${currentPage === m.id ? 'active' : ''}" onclick="navigateTo('${m.id}')">
+            <span class="mbn-ico">${m.ico}</span>
+            <span class="mbn-lbl">${shortLbl(m.label)}</span>
+          </button>`
+        )
+        .join('') +
+      `<button type="button" class="mbn-item" onclick="toggleMobileDrawer()">
+        <span class="mbn-ico">☰</span>
+        <span class="mbn-lbl">Menu</span>
+      </button>`;
+  }
 }
+
+window.toggleMobileDrawer = () => {
+  const isOpen = $('sidebar').classList.toggle('open');
+  if ($('sbBackdrop')) $('sbBackdrop').classList.toggle('hidden', !isOpen);
+};
 
 window.closeMobileSidebar = () => {
   $('sidebar').classList.remove('open');
