@@ -941,23 +941,87 @@ $('authTabReg').addEventListener('click', () => {
   $('authLoginPanel').classList.add('hidden');
 });
 
+$('btnToggleLoginPass')?.addEventListener('click', () => {
+  const inp = $('loginPass');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('btnToggleLoginPass').textContent = show ? 'Sembunyikan' : 'Tampilkan';
+});
+
+$('btnToggleRegPass')?.addEventListener('click', () => {
+  const inp = $('regPass');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('btnToggleRegPass').textContent = show ? 'Tutup' : 'Lihat';
+});
+
+function validateRegIdentity() {
+  const role = $('regRole').value;
+  const val = $('regUser').value.trim();
+  const errEl = $('regUserErr');
+  errEl.classList.add('hidden');
+  if (!val) return true;
+  if (role === 'mahasiswa') {
+    if (!/^\d+$/.test(val)) {
+      errEl.textContent = 'NIM Mahasiswa hanya boleh berisi angka.';
+      errEl.classList.remove('hidden');
+      return false;
+    }
+    if (!/^(24|25|26)/.test(val)) {
+      errEl.textContent = 'NIM harus diawali prefix angkatan 24, 25, atau 26.';
+      errEl.classList.remove('hidden');
+      return false;
+    }
+  } else if (role === 'dosen') {
+    if (!/^\d{8,}$/.test(val)) {
+      errEl.textContent = 'NIP Dosen harus berupa angka (minimal 8 digit).';
+      errEl.classList.remove('hidden');
+      return false;
+    }
+  }
+  return true;
+}
+
+$('regRole')?.addEventListener('change', () => {
+  const isDosen = $('regRole').value === 'dosen';
+  if ($('regUserLabel')) $('regUserLabel').textContent = isDosen ? 'NIP Dosen (Angka)' : 'NIM (Prefix 24 / 25 / 26)';
+  $('regUser').placeholder = isDosen ? 'Contoh: 198805122019031009' : 'Contoh: 2505111099';
+  validateRegIdentity();
+});
+$('regUser')?.addEventListener('input', validateRegIdentity);
+
 $('loginForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  performLogin($('loginUser').value.trim(), $('loginPass').value);
+  const u = $('loginUser').value.trim();
+  const p = $('loginPass').value.trim();
+  if (!u || !p) {
+    $('loginError').textContent = 'NIM / NIP / Username dan Password (Tanggal Lahir DDMMYYYY) wajib diisi.';
+    $('loginError').classList.remove('hidden');
+    return;
+  }
+  performLogin(u, p);
 });
 
 $('registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('regError').classList.add('hidden');
+  if (!validateRegIdentity()) return;
+  const u = $('regUser').value.trim();
+  const p = $('regPass').value.trim();
+  if (!u || !$('regNama').value.trim() || p.length < 4) {
+    $('regError').textContent = 'Identitas (NIM/NIP), Nama Lengkap, dan Password Tanggal Lahir (min 4 karakter) wajib diisi.';
+    $('regError').classList.remove('hidden');
+    return;
+  }
   const res = await fetch(API_REGISTER, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       role: $('regRole').value,
-      username: $('regUser').value.trim(),
+      username: u,
       nama: $('regNama').value.trim(),
       prodi: $('regProdi').value.trim(),
-      password: $('regPass').value,
+      password: p,
     }),
   });
   const json = await res.json();

@@ -75,6 +75,16 @@ body {
   background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
   border-radius: 8px; padding: 8px 11px; font-size: 0.82rem; margin-bottom: 12px;
 }
+.field-hint { display: block; margin-top: 4px; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+.field-hint code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 0.72rem; color: #334155; }
+.field-error { display: block; margin-top: 4px; font-size: 0.74rem; color: #b91c1c; font-weight: 600; }
+.pw-input-wrap { position: relative; display: flex; align-items: center; }
+.pw-input-wrap input { padding-right: 84px; }
+.pw-toggle-btn {
+  position: absolute; right: 6px; border: none; background: #f1f5f9; color: #334155;
+  font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+}
+.pw-toggle-btn:hover { background: #e2e8f0; }
 .login-extra-links {
   margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
   text-align: center; font-size: 0.83rem;
