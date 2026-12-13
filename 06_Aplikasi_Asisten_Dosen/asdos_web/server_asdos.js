@@ -119,12 +119,41 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/state' && req.method === 'GET') {
+    const action = urlObj.searchParams.get('action');
+    if (action === 'sia_full') {
+      const sia = fs.existsSync(SIA_FILE) ? JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8')) : { users: [], mata_kuliah: [], komplain: [] };
+      return sendJSON(res, 200, sia);
+    }
     return sendJSON(res, 200, readDB());
   }
 
   if (pathname === '/api/state' && (req.method === 'POST' || req.method === 'PUT')) {
     try {
+      const action = urlObj.searchParams.get('action');
       const body = await parseBody(req);
+      if (action === 'save_user') {
+        const sia = JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8'));
+        const users = sia.users || [];
+        const username = String(body.username || '').trim();
+        const nama = String(body.nama || '').trim();
+        const password = String(body.password || '').trim();
+        const role = ['mahasiswa', 'dosen', 'asdos'].includes(body.role) ? body.role : 'mahasiswa';
+        const prodi = String(body.prodi || 'S1 Teknik Informatika').trim();
+        const semester = Number(body.semester || (role === 'mahasiswa' ? 7 : 0));
+        if (!username || !nama || password.length < 4) return sendJSON(res, 400, { error: 'Username, Nama, dan Password (min 4) wajib diisi.' });
+        if (Number(body.id) > 0) {
+          const idx = users.findIndex((u) => u.id === Number(body.id));
+          if (idx === -1) return sendJSON(res, 404, { error: 'Akun tidak ditemukan.' });
+          Object.assign(users[idx], { username, nama, password, role, prodi, semester });
+        } else {
+          if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) return sendJSON(res, 409, { error: `Username "${username}" sudah ada.` });
+          const nextId = users.length ? Math.max(...users.map((u) => u.id)) + 1 : 1;
+          users.push({ id: nextId, username, password, role, nama, prodi, semester, dibuat_oleh: 'AsdosHub (Operator)' });
+        }
+        sia.users = users;
+        fs.writeFileSync(SIA_FILE, JSON.stringify(sia, null, 2), 'utf-8');
+        return sendJSON(res, 200, { status: 'ok', message: `Akun ${username} tersimpan!`, users });
+      }
       if (!body || !Array.isArray(body.students) || !Array.isArray(body.logs)) {
         return sendJSON(res, 400, { error: 'Struktur database tidak valid.' });
       }
@@ -133,6 +162,15 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       return sendJSON(res, 400, { error: e.message });
     }
+  }
+
+  if (pathname === '/api/state' && req.method === 'DELETE' && urlObj.searchParams.get('action') === 'delete_user') {
+    const id = Number(urlObj.searchParams.get('id'));
+    if ([1, 2, 3].includes(id)) return sendJSON(res, 400, { error: '3 akun utama tidak dapat dihapus.' });
+    const sia = JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8'));
+    sia.users = (sia.users || []).filter((u) => u.id !== id);
+    fs.writeFileSync(SIA_FILE, JSON.stringify(sia, null, 2), 'utf-8');
+    return sendJSON(res, 200, { status: 'ok', message: 'Akun dihapus.' });
   }
 
   let safe = pathname === '/' ? '/index.html' : pathname;

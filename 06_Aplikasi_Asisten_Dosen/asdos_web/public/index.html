@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AsdosHub PBP — Portal Manajemen Asisten Dosen</title>
-  <link rel="stylesheet" href="style.css?v=umc3" />
+  <link rel="stylesheet" href="style.css?v=umc4" />
 </head>
 <body>
   <header class="topbar no-print">
@@ -27,6 +27,7 @@
     <button class="tab-btn" data-tab="students">Mahasiswa &amp; Presensi</button>
     <button class="tab-btn" data-tab="grading">Penilaian &amp; Rubrik</button>
     <button class="tab-btn" data-tab="logs">Berita Acara &amp; Kendala</button>
+    <button class="tab-btn" data-tab="accounts">Akun &amp; Data SIA</button>
     <button class="tab-btn" data-tab="report">Pratinjau Laporan A4</button>
   </nav>
 
@@ -280,7 +281,122 @@
       </div>
     </section>
 
-    <!-- TAB 5: PRATINJAU & CETAK LAPORAN A4 -->
+    <!-- TAB 5: AKUN & DATABASE SIA -->
+    <section id="tab-accounts" class="tab-panel no-print">
+      <div class="kpi-grid" style="margin-bottom:18px;">
+        <div class="kpi-card border-navy"><span>Total Akun SIA</span><strong id="siaKpiTotal">0</strong><small>Tersinkron real-time</small></div>
+        <div class="kpi-card border-blue"><span>Akun Mahasiswa</span><strong id="siaKpiMhs">0</strong><small>Login Web &amp; Mobile</small></div>
+        <div class="kpi-card border-purple"><span>Akun Dosen</span><strong id="siaKpiDosen">0</strong><small>ACC KRS &amp; Input Nilai</small></div>
+        <div class="kpi-card border-teal"><span>Akun Asdos</span><strong id="siaKpiAsdos">0</strong><small>Verifikator &amp; Operator</small></div>
+        <div class="kpi-card border-amber"><span>MK &amp; Tiket SIA</span><strong id="siaKpiData">0 / 0</strong><small>KRS-KHS / Komplain</small></div>
+      </div>
+
+      <div class="two-col asymmetric" style="margin-bottom:18px;">
+        <div class="card">
+          <h2 id="siaUserFormTitle">Buat Akun SIA Baru</h2>
+          <form id="siaUserForm">
+            <input type="hidden" id="suId" />
+            <div class="row-2">
+              <div class="fg">
+                <label>Role / Peran</label>
+                <select id="suRole">
+                  <option value="mahasiswa">Mahasiswa</option>
+                  <option value="dosen">Dosen</option>
+                  <option value="asdos">Asdos (Operator)</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>NIM / Username</label>
+                <input type="text" id="suUsername" placeholder="Misal: 230101010" required />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Nama Lengkap</label>
+              <input type="text" id="suNama" placeholder="Nama lengkap..." required />
+            </div>
+            <div class="row-2">
+              <div class="fg">
+                <label>Prodi / Unit</label>
+                <input type="text" id="suProdi" value="S1 Teknik Informatika" required />
+              </div>
+              <div class="fg">
+                <label>Semester</label>
+                <input type="number" id="suSem" value="7" min="0" max="14" />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Password Akun (min 4 karakter)</label>
+              <input type="text" id="suPassword" value="umc123" minlength="4" required />
+            </div>
+            <div class="row-2">
+              <button type="submit" class="btn btn-primary full">Simpan Akun SIA</button>
+              <button type="button" id="btnCancelSiaUser" class="btn btn-ghost full hidden">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Database Seluruh Akun SIA</h2>
+            <div class="inline-controls" style="flex-wrap:wrap;">
+              <input type="text" id="searchSiaUser" placeholder="Cari NIM / Nama..." style="width:165px;" />
+              <select id="filterSiaRole">
+                <option value="Semua">Semua Role</option>
+                <option value="mahasiswa">Mahasiswa</option>
+                <option value="dosen">Dosen</option>
+                <option value="asdos">Asdos</option>
+              </select>
+              <button type="button" id="btnTogglePw" class="btn btn-ghost btn-sm">👁 Tampilkan Password</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NIM / Username</th>
+                  <th>Nama &amp; Prodi</th>
+                  <th>Role</th>
+                  <th>Password</th>
+                  <th>Sumber</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="siaUsersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Data Mata Kuliah KRS &amp; KHS (Live SIA)</h2>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="loadSiaFull(true)">Refresh Data SIA</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Mata Kuliah</th>
+                  <th>SKS</th>
+                  <th>Status KRS</th>
+                  <th>Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="siaMkTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Data Tiket Komplain &amp; Perbaikan (Live SIA)</h2>
+          <div id="siaKomplainTableBody" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PRATINJAU & CETAK LAPORAN A4 -->
     <section id="tab-report" class="tab-panel print-area">
       <div class="a4-sheet">
         <div class="a4-header">
@@ -359,6 +475,6 @@
   </main>
 
   <div id="toast" class="toast hidden no-print"></div>
-  <script src="app.js?v=umc3"></script>
+  <script src="app.js?v=umc4"></script>
 </body>
 </html>

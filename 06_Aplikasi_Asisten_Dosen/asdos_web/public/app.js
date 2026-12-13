@@ -4,6 +4,8 @@ const STORAGE_KEY = 'asdoshub_pbp_state_v1';
 const ENDPOINTS = ['api.php', '/api/state'];
 let activeEndpoint = null;
 let state = { meta: {}, students: [], logs: [] };
+let siaFull = { users: [], mata_kuliah: [], komplain: [], pengumuman: [] };
+let showPasswords = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -49,6 +51,7 @@ async function loadState() {
           activeEndpoint = ep;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
+          loadSiaFull(false);
           return;
         }
       }
@@ -70,6 +73,7 @@ async function saveState(msg = 'Perubahan tersimpan.') {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(state),
       });
+      loadSiaFull(false);
     } catch (_) {}
   }
   renderAll();
@@ -275,7 +279,127 @@ function renderAll() {
   renderGrading();
   renderLogs();
   renderReportA4();
+  renderSiaAccountsTab();
 }
+
+async function loadSiaFull(notify) {
+  if (!activeEndpoint) return;
+  try {
+    const res = await fetch(`${activeEndpoint}?action=sia_full`);
+    if (res.ok) {
+      siaFull = await res.json();
+      renderSiaAccountsTab();
+      if (notify) showToast('Database akun & data SIA diperbarui!');
+    }
+  } catch (_) {}
+}
+window.loadSiaFull = loadSiaFull;
+
+function renderSiaAccountsTab() {
+  const users = siaFull.users || [];
+  const mks = siaFull.mata_kuliah || [];
+  const komp = siaFull.komplain || [];
+
+  if (!$('siaKpiTotal')) return;
+  $('siaKpiTotal').textContent = users.length;
+  $('siaKpiMhs').textContent = users.filter((u) => u.role === 'mahasiswa').length;
+  $('siaKpiDosen').textContent = users.filter((u) => u.role === 'dosen').length;
+  $('siaKpiAsdos').textContent = users.filter((u) => u.role === 'asdos').length;
+  $('siaKpiData').textContent = `${mks.length} / ${komp.length}`;
+
+  const q = ($('searchSiaUser').value || '').trim().toLowerCase();
+  const fr = $('filterSiaRole').value || 'Semua';
+  const filtered = users.filter((u) => {
+    const matchRole = fr === 'Semua' || u.role === fr;
+    const matchQ = !q || String(u.username).toLowerCase().includes(q) || String(u.nama).toLowerCase().includes(q);
+    return matchRole && matchQ;
+  });
+
+  $('siaUsersTableBody').innerHTML = filtered
+    .map((u) => {
+      const rCls = u.role === 'dosen' ? 'b-blue' : u.role === 'asdos' ? 'b-warn' : 'b-ok';
+      const pwDisplay = showPasswords ? `<code>${u.password || '-'}</code>` : '<code>••••••</code>';
+      const safeUname = String(u.username || '').replace(/'/g, "\\'");
+      const delBtn = [1, 2, 3].includes(u.id)
+        ? ''
+        : `<button class="btn btn-danger btn-sm" onclick="deleteSiaUser(${u.id}, '${safeUname}')">Hapus</button>`;
+      return `
+        <tr>
+          <td><strong>${u.username}</strong></td>
+          <td><strong>${u.nama}</strong><br/><small style="color:#64748b;">${u.prodi || '-'}${u.semester ? ' • Sem. ' + u.semester : ''}</small></td>
+          <td><span class="badge ${rCls}">${String(u.role || '').toUpperCase()}</span></td>
+          <td>${pwDisplay}</td>
+          <td><small>${u.dibuat_oleh || '-'}</small></td>
+          <td>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="editSiaUser(${u.id})">Edit</button>
+              ${delBtn}
+            </div>
+          </td>
+        </tr>`;
+    })
+    .join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tidak ada akun yang cocok.</td></tr>';
+
+  $('siaMkTableBody').innerHTML = mks
+    .map((m) => {
+      const stCls = m.status_krs === 'Disetujui' ? 'b-ok' : m.status_krs === 'Ditolak' ? 'b-risk' : 'b-warn';
+      return `
+        <tr>
+          <td><strong>${m.kode}</strong></td>
+          <td><strong>${m.nama}</strong><br/><small style="color:#64748b;">${m.dosen || '-'}</small></td>
+          <td>${m.sks}</td>
+          <td><span class="badge ${stCls}">${m.status_krs}</span></td>
+          <td><strong>${m.nilai_angka}</strong> (${m.nilai_huruf})</td>
+        </tr>`;
+    })
+    .join('');
+
+  $('siaKomplainTableBody').innerHTML = komp
+    .map(
+      (k) => `
+      <div class="log-card">
+        <div class="log-card-top">
+          <span>#${k.id} [${k.kode_mk}] ${k.kategori}</span>
+          <span class="badge ${String(k.status).startsWith('Selesai') ? 'b-ok' : 'b-warn'}">${k.status}</span>
+        </div>
+        <div class="log-meta">Pengaju: <strong>${k.pengaju}</strong> &bull; ${k.tanggal}</div>
+        <div style="font-size:.82rem;">${k.deskripsi}</div>
+      </div>`
+    )
+    .join('') || '<p class="muted">Belum ada tiket komplain.</p>';
+}
+
+window.editSiaUser = (id) => {
+  const u = (siaFull.users || []).find((x) => x.id === id);
+  if (!u) return;
+  $('suId').value = u.id;
+  $('suRole').value = u.role || 'mahasiswa';
+  $('suUsername').value = u.username || '';
+  $('suNama').value = u.nama || '';
+  $('suProdi').value = u.prodi || 'S1 Teknik Informatika';
+  $('suSem').value = u.semester || 0;
+  $('suPassword').value = u.password || '';
+  $('siaUserFormTitle').textContent = `Edit / Reset Akun: ${u.username}`;
+  $('btnCancelSiaUser').classList.remove('hidden');
+};
+
+function resetSiaUserForm() {
+  $('siaUserForm').reset();
+  $('suId').value = '';
+  $('suProdi').value = 'S1 Teknik Informatika';
+  $('suSem').value = '7';
+  $('suPassword').value = 'umc123';
+  $('siaUserFormTitle').textContent = 'Buat Akun SIA Baru';
+  $('btnCancelSiaUser').classList.add('hidden');
+}
+
+window.deleteSiaUser = async (id, uname) => {
+  if (!confirm(`Hapus akun SIA "${uname}"?`)) return;
+  const res = await fetch(`${activeEndpoint}?action=delete_user&id=${id}`, { method: 'DELETE' });
+  const json = await res.json();
+  showToast(json.message || json.error || 'Selesai');
+  loadSiaFull(false);
+};
 
 // Actions
 window.setAttendance = (stuId, pert, val) => {
@@ -366,6 +490,7 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
     btn.classList.add('active');
     $(`tab-${btn.dataset.tab}`).classList.add('active');
+    if (btn.dataset.tab === 'accounts') loadSiaFull(false);
   });
 });
 
@@ -439,6 +564,42 @@ $('btnExportCSV').addEventListener('click', exportCSV);
 $('btnPrintA4').addEventListener('click', () => {
   document.querySelector('[data-tab="report"]').click();
   setTimeout(() => window.print(), 180);
+});
+
+$('btnTogglePw').addEventListener('click', () => {
+  showPasswords = !showPasswords;
+  $('btnTogglePw').textContent = showPasswords ? '🙈 Sembunyikan Password' : '👁 Tampilkan Password';
+  renderSiaAccountsTab();
+});
+$('searchSiaUser').addEventListener('input', renderSiaAccountsTab);
+$('filterSiaRole').addEventListener('change', renderSiaAccountsTab);
+$('btnCancelSiaUser').addEventListener('click', resetSiaUserForm);
+
+$('siaUserForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeEndpoint) return;
+  const payload = {
+    id: Number($('suId').value || 0),
+    role: $('suRole').value,
+    username: $('suUsername').value.trim(),
+    nama: $('suNama').value.trim(),
+    prodi: $('suProdi').value.trim(),
+    semester: Number($('suSem').value || 0),
+    password: $('suPassword').value.trim(),
+  };
+  const res = await fetch(`${activeEndpoint}?action=save_user`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    showToast(json.error || 'Gagal menyimpan akun.');
+    return;
+  }
+  resetSiaUserForm();
+  showToast(json.message || 'Akun SIA tersimpan!');
+  loadState();
 });
 
 updateRubricPreview();
