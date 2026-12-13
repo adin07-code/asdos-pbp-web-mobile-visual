@@ -8,14 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=v2_1" />
+  <link rel="stylesheet" href="style.css?v=v2_2" />
 </head>
 <body>
-  <!-- LOGIN VIEW -->
-  <div id="loginRoot" class="no-print hidden"></div>
-
-  <!-- MAIN ACADEMIC DASHBOARD SHELL -->
-  <div id="appShell" class="app-shell no-print hidden">
+  <!-- MAIN ACADEMIC DASHBOARD SHELL (KHUSUS ASDOS / OPERATOR) -->
+  <div id="appShell" class="app-shell no-print">
     <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
 
     <aside id="sidebar" class="sidebar" aria-label="Navigasi Portal Asdos">
@@ -35,8 +32,7 @@
       <div class="sb-foot">
         <div class="sb-user-card" id="sbUserCard"></div>
         <div class="sb-foot-actions">
-          <a href="../" class="btn btn-outline btn-xs full" style="justify-content:center;">Portal SIA Utama &nearr;</a>
-          <button type="button" id="btnLogout" class="btn btn-ghost btn-xs full" style="justify-content:center;">Keluar Akun</button>
+          <a href="../" class="btn btn-outline btn-xs full" style="justify-content:center;">Portal Login SIA (Mhs &amp; Dosen) &nearr;</a>
         </div>
       </div>
     </aside>
@@ -107,6 +103,6 @@
   <!-- TOAST -->
   <div id="toast" class="toast no-print hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=v2_1"></script>
+  <script type="module" src="app.js?v=v2_2"></script>
 </body>
 </html>

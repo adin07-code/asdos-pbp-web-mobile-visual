@@ -22,7 +22,6 @@ import {
   escapeHtml,
 } from './modules/GradeCalculationHelper.js';
 import { ANGKATAN_LIST, KELAS_LIST, generateSeedDataset } from './modules/SeedDataGenerator.js';
-import { renderRoleLoginForm, bindRoleLoginEvents } from './modules/RoleLoginForm.js';
 import { renderKpiSummaryGrid } from './modules/KpiSummaryGrid.js';
 import { renderGradingWeightConfig, bindGradingWeightEvents } from './modules/GradingWeightConfig.js';
 import {
@@ -52,8 +51,12 @@ const SESSION_USER_KEY = 'asdoshub_pbp_v2_session';
 const ENDPOINTS = ['/api/state', 'api.php'];
 
 let activeApi = null;
-let currentUser = null;
-let loginRole = 'asdos';
+let currentUser = {
+  username: 'asdos.adin',
+  nama: 'Adin Nugraha (Asdos)',
+  role: 'asdos',
+  prodi: 'Operator Praktikum PBP',
+};
 let activeView = 'dashboard';
 let sidebarCollapsed = false;
 
@@ -212,61 +215,23 @@ async function bootstrapData() {
     ui.liveScores = { ...(db.students[0].rubric || { func: 85, code: 80, ui: 82, doc: 88 }) };
   }
 
-  // Restore session (atau preview localhost khusus auto-thumbnail portofolio)
-  const params = new URLSearchParams(window.location.search);
-  const isLocalPreview = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && params.get('preview') === 'dashboard';
-  if (isLocalPreview) {
-    currentUser = accounts.find((a) => a.role === 'asdos') || { username: 'asdos.adin', nama: 'Adin Nugraha (Asdos)', role: 'asdos' };
-  } else {
-    try {
-      const saved = sessionStorage.getItem(SESSION_USER_KEY);
-      if (saved) currentUser = JSON.parse(saved);
-    } catch {}
+  // Portal /asdos/ khusus Asdos / Operator: langsung masuk ke Dashboard AsdosHub
+  const activeAsdos = accounts.find((a) => a.role === 'asdos');
+  if (activeAsdos) {
+    currentUser = {
+      username: activeAsdos.username,
+      nama: activeAsdos.nama,
+      role: 'asdos',
+      prodi: activeAsdos.prodi || 'Operator Praktikum PBP',
+    };
   }
 
   renderAppRoot();
 }
 
-// ==================== LOGIN / LOGOUT ====================
-async function handleLoginSubmit({ role, username, password }) {
-  // Autentikasi ke backend terlebih dulu, fallback ke array accounts sinkron
-  if (activeApi) {
-    try {
-      const res = await fetch(`${activeApi}?action=login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role, username, password }),
-      });
-      const json = await res.json();
-      if (res.ok && json.user) {
-        currentUser = json.user;
-        sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
-        renderAppRoot();
-        showToast(`Selamat datang, ${currentUser.nama}!`);
-        return null;
-      }
-      return json.error || 'Login gagal. Periksa kembali identitas & password Tanggal Lahir.';
-    } catch {}
-  }
-
-  const acc = accounts.find((u) => String(u.username || '').trim().toLowerCase() === username.toLowerCase());
-  if (!acc) return 'NIM / NIP / Username tidak terdaftar di database SIA.';
-  if (acc.role !== role) return `Akun ditemukan, tetapi terdaftar sebagai role "${acc.role.toUpperCase()}", bukan "${role.toUpperCase()}".`;
-  if (String(acc.password || '') !== password) return 'Password salah. Gunakan Tanggal Lahir format DDMMYYYY sesuai standar SIA.';
-  const safe = { ...acc };
-  delete safe.password;
-  currentUser = safe;
-  sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
-  renderAppRoot();
-  showToast(`Selamat datang, ${currentUser.nama}!`);
-  return null;
-}
-
-function logoutSession(msg = 'Anda telah keluar dari portal.') {
-  currentUser = null;
-  sessionStorage.removeItem(SESSION_USER_KEY);
-  renderAppRoot();
+function logoutSession(msg = 'Sesi diperbarui.') {
   showToast(msg);
+  renderShellContent();
 }
 
 // ==================== SIDEBAR & SHELL ====================
@@ -1727,23 +1692,6 @@ function renderShellContent() {
 }
 
 function renderAppRoot() {
-  if (!currentUser) {
-    $('appShell').classList.add('hidden');
-    $('loginRoot').classList.remove('hidden');
-    $('loginRoot').innerHTML = renderRoleLoginForm(loginRole);
-    bindRoleLoginEvents(
-      $('loginRoot'),
-      () => loginRole,
-      (nextRole) => {
-        loginRole = nextRole;
-        renderAppRoot();
-      },
-      handleLoginSubmit
-    );
-    return;
-  }
-
-  $('loginRoot').classList.add('hidden');
   $('appShell').classList.remove('hidden');
   renderShellContent();
 }
@@ -1759,7 +1707,7 @@ $('btnMobileMenu').addEventListener('click', () => {
   $('sidebarBackdrop').classList.remove('hidden');
 });
 $('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
-$('btnLogout').addEventListener('click', () => logoutSession());
+$('btnLogout')?.addEventListener('click', () => logoutSession());
 $('topWeightChip').addEventListener('click', () => {
   activeView = 'grading';
   renderShellContent();

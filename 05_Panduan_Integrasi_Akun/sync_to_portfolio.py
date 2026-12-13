@@ -90,7 +90,7 @@ def update_portfolio_thumbnails():
         time.sleep(1.2)
         for url, dst_name in [
             ("http://localhost:3141/", "campustask-pbp.jpg"),
-            ("http://localhost:3142/?preview=dashboard", "asdos-hub.jpg"),
+            ("http://localhost:3142/", "asdos-hub.jpg"),
         ]:
             tmp_png = os.path.join(PORTFOLIO_DIR, f"_tmp_{dst_name}.png")
             run([CHROME, "--headless=new", "--disable-gpu", "--window-size=1280,720", "--virtual-time-budget=3000", f"--screenshot={tmp_png}", url])

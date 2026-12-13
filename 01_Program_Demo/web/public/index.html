@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIA Akademik UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
   <link rel="icon" type="image/png" href="logo-umc.png" />
-  <link rel="stylesheet" href="style.css?v=umc9" />
+  <link rel="stylesheet" href="style.css?v=umc10" />
 </head>
 <body>
   <!-- ==================== HALAMAN LOGIN & REGISTER BERSIH ==================== -->
@@ -24,14 +24,19 @@
         </div>
 
         <div id="authLoginPanel">
-          <form id="loginForm">
+          <form id="loginForm" novalidate>
             <div class="form-group">
-              <label for="loginUser">NIM / Username</label>
-              <input type="text" id="loginUser" placeholder="Masukkan NIM atau Username" autocomplete="username" required />
+              <label for="loginUser">NIM / NIP / Username</label>
+              <input type="text" id="loginUser" placeholder="NIM (24/25/26...), NIP Dosen, atau Username" autocomplete="username" required />
+              <small class="field-hint" id="loginUserHint">Mahasiswa: NIM (<code>24...</code>/<code>25...</code>/<code>26...</code>) &bull; Dosen: NIP &bull; Asdos: Username</small>
             </div>
             <div class="form-group">
-              <label for="loginPass">Password</label>
-              <input type="password" id="loginPass" placeholder="Masukkan Password" autocomplete="current-password" required />
+              <label for="loginPass">Password (Tanggal Lahir SIA)</label>
+              <div class="pw-input-wrap">
+                <input type="password" id="loginPass" placeholder="Format DDMMYYYY (contoh: 17082004)" autocomplete="current-password" required />
+                <button type="button" id="btnToggleLoginPass" class="pw-toggle-btn">Tampilkan</button>
+              </div>
+              <small class="field-hint">Gunakan Tanggal Lahir format <code>DDMMYYYY</code> sesuai standar SIA.</small>
             </div>
             <div id="loginError" class="error-box hidden"></div>
             <button type="submit" class="btn btn-primary full" style="padding:11px;font-size:.92rem;">Masuk ke Portal</button>
@@ -39,18 +44,19 @@
         </div>
 
         <div id="authRegPanel" class="hidden">
-          <form id="registerForm">
+          <form id="registerForm" novalidate>
             <div class="form-row">
               <div class="form-group">
                 <label for="regRole">Daftar Sebagai</label>
                 <select id="regRole">
-                  <option value="mahasiswa">Mahasiswa</option>
-                  <option value="dosen">Dosen</option>
+                  <option value="mahasiswa">Mahasiswa (NIM)</option>
+                  <option value="dosen">Dosen (NIP)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="regUser">NIM / Username</label>
-                <input type="text" id="regUser" placeholder="Masukkan NIM / Username" required />
+                <label for="regUser" id="regUserLabel">NIM (Prefix 24 / 25 / 26)</label>
+                <input type="text" id="regUser" inputmode="numeric" placeholder="Contoh: 2505111099" required />
+                <small class="field-error hidden" id="regUserErr"></small>
               </div>
             </div>
             <div class="form-group">
@@ -63,8 +69,11 @@
                 <input type="text" id="regProdi" value="S1 Teknik Informatika" required />
               </div>
               <div class="form-group">
-                <label for="regPass">Password</label>
-                <input type="password" id="regPass" placeholder="Minimal 4 karakter" minlength="4" required />
+                <label for="regPass">Password (Tgl Lahir DDMMYYYY)</label>
+                <div class="pw-input-wrap">
+                  <input type="password" id="regPass" placeholder="DDMMYYYY" minlength="4" required />
+                  <button type="button" id="btnToggleRegPass" class="pw-toggle-btn">Lihat</button>
+                </div>
               </div>
             </div>
             <div id="regError" class="error-box hidden"></div>
@@ -153,6 +162,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=umc9"></script>
+  <script src="app.js?v=umc10"></script>
 </body>
 </html>
