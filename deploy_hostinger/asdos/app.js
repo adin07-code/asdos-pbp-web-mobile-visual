@@ -319,16 +319,13 @@ function resetStudentForm() {
 }
 
 function updateRubricPreview() {
-  const f = Number($('rFunc').value);
-  const c = Number($('rCode').value);
-  const u = Number($('rUi').value);
-  const d = Number($('rDoc').value);
-  $('valFunc').textContent = f;
-  $('valCode').textContent = c;
-  $('valUi').textContent = u;
-  $('valDoc').textContent = d;
+  const clamp = (v) => Math.max(0, Math.min(100, Number(v) || 0));
+  const f = clamp($('rFunc').value);
+  const c = clamp($('rCode').value);
+  const u = clamp($('rUi').value);
+  const d = clamp($('rDoc').value);
   const total = +(f * 0.4 + c * 0.25 + u * 0.2 + d * 0.15).toFixed(1);
-  $('rubricTotal').textContent = total;
+  $('rubricTotal').textContent = `${total} (${getGrade(total)})`;
   return total;
 }
 

@@ -430,10 +430,10 @@ class AsdosHubApp(tk.Tk):
         self.v_rub_target = tk.StringVar(value="web")
         ttk.Combobox(top_sel, textvariable=self.v_rub_target, values=["web", "mobile", "visual", "proyek"], state="readonly", width=14).pack(side="left", padx=6)
 
-        self.v_func = tk.IntVar(value=85)
-        self.v_code = tk.IntVar(value=82)
-        self.v_ui = tk.IntVar(value=80)
-        self.v_doc = tk.IntVar(value=85)
+        self.v_func = tk.StringVar(value="85")
+        self.v_code = tk.StringVar(value="82")
+        self.v_ui = tk.StringVar(value="80")
+        self.v_doc = tk.StringVar(value="85")
 
         for lbl, var in [
             ("Fungsionalitas & Kesesuaian Fitur (40%)", self.v_func),
@@ -444,7 +444,10 @@ class AsdosHubApp(tk.Tk):
             row = tk.Frame(box, bg="#FFFFFF")
             row.pack(fill="x", pady=6)
             tk.Label(row, text=lbl, bg="#FFFFFF", font=("Segoe UI", 9.5, "bold"), width=42, anchor="w").pack(side="left")
-            tk.Scale(row, from_=0, to=100, orient="horizontal", variable=var, length=380, bg="#FFFFFF", highlightthickness=0, command=lambda _v: self.update_rubric_score()).pack(side="left", padx=10)
+            ent = ttk.Entry(row, textvariable=var, width=12, font=("Segoe UI", 10, "bold"))
+            ent.pack(side="left", padx=10)
+            tk.Label(row, text="(0 – 100)", bg="#FFFFFF", fg="#64748B", font=("Segoe UI", 8.5)).pack(side="left")
+            var.trace_add("write", lambda *_a: self.update_rubric_score())
 
         self.v_rub_result = tk.StringVar(value="Skor Rubrik: 83.0")
         tk.Label(box, textvariable=self.v_rub_result, font=("Segoe UI", 16, "bold"), fg="#991B1B", bg="#FEF2F2", padx=16, pady=10).pack(anchor="w", pady=16)
@@ -494,11 +497,16 @@ class AsdosHubApp(tk.Tk):
         self.log_tree.pack(fill="both", expand=True)
 
     def update_rubric_score(self):
+        def num(var):
+            try:
+                return max(0.0, min(100.0, float(var.get().strip() or 0)))
+            except ValueError:
+                return 0.0
         score = round(
-            self.v_func.get() * 0.40
-            + self.v_code.get() * 0.25
-            + self.v_ui.get() * 0.20
-            + self.v_doc.get() * 0.15,
+            num(self.v_func) * 0.40
+            + num(self.v_code) * 0.25
+            + num(self.v_ui) * 0.20
+            + num(self.v_doc) * 0.15,
             1,
         )
         self.v_rub_result.set(f"Skor Rubrik Terhitung: {score}  (Grade: {get_grade(score)})")
