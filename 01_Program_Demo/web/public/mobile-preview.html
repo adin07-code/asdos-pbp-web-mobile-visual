@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CampusTask — Simulasi Live Mobile Flutter (PBP)</title>
+  <title>SIA Mobile UMC — Simulasi Live Flutter (PBP)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -18,162 +18,81 @@
       flex-wrap: wrap;
       color: #f8fafc;
     }
-    .info-box {
-      max-width: 380px;
-    }
-    .info-box h1 { font-size: 1.6rem; margin-bottom: 10px; }
-    .info-box p { color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; margin-bottom: 14px; }
+    .info-box { max-width: 380px; }
+    .info-box h1 { font-size: 1.55rem; margin-bottom: 10px; }
+    .info-box p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px; }
     .chip {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(167, 139, 250, 0.22);
-      border: 1px solid rgba(196, 181, 253, 0.45);
-      color: #e9d5ff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-bottom: 12px;
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2); border: 1px solid #fbbf24;
+      color: #fde68a; font-size: 0.76rem; font-weight: 700; margin-bottom: 12px;
     }
     .phone-frame {
-      width: 360px;
-      height: 700px;
-      background: #0f172a;
-      border-radius: 40px;
-      padding: 14px;
+      width: 365px; height: 710px; background: #0f172a;
+      border-radius: 40px; padding: 14px;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
-      border: 3px solid #334155;
-      display: flex;
-      flex-direction: column;
+      border: 3px solid #334155; display: flex; flex-direction: column;
     }
     .phone-screen {
-      flex: 1;
-      background: #f8fafc;
-      border-radius: 28px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      color: #0f172a;
-      position: relative;
+      flex: 1; background: #f8fafc; border-radius: 28px;
+      overflow: hidden; display: flex; flex-direction: column; color: #0f172a;
     }
     .app-bar {
-      background: #4f46e5;
-      color: #fff;
-      padding: 18px 18px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff; padding: 18px 16px 14px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .app-bar h2 { font-size: 1.05rem; }
-    .app-bar small { font-size: 0.72rem; opacity: 0.85; display: block; }
-    .tabs {
-      display: flex;
-      background: #eef2ff;
-      padding: 6px;
-      gap: 6px;
+    .app-bar h2 { font-size: 1rem; }
+    .app-bar small { font-size: 0.7rem; color: #dbeafe; display: block; }
+    .ktm-card {
+      margin: 12px; padding: 14px; border-radius: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff; border-bottom: 3px solid #f59e0b;
     }
+    .ktm-top { display: flex; justify-content: space-between; font-size: 0.7rem; color: #fde68a; font-weight: 700; }
+    .ktm-name { font-size: 1rem; font-weight: 800; margin: 6px 0 2px; }
+    .ktm-sub { font-size: 0.75rem; color: #cbd5e1; }
+    .ktm-stats { display: flex; gap: 10px; margin-top: 10px; }
+    .ktm-stat {
+      flex: 1; background: rgba(255,255,255,0.12); border-radius: 10px;
+      padding: 6px 8px; text-align: center;
+    }
+    .ktm-stat span { display: block; font-size: 0.65rem; color: #cbd5e1; }
+    .ktm-stat strong { font-size: 1rem; color: #fff; }
+    .tabs { display: flex; background: #e2e8f0; margin: 0 12px 8px; padding: 4px; border-radius: 10px; gap: 4px; }
     .tab {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 7px 4px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #4338ca;
-      cursor: pointer;
+      flex: 1; border: none; background: transparent; padding: 7px 4px;
+      border-radius: 8px; font-size: 0.75rem; font-weight: 700; color: #475569; cursor: pointer;
     }
-    .tab.active { background: #4f46e5; color: #fff; }
+    .tab.active { background: #1e3a8a; color: #fff; }
     .mobile-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      flex: 1; overflow-y: auto; padding: 4px 12px 14px;
+      display: flex; flex-direction: column; gap: 9px;
     }
     .m-card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      background: #fff; border-radius: 12px; padding: 11px 12px;
+      border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    .m-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+    .m-title { font-size: 0.84rem; font-weight: 700; margin-bottom: 3px; }
+    .m-sub { font-size: 0.73rem; color: #64748b; }
     .m-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      color: #64748b;
-      margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 7px; font-size: 0.72rem;
     }
-    .pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.68rem;
-    }
-    .pill-web { background: #dbeafe; color: #1d4ed8; }
-    .pill-mobile { background: #ede9fe; color: #6d28d9; }
-    .pill-visual { background: #ccfbf1; color: #0f766e; }
-    .fab {
-      position: absolute;
-      bottom: 18px;
-      right: 18px;
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      border: none;
-      background: #4f46e5;
-      color: #fff;
-      font-size: 1.5rem;
-      cursor: pointer;
-      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.4);
-    }
-    .modal-bg {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: flex-end;
-    }
-    .modal-bg.open { display: flex; }
-    .sheet {
-      background: #fff;
-      width: 100%;
-      border-radius: 20px 20px 0 0;
-      padding: 18px;
-    }
-    .sheet h3 { font-size: 0.95rem; margin-bottom: 10px; }
-    .sheet input, .sheet select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
-    }
-    .sheet-btn {
-      width: 100%;
-      padding: 10px;
-      border: none;
-      border-radius: 10px;
-      background: #4f46e5;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .pill { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.68rem; }
+    .pill-acc { background: #dcfce7; color: #15803d; }
+    .pill-wait { background: #fef3c7; color: #b45309; }
+    .pill-grade { background: #dbeafe; color: #1d4ed8; }
   </style>
 </head>
 <body>
   <div class="info-box">
-    <span class="chip">Mobile Companion Preview — Flutter Material 3</span>
-    <h1>Simulasi Live Demo Mobile</h1>
+    <span class="chip">Platform Mobile — SIA Mahasiswa UMC (Flutter)</span>
+    <h1>Simulasi Live SIA Mobile</h1>
     <p>
-      Halaman ini memvisualisasikan tampilan aplikasi <strong>Flutter (lib/screens/home_screen.dart)</strong> secara real-time dengan mengonsumsi REST API yang sama (<code>/api/tasks</code>).
+      Inilah wujud output <strong>Platform Mobile</strong> dari studi kasus <strong>Mini SIA Mahasiswa UMC</strong>: Kartu Tanda Mahasiswa (KTM) digital, cek IPK/SKS, KRS, KHS, dan Jadwal Kuliah langsung dari layar HP.
     </p>
     <p>
-      Sangat berguna saat Google Meet apabila Android Emulator belum dijalankan—perubahan tugas di sini langsung masuk ke <strong>Web</strong> dan <strong>Desktop Tkinter</strong>!
+      Tersinkron langsung ke REST API yang sama dengan <strong>SIA Web</strong> dan <strong>SIA Desktop Operator (Python Tkinter)</strong>!
     </p>
   </div>
 
@@ -181,111 +100,97 @@
     <div class="phone-screen">
       <div class="app-bar">
         <div>
-          <h2>CampusTask Mobile</h2>
+          <h2>SIA Mobile UMC</h2>
           <small>Flutter Material 3 &bull; Live API</small>
         </div>
-        <button onclick="loadTasks()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:.75rem;">Sync</button>
+        <button onclick="loadSia()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:.74rem;font-weight:700;">Sync</button>
+      </div>
+
+      <div class="ktm-card">
+        <div class="ktm-top">
+          <span>KARTU MAHASISWA DIGITAL</span>
+          <span>UMC</span>
+        </div>
+        <div id="mNama" class="ktm-name">Adin Nugraha</div>
+        <div id="mNim" class="ktm-sub">230511007 &bull; S1 Teknik Informatika</div>
+        <div class="ktm-stats">
+          <div class="ktm-stat"><span>IPK</span><strong id="mIpk">0.00</strong></div>
+          <div class="ktm-stat"><span>SKS</span><strong id="mSks">0</strong></div>
+          <div class="ktm-stat"><span>MK ACC</span><strong id="mAcc">0</strong></div>
+        </div>
       </div>
 
       <div class="tabs">
-        <button class="tab active" onclick="setFilter('Semua', this)">Semua</button>
-        <button class="tab" onclick="setFilter('Web', this)">Web</button>
-        <button class="tab" onclick="setFilter('Mobile', this)">Mobile</button>
-        <button class="tab" onclick="setFilter('Visual', this)">Visual</button>
+        <button class="tab active" onclick="switchTab('khs', this)">KHS &amp; Nilai</button>
+        <button class="tab" onclick="switchTab('krs', this)">Status KRS</button>
+        <button class="tab" onclick="switchTab('jadwal', this)">Jadwal</button>
       </div>
 
       <div id="mList" class="mobile-list"></div>
-
-      <button class="fab" title="Tambah Tugas" onclick="toggleModal(true)">+</button>
-
-      <div id="modalBg" class="modal-bg" onclick="if(event.target===this)toggleModal(false)">
-        <div class="sheet">
-          <h3>Tambah Tugas (Mobile)</h3>
-          <input id="mJudul" placeholder="Judul tugas praktikum..." />
-          <select id="mPlatform">
-            <option value="Mobile">Mobile</option>
-            <option value="Web">Web</option>
-            <option value="Visual">Visual</option>
-          </select>
-          <input id="mCatatan" placeholder="Catatan singkat..." />
-          <button class="sheet-btn" onclick="addTask()">Simpan ke Server</button>
-        </div>
-      </div>
     </div>
   </div>
 
   <script>
-    let tasks = [];
-    let activeFilter = 'Semua';
+    let sia = null;
+    let currentTab = 'khs';
 
-    async function loadTasks() {
-      const res = await fetch('/api/tasks');
-      const json = await res.json();
-      tasks = json.data || [];
+    async function loadSia() {
+      const res = await fetch('/api/sia');
+      sia = await res.json();
+      const m = sia.mahasiswa || {};
+      const r = sia.ringkasan || {};
+      document.getElementById('mNama').textContent = m.nama || 'Adin Nugraha';
+      document.getElementById('mNim').textContent = `${m.nim || ''} • ${m.prodi || ''}`;
+      document.getElementById('mIpk').textContent = Number(r.ipk || 0).toFixed(2);
+      document.getElementById('mSks').textContent = r.total_sks || 0;
+      document.getElementById('mAcc').textContent = `${r.disetujui || 0}/${r.total_mk || 0}`;
       render();
     }
 
-    function setFilter(f, btn) {
-      activeFilter = f;
+    function switchTab(t, btn) {
+      currentTab = t;
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       render();
     }
 
     function render() {
-      const list = activeFilter === 'Semua' ? tasks : tasks.filter(t => t.platform === activeFilter);
-      const container = document.getElementById('mList');
-      container.innerHTML = list.map(t => {
-        const cls = t.platform === 'Web' ? 'pill-web' : t.platform === 'Mobile' ? 'pill-mobile' : 'pill-visual';
-        return `
-          <div class="m-card" onclick="cycleStatus(${t.id}, '${t.status}')">
-            <div class="m-title">${t.judul}</div>
-            <div style="font-size:.75rem;color:#475569;">${t.catatan || '-'}</div>
+      const list = (sia && sia.mata_kuliah) || [];
+      const box = document.getElementById('mList');
+      if (currentTab === 'khs') {
+        box.innerHTML = list.map(mk => `
+          <div class="m-card">
+            <div class="m-title">${mk.kode} — ${mk.nama}</div>
+            <div class="m-sub">${mk.sks} SKS &bull; Bobot ${Number(mk.bobot).toFixed(1)}</div>
             <div class="m-meta">
-              <span class="pill ${cls}">${t.platform}</span>
-              <span><strong>${t.status}</strong> &bull; ${t.deadline}</span>
+              <span class="pill pill-grade">Nilai: ${mk.nilai_angka} (${mk.nilai_huruf})</span>
+              <span>Mutu: <strong>${(mk.sks * mk.bobot).toFixed(1)}</strong></span>
             </div>
-          </div>`;
-      }).join('') || '<p style="text-align:center;color:#94a3b8;margin-top:30px;font-size:.82rem;">Tidak ada data</p>';
+          </div>`).join('');
+      } else if (currentTab === 'krs') {
+        box.innerHTML = list.map(mk => `
+          <div class="m-card">
+            <div class="m-title">${mk.kode} — ${mk.nama}</div>
+            <div class="m-sub">${mk.dosen}</div>
+            <div class="m-meta">
+              <span class="pill ${mk.status_krs === 'Disetujui' ? 'pill-acc' : 'pill-wait'}">${mk.status_krs}</span>
+              <span><strong>${mk.sks} SKS</strong></span>
+            </div>
+          </div>`).join('');
+      } else {
+        box.innerHTML = list.map(mk => `
+          <div class="m-card">
+            <div class="m-title">${mk.nama}</div>
+            <div class="m-sub">${mk.jadwal}</div>
+            <div class="m-meta">
+              <span class="pill pill-grade">${mk.kode}</span>
+              <span>${mk.dosen}</span>
+            </div>
+          </div>`).join('');
+      }
     }
 
-    async function cycleStatus(id, current) {
-      const seq = ['Belum Mulai', 'Proses', 'Selesai'];
-      const next = seq[(seq.indexOf(current) + 1) % seq.length];
-      await fetch(`/api/tasks/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: next })
-      });
-      loadTasks();
-    }
-
-    function toggleModal(open) {
-      document.getElementById('modalBg').classList.toggle('open', open);
-    }
-
-    async function addTask() {
-      const judul = document.getElementById('mJudul').value.trim();
-      if (!judul) return;
-      await fetch('/api/tasks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          judul,
-          platform: document.getElementById('mPlatform').value,
-          catatan: document.getElementById('mCatatan').value.trim(),
-          status: 'Proses',
-          prioritas: 'Sedang',
-          deadline: new Date().toISOString().slice(0, 10)
-        })
-      });
-      document.getElementById('mJudul').value = '';
-      document.getElementById('mCatatan').value = '';
-      toggleModal(false);
-      loadTasks();
-    }
-
-    loadTasks();
+    loadSia();
   </script>
 </body>
 </html>

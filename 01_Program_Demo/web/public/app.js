@@ -1,200 +1,162 @@
-const API_URL = '/api/tasks';
+const API_SIA = '/api/sia';
+const API_KRS = '/api/krs';
 
-const els = {
-  form: document.getElementById('taskForm'),
-  formTitle: document.getElementById('formTitle'),
-  taskId: document.getElementById('taskId'),
-  judul: document.getElementById('judul'),
-  platform: document.getElementById('platform'),
-  prioritas: document.getElementById('prioritas'),
-  status: document.getElementById('status'),
-  deadline: document.getElementById('deadline'),
-  catatan: document.getElementById('catatan'),
-  btnSubmit: document.getElementById('btnSubmit'),
-  btnCancel: document.getElementById('btnCancel'),
-  btnRefresh: document.getElementById('btnRefresh'),
-  filterPlatform: document.getElementById('filterPlatform'),
-  filterStatus: document.getElementById('filterStatus'),
-  taskList: document.getElementById('taskList'),
-  statTotal: document.getElementById('statTotal'),
-  statWeb: document.getElementById('statWeb'),
-  statMobile: document.getElementById('statMobile'),
-  statVisual: document.getElementById('statVisual'),
-  statDone: document.getElementById('statDone'),
-  toast: document.getElementById('toast'),
-};
-
-let allTasks = [];
+const $ = (id) => document.getElementById(id);
+let siaState = null;
 
 function showToast(msg) {
-  els.toast.textContent = msg;
-  els.toast.classList.remove('hidden');
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2600);
+  window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
 }
 
 function escapeHtml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/>/g, '&gt;');
 }
 
-function platformBadge(platform) {
-  const map = { Web: 'badge-web', Mobile: 'badge-mobile', Visual: 'badge-visual' };
-  return `<span class="badge ${map[platform] || 'badge-web'}">${escapeHtml(platform)}</span>`;
-}
-
-function statusBadge(status) {
-  const map = { Selesai: 'badge-selesai', Proses: 'badge-proses', 'Belum Mulai': 'badge-belum' };
-  return `<span class="badge ${map[status] || 'badge-belum'}">${escapeHtml(status)}</span>`;
-}
-
-async function fetchTasks() {
+async function fetchSia() {
   try {
-    const res = await fetch(API_URL);
-    const json = await res.json();
-    allTasks = json.data || [];
-    updateStats();
-    renderTasks();
-  } catch (err) {
-    showToast('Gagal terhubung ke API Server.');
+    const res = await fetch(API_SIA);
+    siaState = await res.json();
+    renderAll();
+  } catch {
+    showToast('Gagal memuat data SIA dari server.');
   }
 }
 
-function updateStats() {
-  els.statTotal.textContent = allTasks.length;
-  els.statWeb.textContent = allTasks.filter((t) => t.platform === 'Web').length;
-  els.statMobile.textContent = allTasks.filter((t) => t.platform === 'Mobile').length;
-  els.statVisual.textContent = allTasks.filter((t) => t.platform === 'Visual').length;
-  els.statDone.textContent = allTasks.filter((t) => t.status === 'Selesai').length;
-}
+function renderAll() {
+  if (!siaState) return;
+  const m = siaState.mahasiswa || {};
+  const r = siaState.ringkasan || {};
+  const mkList = siaState.mata_kuliah || [];
+  const peng = siaState.pengumuman || [];
 
-function renderTasks() {
-  const fp = els.filterPlatform.value;
-  const fs = els.filterStatus.value;
+  $('mhsNama').textContent = m.nama || 'Adin Nugraha';
+  $('mhsNim').textContent = m.nim || '230511007';
+  $('mhsProdi').textContent = m.prodi || 'S1 Teknik Informatika';
+  $('mhsKampus').textContent = m.kampus || 'Universitas Muhammadiyah Cirebon (UMC)';
+  $('mhsSem').textContent = m.semester || 7;
 
-  const filtered = allTasks.filter((t) => {
-    const matchP = fp === 'Semua' || t.platform === fp;
-    const matchS = fs === 'Semua' || t.status === fs;
-    return matchP && matchS;
-  });
+  const ipkStr = Number(r.ipk || 0).toFixed(2);
+  $('statIpk').textContent = ipkStr;
+  $('khsIpk').textContent = ipkStr;
+  $('statMk').textContent = r.total_mk || 0;
+  $('statSks').textContent = r.total_sks || 0;
+  $('statAcc').textContent = `${r.disetujui || 0} / ${r.total_mk || 0}`;
 
-  if (filtered.length === 0) {
-    els.taskList.innerHTML = `<div class="empty-state">Tidak ada tugas yang sesuai filter.</div>`;
-    return;
-  }
+  // Tabel KRS
+  $('krsTableBody').innerHTML = mkList
+    .map((mk) => {
+      const cls =
+        mk.status_krs === 'Disetujui'
+          ? 'badge-acc'
+          : mk.status_krs === 'Ditolak'
+          ? 'badge-rej'
+          : 'badge-wait';
+      return `
+        <tr>
+          <td><strong>${escapeHtml(mk.kode)}</strong></td>
+          <td><strong>${escapeHtml(mk.nama)}</strong><br/><small style="color:#64748b;">${escapeHtml(mk.dosen)} &bull; ${escapeHtml(mk.jadwal)}</small></td>
+          <td><strong>${mk.sks}</strong></td>
+          <td><span class="badge ${cls}">${escapeHtml(mk.status_krs)}</span></td>
+          <td><button class="btn btn-danger btn-sm" onclick="dropMk(${mk.id}, '${escapeHtml(mk.kode)}')">Batalkan</button></td>
+        </tr>`;
+    })
+    .join('');
 
-  els.taskList.innerHTML = filtered
+  // Tabel KHS
+  $('khsTableBody').innerHTML = mkList
+    .map((mk) => {
+      const mutu = (Number(mk.sks) * Number(mk.bobot)).toFixed(1);
+      return `
+        <tr>
+          <td><strong>${escapeHtml(mk.kode)}</strong></td>
+          <td>${escapeHtml(mk.nama)}</td>
+          <td>${mk.sks}</td>
+          <td><strong>${mk.nilai_angka}</strong></td>
+          <td><span class="badge badge-grade">${escapeHtml(mk.nilai_huruf)}</span></td>
+          <td>${Number(mk.bobot).toFixed(1)}</td>
+          <td><strong>${mutu}</strong></td>
+        </tr>`;
+    })
+    .join('');
+
+  // Jadwal Kuliah
+  $('jadwalList').innerHTML = mkList
     .map(
-      (t) => `
-      <article class="task-item">
-        <div class="task-top">
-          <div class="task-title">#${t.id} — ${escapeHtml(t.judul)}</div>
-          <div class="badges">
-            ${platformBadge(t.platform)}
-            ${statusBadge(t.status)}
-          </div>
-        </div>
-        <p class="task-note">${escapeHtml(t.catatan || 'Belum ada catatan teknis.')}</p>
-        <div class="task-footer">
-          <span>Prioritas: <strong>${escapeHtml(t.prioritas)}</strong> &bull; Tenggat: <strong>${escapeHtml(t.deadline)}</strong></span>
-          <div class="task-actions">
-            <button class="btn btn-ghost btn-sm" onclick="toggleStatus(${t.id})">Ubah Status</button>
-            <button class="btn btn-ghost btn-sm" onclick="editTask(${t.id})">Edit</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteTask(${t.id})">Hapus</button>
-          </div>
-        </div>
-      </article>`
+      (mk) => `
+      <div class="info-card">
+        <strong>${escapeHtml(mk.kode)} — ${escapeHtml(mk.nama)} (${mk.sks} SKS)</strong>
+        <small>${escapeHtml(mk.jadwal)} &bull; ${escapeHtml(mk.dosen)}</small>
+      </div>`
+    )
+    .join('');
+
+  // Pengumuman
+  $('pengumumanList').innerHTML = peng
+    .map(
+      (p) => `
+      <div class="info-card">
+        <strong>${escapeHtml(p.judul)}</strong>
+        <small>${escapeHtml(p.tanggal)}</small>
+        <p style="font-size:0.84rem;color:#334155;margin-top:4px;">${escapeHtml(p.isi)}</p>
+      </div>`
     )
     .join('');
 }
 
-function resetForm() {
-  els.form.reset();
-  els.taskId.value = '';
-  els.deadline.value = new Date().toISOString().slice(0, 10);
-  els.formTitle.textContent = 'Tambah Modul / Tugas Baru';
-  els.btnSubmit.textContent = 'Simpan Tugas';
-  els.btnCancel.classList.add('hidden');
-}
-
-window.editTask = (id) => {
-  const t = allTasks.find((item) => item.id === id);
-  if (!t) return;
-  els.taskId.value = t.id;
-  els.judul.value = t.judul;
-  els.platform.value = t.platform;
-  els.prioritas.value = t.prioritas;
-  els.status.value = t.status;
-  els.deadline.value = t.deadline;
-  els.catatan.value = t.catatan || '';
-  els.formTitle.textContent = `Edit Tugas #${t.id}`;
-  els.btnSubmit.textContent = 'Perbarui Tugas';
-  els.btnCancel.classList.remove('hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+window.dropMk = async (id, kode) => {
+  if (!confirm(`Batalkan mata kuliah ${kode} dari KRS?`)) return;
+  await fetch(`${API_KRS}/${id}`, { method: 'DELETE' });
+  showToast(`Mata kuliah ${kode} dibatalkan dari KRS.`);
+  fetchSia();
 };
 
-window.toggleStatus = async (id) => {
-  const t = allTasks.find((item) => item.id === id);
-  if (!t) return;
-  const order = ['Belum Mulai', 'Proses', 'Selesai'];
-  const nextStatus = order[(order.indexOf(t.status) + 1) % order.length];
-  await fetch(`${API_URL}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: nextStatus }),
-  });
-  showToast(`Status tugas #${id} diubah ke "${nextStatus}"`);
-  fetchTasks();
-};
-
-window.deleteTask = async (id) => {
-  if (!confirm(`Hapus tugas #${id}?`)) return;
-  await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-  showToast(`Tugas #${id} dihapus.`);
-  fetchTasks();
-};
-
-els.form.addEventListener('submit', async (e) => {
+$('krsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const payload = {
-    judul: els.judul.value.trim(),
-    platform: els.platform.value,
-    prioritas: els.prioritas.value,
-    status: els.status.value,
-    deadline: els.deadline.value,
-    catatan: els.catatan.value.trim(),
+    kode: $('kode').value.trim(),
+    nama: $('nama').value.trim(),
+    sks: Number($('sks').value),
+    dosen: $('dosen').value.trim(),
+    jadwal: $('jadwal').value.trim(),
+    status_krs: 'Menunggu ACC',
+    nilai_angka: 85,
   };
-
-  const id = els.taskId.value;
-  if (id) {
-    await fetch(`${API_URL}/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    showToast(`Tugas #${id} berhasil diperbarui.`);
-  } else {
-    await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    showToast('Tugas baru berhasil ditambahkan.');
-  }
-  resetForm();
-  fetchTasks();
+  await fetch(API_KRS, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  $('krsForm').reset();
+  showToast(`Mata kuliah ${payload.kode} ditambahkan ke KRS!`);
+  fetchSia();
 });
 
-els.btnCancel.addEventListener('click', resetForm);
-els.btnRefresh.addEventListener('click', () => {
-  fetchTasks();
-  showToast('Data disinkronkan dengan server.');
+document.querySelectorAll('.sia-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sia-tab').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.sia-panel').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(`panel-${btn.dataset.panel}`).classList.add('active');
+  });
 });
-els.filterPlatform.addEventListener('change', renderTasks);
-els.filterStatus.addEventListener('change', renderTasks);
 
-resetForm();
-fetchTasks();
+$('btnRefresh').addEventListener('click', () => {
+  fetchSia();
+  showToast('Data SIA disinkronkan dari server.');
+});
+
+$('btnOpenSso').addEventListener('click', () => $('ssoModal').classList.remove('hidden'));
+$('ssoForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('ssoModal').classList.add('hidden');
+  showToast(`Login SSO berhasil sebagai NIM ${$('ssoNim').value}`);
+});
+
+fetchSia();

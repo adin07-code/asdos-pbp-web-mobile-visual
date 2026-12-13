@@ -1,0 +1,94 @@
+{
+  "mahasiswa": {
+    "nim": "230511007",
+    "nama": "Adin Nugraha",
+    "prodi": "S1 Teknik Informatika",
+    "fakultas": "Fakultas Teknik",
+    "kampus": "Universitas Muhammadiyah Cirebon (UMC)",
+    "semester": 7,
+    "status": "Aktif",
+    "dosen_wali": "Dosen Pengampu PBP, M.Kom.",
+    "email": "adin.nugraha31@gmail.com"
+  },
+  "mata_kuliah": [
+    {
+      "id": 1,
+      "kode": "TIF701",
+      "nama": "Pemrograman Berbasis Platform (Web, Mobile & Visual)",
+      "sks": 4,
+      "semester": 7,
+      "dosen": "Tim Dosen PBP UMC",
+      "jadwal": "Senin, 08:00 - 11:20 • Lab TI-1",
+      "status_krs": "Disetujui",
+      "nilai_angka": 92,
+      "nilai_huruf": "A",
+      "bobot": 4
+    },
+    {
+      "id": 2,
+      "kode": "TIF702",
+      "nama": "Pemrograman Web Lanjut & REST API",
+      "sks": 3,
+      "semester": 7,
+      "dosen": "Dosen Web Lanjut, M.Kom.",
+      "jadwal": "Selasa, 10:00 - 12:30 • Lab TI-2",
+      "status_krs": "Disetujui",
+      "nilai_angka": 88,
+      "nilai_huruf": "A",
+      "bobot": 4
+    },
+    {
+      "id": 3,
+      "kode": "TIF703",
+      "nama": "Pengembangan Aplikasi Mobile (Flutter)",
+      "sks": 3,
+      "semester": 7,
+      "dosen": "Dosen Mobile Dev, M.T.",
+      "jadwal": "Rabu, 13:00 - 15:30 • Lab TI-3",
+      "status_krs": "Disetujui",
+      "nilai_angka": 84,
+      "nilai_huruf": "A-",
+      "bobot": 3.7
+    },
+    {
+      "id": 4,
+      "kode": "TIF704",
+      "nama": "Pemrograman Visual & Desktop GUI",
+      "sks": 3,
+      "semester": 7,
+      "dosen": "Dosen Visual Prog, M.Kom.",
+      "jadwal": "Kamis, 08:30 - 11:00 • Lab TI-1",
+      "status_krs": "Disetujui",
+      "nilai_angka": 86,
+      "nilai_huruf": "A",
+      "bobot": 4
+    },
+    {
+      "id": 5,
+      "kode": "TIF705",
+      "nama": "Keamanan Sistem & Jaringan Komputer",
+      "sks": 3,
+      "semester": 7,
+      "dosen": "Dosen Keamanan TI, M.Kom.",
+      "jadwal": "Jumat, 09:00 - 11:30 • R. B-302",
+      "status_krs": "Menunggu ACC",
+      "nilai_angka": 78,
+      "nilai_huruf": "B+",
+      "bobot": 3.3
+    }
+  ],
+  "pengumuman": [
+    {
+      "id": 1,
+      "tanggal": "2026-12-10",
+      "judul": "Batas Pengisian & Validasi KRS Semester 7",
+      "isi": "Mahasiswa wajib memastikan seluruh mata kuliah KRS sudah berstatus Disetujui oleh Dosen Wali / BAAK."
+    },
+    {
+      "id": 2,
+      "tanggal": "2026-12-12",
+      "judul": "Praktikum Terintegrasi Pemrograman Berbasis Platform",
+      "isi": "Demo sinkronisasi SIA Web, SIA Mobile Flutter, dan SIA Desktop Operator BAAK menggunakan 1 REST API."
+    }
+  ]
+}

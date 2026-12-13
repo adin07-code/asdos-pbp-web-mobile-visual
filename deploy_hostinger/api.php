@@ -1,14 +1,15 @@
 <?php
 /**
- * CampusTask REST API — Versi Hostinger Shared Hosting (PHP 8.x + JSON Storage)
+ * Mini SIA Mahasiswa UMC REST API — Hostinger Shared Hosting (PHP 8.x + JSON)
  * Disusun oleh: Adin Nugraha (adin.nugraha31@gmail.com)
  *
- * Mendukung endpoint identik dengan server Node.js:
+ * Endpoint:
  *   GET    /api/health
- *   GET    /api/tasks
- *   POST   /api/tasks
- *   PUT    /api/tasks/{id}
- *   DELETE /api/tasks/{id}
+ *   GET    /api/sia
+ *   GET    /api/krs
+ *   POST   /api/krs
+ *   PUT    /api/krs/{id}
+ *   DELETE /api/krs/{id}
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -22,62 +23,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 $dataDir = __DIR__ . '/data';
-$dataFile = $dataDir . '/tasks.json';
-
+$dataFile = $dataDir . '/sia_data.json';
 if (!is_dir($dataDir)) {
     mkdir($dataDir, 0755, true);
 }
 
-if (!file_exists($dataFile)) {
-    $seed = [
-        [
-            'id' => 1,
-            'judul' => 'Modul 1: Responsive Landing Page & DOM',
-            'platform' => 'Web',
-            'prioritas' => 'Tinggi',
-            'status' => 'Selesai',
-            'deadline' => '2026-09-18',
-            'catatan' => 'HTML5 Semantik, CSS Grid/Flexbox, dan Event Handling JS'
-        ],
-        [
-            'id' => 2,
-            'judul' => 'Modul 2: REST API CRUD (Node.js / PHP)',
-            'platform' => 'Web',
-            'prioritas' => 'Tinggi',
-            'status' => 'Proses',
-            'deadline' => '2026-10-02',
-            'catatan' => 'Endpoint GET/POST/PUT/DELETE dengan penyimpanan JSON'
-        ],
-        [
-            'id' => 3,
-            'judul' => 'Modul 3: UI Material 3 & Navigasi Flutter',
-            'platform' => 'Mobile',
-            'prioritas' => 'Sedang',
-            'status' => 'Proses',
-            'deadline' => '2026-10-23',
-            'catatan' => 'StatefulWidget, ListView.builder, dan konsumsi REST API'
-        ],
-        [
-            'id' => 4,
-            'judul' => 'Modul 4: Aplikasi Desktop GUI & Export CSV',
-            'platform' => 'Visual',
-            'prioritas' => 'Sedang',
-            'status' => 'Belum Mulai',
-            'deadline' => '2026-11-13',
-            'catatan' => 'Python Tkinter ttk Treeview, validasi form, dan sinkronisasi API'
-        ]
+function gradeFromScore(int $score): array {
+    $s = max(0, min(100, $score));
+    if ($s >= 85) return ['huruf' => 'A', 'bobot' => 4.0];
+    if ($s >= 80) return ['huruf' => 'A-', 'bobot' => 3.7];
+    if ($s >= 75) return ['huruf' => 'B+', 'bobot' => 3.3];
+    if ($s >= 70) return ['huruf' => 'B', 'bobot' => 3.0];
+    if ($s >= 65) return ['huruf' => 'C+', 'bobot' => 2.7];
+    if ($s >= 60) return ['huruf' => 'C', 'bobot' => 2.3];
+    if ($s >= 50) return ['huruf' => 'D', 'bobot' => 1.0];
+    return ['huruf' => 'E', 'bobot' => 0.0];
+}
+
+function computeSummary(array $data): array {
+    $list = $data['mata_kuliah'] ?? [];
+    $totalSks = 0;
+    $totalMutu = 0.0;
+    $acc = 0;
+    foreach ($list as $mk) {
+        $sks = (int)($mk['sks'] ?? 0);
+        $bobot = (float)($mk['bobot'] ?? 0);
+        $totalSks += $sks;
+        $totalMutu += $sks * $bobot;
+        if (($mk['status_krs'] ?? '') === 'Disetujui') $acc++;
+    }
+    $ipk = $totalSks > 0 ? round($totalMutu / $totalSks, 2) : 0.0;
+    return [
+        'total_mk' => count($list),
+        'total_sks' => $totalSks,
+        'disetujui' => $acc,
+        'ipk' => $ipk,
     ];
-    file_put_contents($dataFile, json_encode($seed, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 }
 
-function readTasks(string $file): array {
-    $raw = @file_get_contents($file);
-    $decoded = json_decode($raw ?: '[]', true);
-    return is_array($decoded) ? $decoded : [];
+function readSia(string $file): array {
+    if (!file_exists($file)) {
+        return ['mahasiswa' => [], 'mata_kuliah' => [], 'pengumuman' => []];
+    }
+    $decoded = json_decode(file_get_contents($file), true);
+    return is_array($decoded) ? $decoded : ['mahasiswa' => [], 'mata_kuliah' => [], 'pengumuman' => []];
 }
 
-function writeTasks(string $file, array $tasks): void {
-    file_put_contents($file, json_encode(array_values($tasks), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+function writeSia(string $file, array $data): void {
+    file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
 function sendJson(int $status, array $payload): void {
@@ -87,106 +80,113 @@ function sendJson(int $status, array $payload): void {
 }
 
 $method = $_SERVER['REQUEST_METHOD'];
-$route = $_GET['route'] ?? '';
-$route = trim($route, '/');
+$route = trim($_GET['route'] ?? '', '/');
 
-// GET /api/health
 if ($route === 'health' && $method === 'GET') {
     sendJson(200, [
         'status' => 'ok',
-        'service' => 'CampusTask Multi-Platform API (Hostinger PHP)',
+        'service' => 'Mini SIA Mahasiswa UMC Multi-Platform API (Hostinger PHP)',
         'timestamp' => gmdate('c'),
     ]);
 }
 
-// GET /api/tasks & POST /api/tasks
-if ($route === 'tasks' || $route === '') {
-    if ($method === 'GET') {
-        $tasks = readTasks($dataFile);
-        $platform = $_GET['platform'] ?? null;
-        $status = $_GET['status'] ?? null;
+if (($route === 'sia' || $route === '') && $method === 'GET') {
+    $data = readSia($dataFile);
+    $data['ringkasan'] = computeSummary($data);
+    sendJson(200, $data);
+}
 
-        if ($platform && $platform !== 'Semua') {
-            $tasks = array_values(array_filter($tasks, fn($t) => strcasecmp($t['platform'] ?? '', $platform) === 0));
-        }
-        if ($status && $status !== 'Semua') {
-            $tasks = array_values(array_filter($tasks, fn($t) => strcasecmp($t['status'] ?? '', $status) === 0));
-        }
-        sendJson(200, ['total' => count($tasks), 'data' => $tasks]);
+if ($route === 'krs') {
+    if ($method === 'GET') {
+        $data = readSia($dataFile);
+        sendJson(200, [
+            'ringkasan' => computeSummary($data),
+            'data' => $data['mata_kuliah'] ?? [],
+        ]);
     }
 
     if ($method === 'POST') {
         $body = json_decode(file_get_contents('php://input'), true);
-        if (!is_array($body) || empty(trim($body['judul'] ?? ''))) {
-            sendJson(400, ['error' => 'Field "judul" wajib diisi.']);
+        if (!is_array($body) || empty(trim($body['kode'] ?? '')) || empty(trim($body['nama'] ?? ''))) {
+            sendJson(400, ['error' => 'Field "kode" dan "nama" mata kuliah wajib diisi.']);
         }
-        $tasks = readTasks($dataFile);
+        $data = readSia($dataFile);
+        $list = $data['mata_kuliah'] ?? [];
         $maxId = 0;
-        foreach ($tasks as $t) {
-            if (($t['id'] ?? 0) > $maxId) $maxId = (int)$t['id'];
+        foreach ($list as $m) {
+            if (($m['id'] ?? 0) > $maxId) $maxId = (int)$m['id'];
         }
-        $validPlatforms = ['Web', 'Mobile', 'Visual'];
-        $validPriorities = ['Tinggi', 'Sedang', 'Rendah'];
-        $validStatuses = ['Belum Mulai', 'Proses', 'Selesai'];
+        $nilaiAngka = max(0, min(100, (int)($body['nilai_angka'] ?? 85)));
+        $g = gradeFromScore($nilaiAngka);
+        $validStatus = ['Disetujui', 'Menunggu ACC', 'Ditolak'];
 
-        $newTask = [
+        $newMk = [
             'id' => $maxId + 1,
-            'judul' => trim($body['judul']),
-            'platform' => in_array($body['platform'] ?? '', $validPlatforms, true) ? $body['platform'] : 'Web',
-            'prioritas' => in_array($body['prioritas'] ?? '', $validPriorities, true) ? $body['prioritas'] : 'Sedang',
-            'status' => in_array($body['status'] ?? '', $validStatuses, true) ? $body['status'] : 'Belum Mulai',
-            'deadline' => !empty($body['deadline']) ? $body['deadline'] : date('Y-m-d'),
-            'catatan' => trim($body['catatan'] ?? ''),
+            'kode' => strtoupper(trim($body['kode'])),
+            'nama' => trim($body['nama']),
+            'sks' => max(1, min(6, (int)($body['sks'] ?? 3))),
+            'semester' => (int)($body['semester'] ?? 7),
+            'dosen' => trim($body['dosen'] ?? 'Dosen Pengampu UMC'),
+            'jadwal' => trim($body['jadwal'] ?? 'Sabtu, 09:00 - 11:30 • Lab TI'),
+            'status_krs' => in_array($body['status_krs'] ?? '', $validStatus, true) ? $body['status_krs'] : 'Menunggu ACC',
+            'nilai_angka' => $nilaiAngka,
+            'nilai_huruf' => $g['huruf'],
+            'bobot' => $g['bobot'],
         ];
-        $tasks[] = $newTask;
-        writeTasks($dataFile, $tasks);
-        sendJson(201, ['message' => 'Tugas berhasil ditambahkan', 'data' => $newTask]);
+        $list[] = $newMk;
+        $data['mata_kuliah'] = $list;
+        writeSia($dataFile, $data);
+        sendJson(201, ['message' => 'Mata kuliah berhasil ditambahkan ke KRS', 'data' => $newMk, 'ringkasan' => computeSummary($data)]);
     }
 }
 
-// PUT / PATCH / DELETE /api/tasks/{id}
-if (preg_match('#^tasks/(\d+)$#', $route, $m)) {
+if (preg_match('#^krs/(\d+)$#', $route, $m)) {
     $id = (int)$m[1];
-    $tasks = readTasks($dataFile);
-    $foundIdx = -1;
-    foreach ($tasks as $idx => $t) {
-        if ((int)($t['id'] ?? 0) === $id) {
-            $foundIdx = $idx;
+    $data = readSia($dataFile);
+    $list = $data['mata_kuliah'] ?? [];
+    $found = -1;
+    foreach ($list as $idx => $mk) {
+        if ((int)($mk['id'] ?? 0) === $id) {
+            $found = $idx;
             break;
         }
     }
-    if ($foundIdx === -1) {
-        sendJson(404, ['error' => "Tugas dengan ID $id tidak ditemukan."]);
+    if ($found === -1) {
+        sendJson(404, ['error' => "Mata kuliah ID $id tidak ditemukan."]);
     }
 
     if ($method === 'PUT' || $method === 'PATCH') {
         $body = json_decode(file_get_contents('php://input'), true);
-        if (!is_array($body)) {
-            sendJson(400, ['error' => 'Format JSON tidak valid.']);
+        if (!is_array($body)) sendJson(400, ['error' => 'Format JSON tidak valid.']);
+        $cur = $list[$found];
+        $validStatus = ['Disetujui', 'Menunggu ACC', 'Ditolak'];
+
+        if (isset($body['kode'])) $cur['kode'] = strtoupper(trim((string)$body['kode']));
+        if (isset($body['nama'])) $cur['nama'] = trim((string)$body['nama']);
+        if (isset($body['sks'])) $cur['sks'] = max(1, min(6, (int)$body['sks']));
+        if (isset($body['dosen'])) $cur['dosen'] = trim((string)$body['dosen']);
+        if (isset($body['jadwal'])) $cur['jadwal'] = trim((string)$body['jadwal']);
+        if (isset($body['status_krs']) && in_array($body['status_krs'], $validStatus, true)) $cur['status_krs'] = $body['status_krs'];
+        if (isset($body['nilai_angka'])) {
+            $cur['nilai_angka'] = max(0, min(100, (int)$body['nilai_angka']));
+            $g = gradeFromScore($cur['nilai_angka']);
+            $cur['nilai_huruf'] = $g['huruf'];
+            $cur['bobot'] = $g['bobot'];
         }
-        $current = $tasks[$foundIdx];
-        $validPlatforms = ['Web', 'Mobile', 'Visual'];
-        $validPriorities = ['Tinggi', 'Sedang', 'Rendah'];
-        $validStatuses = ['Belum Mulai', 'Proses', 'Selesai'];
 
-        if (isset($body['judul'])) $current['judul'] = trim((string)$body['judul']);
-        if (isset($body['platform']) && in_array($body['platform'], $validPlatforms, true)) $current['platform'] = $body['platform'];
-        if (isset($body['prioritas']) && in_array($body['prioritas'], $validPriorities, true)) $current['prioritas'] = $body['prioritas'];
-        if (isset($body['status']) && in_array($body['status'], $validStatuses, true)) $current['status'] = $body['status'];
-        if (isset($body['deadline'])) $current['deadline'] = (string)$body['deadline'];
-        if (isset($body['catatan'])) $current['catatan'] = trim((string)$body['catatan']);
-
-        $tasks[$foundIdx] = $current;
-        writeTasks($dataFile, $tasks);
-        sendJson(200, ['message' => 'Tugas berhasil diperbarui', 'data' => $current]);
+        $list[$found] = $cur;
+        $data['mata_kuliah'] = $list;
+        writeSia($dataFile, $data);
+        sendJson(200, ['message' => 'Data KRS/KHS berhasil diperbarui', 'data' => $cur, 'ringkasan' => computeSummary($data)]);
     }
 
     if ($method === 'DELETE') {
-        $removed = $tasks[$foundIdx];
-        array_splice($tasks, $foundIdx, 1);
-        writeTasks($dataFile, $tasks);
-        sendJson(200, ['message' => 'Tugas berhasil dihapus', 'data' => $removed]);
+        $removed = $list[$found];
+        array_splice($list, $found, 1);
+        $data['mata_kuliah'] = array_values($list);
+        writeSia($dataFile, $data);
+        sendJson(200, ['message' => 'Mata kuliah berhasil dihapus dari KRS', 'data' => $removed, 'ringkasan' => computeSummary($data)]);
     }
 }
 
-sendJson(404, ['error' => 'Endpoint tidak ditemukan.']);
+sendJson(404, ['error' => 'Endpoint SIA tidak ditemukan.']);

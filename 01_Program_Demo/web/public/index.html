@@ -3,137 +3,201 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CampusTask — Demo Platform Web (PBP)</title>
+  <title>Mini SIA Mahasiswa UMC — Demo Platform Web (PBP)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- MODAL SIMULASI LOGIN SSO UMC -->
+  <div id="ssoModal" class="sso-overlay hidden">
+    <div class="sso-card">
+      <div class="sso-head">
+        <div class="umc-crest">UMC</div>
+        <h2>Single Sign-On (SSO) Demo</h2>
+        <p>Simulasi Portal SIA Mahasiswa — Universitas Muhammadiyah Cirebon</p>
+      </div>
+      <form id="ssoForm">
+        <div class="form-group">
+          <label for="ssoNim">NIM / Username SSO</label>
+          <input type="text" id="ssoNim" value="230511007" required />
+        </div>
+        <div class="form-group">
+          <label for="ssoPass">Password</label>
+          <input type="password" id="ssoPass" value="mahasiswa-umc" required />
+        </div>
+        <button type="submit" class="btn btn-primary full">Masuk ke Portal SIA Mahasiswa</button>
+      </form>
+      <p class="sso-note">Ini adalah simulasi edukasi mata kuliah <strong>Pemrograman Berbasis Platform</strong> (bukan server SSO resmi kampus).</p>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
-      <div class="logo-badge">PBP</div>
+      <div class="logo-badge">UMC</div>
       <div>
-        <h1>CampusTask <span class="tag">Platform Web</span></h1>
-        <p class="subtitle">Demo Terintegrasi Asisten Dosen — Pemrograman Berbasis Platform (Web, Mobile &amp; Visual)</p>
+        <h1>SIA Mahasiswa <span class="tag">Demo Platform Web</span></h1>
+        <p class="subtitle">Studi Kasus Pemrograman Berbasis Platform (Web, Mobile &amp; Visual) — Ala <code>sso.umc.ac.id</code></p>
       </div>
     </div>
     <div class="topbar-actions">
-      <a href="/mobile-preview.html" class="btn btn-outline" target="_blank">Buka Preview Mobile</a>
-      <button id="btnRefresh" class="btn btn-primary">Sinkronkan Data</button>
+      <a href="/asdos/" id="linkAsdos" class="btn btn-outline">Portal AsdosHub</a>
+      <a href="/mobile-preview.html" id="linkMobile" class="btn btn-outline" target="_blank">Buka SIA Mobile</a>
+      <button id="btnRefresh" class="btn btn-gold">Sinkronkan Data</button>
+      <button id="btnOpenSso" class="btn btn-outline">Simulasi Login SSO</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Ringkasan Statistik -->
+    <!-- Banner Identitas Mahasiswa -->
+    <section class="student-banner">
+      <div class="stu-left">
+        <div class="avatar-circle">AN</div>
+        <div>
+          <span class="status-chip">Mahasiswa Aktif &bull; Semester <span id="mhsSem">7</span></span>
+          <h2 id="mhsNama">Adin Nugraha</h2>
+          <p><strong id="mhsNim">230511007</strong> &bull; <span id="mhsProdi">S1 Teknik Informatika</span> &bull; <span id="mhsKampus">Universitas Muhammadiyah Cirebon (UMC)</span></p>
+        </div>
+      </div>
+      <div class="stu-right">
+        <div class="ipk-box">
+          <span>IPK Kumulatif</span>
+          <strong id="statIpk">0.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ringkasan Statistik Akademik -->
     <section class="stats-grid">
-      <article class="stat-card">
-        <span class="stat-label">Total Modul / Tugas</span>
-        <strong id="statTotal" class="stat-value">0</strong>
-      </article>
       <article class="stat-card accent-blue">
-        <span class="stat-label">Platform Web</span>
-        <strong id="statWeb" class="stat-value">0</strong>
+        <span class="stat-label">Mata Kuliah Diambil</span>
+        <strong id="statMk" class="stat-value">0</strong>
       </article>
       <article class="stat-card accent-purple">
-        <span class="stat-label">Platform Mobile</span>
-        <strong id="statMobile" class="stat-value">0</strong>
-      </article>
-      <article class="stat-card accent-teal">
-        <span class="stat-label">Platform Visual</span>
-        <strong id="statVisual" class="stat-value">0</strong>
+        <span class="stat-label">Total SKS Semester</span>
+        <strong id="statSks" class="stat-value">0</strong>
       </article>
       <article class="stat-card accent-green">
-        <span class="stat-label">Selesai</span>
-        <strong id="statDone" class="stat-value">0</strong>
+        <span class="stat-label">KRS Disetujui (ACC)</span>
+        <strong id="statAcc" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card accent-teal">
+        <span class="stat-label">Status Sinkronisasi</span>
+        <strong class="stat-value" style="font-size:1.1rem;margin-top:8px;">Web &harr; Mobile &harr; Desktop</strong>
       </article>
     </section>
 
-    <div class="layout-grid">
-      <!-- Form Tambah / Edit -->
-      <section class="card form-panel">
-        <h2 id="formTitle">Tambah Modul / Tugas Baru</h2>
-        <form id="taskForm">
-          <input type="hidden" id="taskId" />
-          <div class="form-group">
-            <label for="judul">Judul Tugas / Modul</label>
-            <input type="text" id="judul" placeholder="Contoh: Praktikum Fetch API & Async/Await" required />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="platform">Platform</label>
-              <select id="platform">
-                <option value="Web">Web</option>
-                <option value="Mobile">Mobile</option>
-                <option value="Visual">Visual</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="prioritas">Prioritas</label>
-              <select id="prioritas">
-                <option value="Tinggi">Tinggi</option>
-                <option value="Sedang" selected>Sedang</option>
-                <option value="Rendah">Rendah</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="status">Status</label>
-              <select id="status">
-                <option value="Belum Mulai">Belum Mulai</option>
-                <option value="Proses">Proses</option>
-                <option value="Selesai">Selesai</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="deadline">Tenggat Waktu</label>
-              <input type="date" id="deadline" required />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="catatan">Catatan Teknis / Capaian</label>
-            <textarea id="catatan" rows="3" placeholder="Konsep utama, library, atau indikator penilaian..."></textarea>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" id="btnSubmit" class="btn btn-primary full">Simpan Tugas</button>
-            <button type="button" id="btnCancel" class="btn btn-ghost hidden">Batal Edit</button>
-          </div>
-        </form>
-        <div class="api-info">
-          <strong>Endpoint Aktif:</strong> <code>GET/POST/PUT/DELETE /api/tasks</code>
-          <br />Perubahan di sini otomatis tersinkron ke <b>Aplikasi Desktop (Tkinter)</b> &amp; <b>Mobile (Flutter)</b>.
-        </div>
-      </section>
-
-      <!-- Daftar Tugas -->
-      <section class="card list-panel">
-        <div class="list-header">
-          <h2>Daftar Modul &amp; Tugas Praktikum</h2>
-          <div class="filters">
-            <select id="filterPlatform" aria-label="Filter Platform">
-              <option value="Semua">Semua Platform</option>
-              <option value="Web">Web</option>
-              <option value="Mobile">Mobile</option>
-              <option value="Visual">Visual</option>
-            </select>
-            <select id="filterStatus" aria-label="Filter Status">
-              <option value="Semua">Semua Status</option>
-              <option value="Belum Mulai">Belum Mulai</option>
-              <option value="Proses">Proses</option>
-              <option value="Selesai">Selesai</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="taskList" class="task-list"></div>
-      </section>
+    <!-- Navigasi Tab SIA -->
+    <div class="sia-tabs">
+      <button class="sia-tab active" data-panel="krs">1. Pengisian KRS Online</button>
+      <button class="sia-tab" data-panel="khs">2. KHS &amp; Transkrip Nilai</button>
+      <button class="sia-tab" data-panel="jadwal">3. Jadwal Kuliah &amp; Pengumuman</button>
     </div>
+
+    <!-- PANEL 1: KRS ONLINE -->
+    <section id="panel-krs" class="sia-panel active">
+      <div class="layout-grid">
+        <div class="card">
+          <h2>Ambil Mata Kuliah Baru (KRS)</h2>
+          <form id="krsForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="kode">Kode MK</label>
+                <input type="text" id="kode" placeholder="TIF706" required />
+              </div>
+              <div class="form-group">
+                <label for="sks">SKS</label>
+                <select id="sks">
+                  <option value="2">2 SKS</option>
+                  <option value="3" selected>3 SKS</option>
+                  <option value="4">4 SKS</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="nama">Nama Mata Kuliah</label>
+              <input type="text" id="nama" placeholder="Contoh: Cloud Computing & DevOps" required />
+            </div>
+            <div class="form-group">
+              <label for="dosen">Dosen Pengampu</label>
+              <input type="text" id="dosen" placeholder="Nama Dosen, M.Kom." required />
+            </div>
+            <div class="form-group">
+              <label for="jadwal">Jadwal &amp; Ruang</label>
+              <input type="text" id="jadwal" placeholder="Kamis, 13:00 - 15:30 • Lab TI-2" required />
+            </div>
+            <button type="submit" class="btn btn-primary full">Tambahkan ke KRS</button>
+          </form>
+          <div class="api-info">
+            <strong>Live Integrasi 3 Platform:</strong><br />
+            Data KRS yang ditambah di sini langsung muncul di <strong>SIA Desktop Operator (Python Tkinter)</strong> untuk di-ACC atau diinput nilainya, lalu otomatis terupdate di <strong>SIA Mobile (Flutter)</strong>!
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="list-header">
+            <h2>Daftar Kartu Rencana Studi (KRS)</h2>
+            <span class="hint-text">Status ACC &amp; Nilai dapat diubah dari Desktop Operator BAAK</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Mata Kuliah &amp; Dosen</th>
+                  <th>SKS</th>
+                  <th>Status KRS</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="krsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: KHS & TRANSKRIP -->
+    <section id="panel-khs" class="sia-panel">
+      <div class="card">
+        <div class="list-header">
+          <h2>Kartu Hasil Studi (KHS) — Semester 7</h2>
+          <span class="badge badge-acc">IPK Otomatis: <strong id="khsIpk">0.00</strong></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Mata Kuliah</th>
+                <th>SKS</th>
+                <th>Nilai Angka</th>
+                <th>Grade</th>
+                <th>Bobot</th>
+                <th>Mutu (SKS &times; Bobot)</th>
+              </tr>
+            </thead>
+            <tbody id="khsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: JADWAL & PENGUMUMAN -->
+    <section id="panel-jadwal" class="sia-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Jadwal Perkuliahan Mingguan</h2>
+          <div id="jadwalList" class="stack-list"></div>
+        </div>
+        <div class="card">
+          <h2>Pengumuman Akademik SIA</h2>
+          <div id="pengumumanList" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
-    Disiapkan oleh <strong>Adin Nugraha</strong> (Semester 7 &bull; adin.nugraha31@gmail.com &bull; <a href="https://github.com/adin07-code" target="_blank" style="color:#1d4ed8;">github.com/adin07-code</a>) — Asisten Dosen Pemrograman Berbasis Platform
+    Demo Edukasi <strong>Mini SIA Mahasiswa UMC</strong> — Disiapkan oleh <strong>Adin Nugraha</strong> (Semester 7 &bull; adin.nugraha31@gmail.com &bull; <a href="https://github.com/adin07-code" target="_blank" style="color:#1d4ed8;">github.com/adin07-code</a>)
   </footer>
 
   <div id="toast" class="toast hidden"></div>

@@ -125,3 +125,19 @@
 - **Jaga tempo bicara** (tenang, artikulasi jelas, jangan terlalu cepat saat live demo).
 - **Catat semua masukan dosen secara langsung** (gunakan notepad/kertas di samping laptop) dan ulangi poin kesepakatan di akhir rapat (*"Baik Pak/Bu, izin saya rangkum kesepakatan hari ini..."*).
 - **Follow-up cepat**: Maksimal 1–2 jam setelah GMeet selesai, kirimkan ringkasan notulensi + file Proposal `.docx` & Slide `.pptx` via email/WhatsApp dosen.
+
+---
+
+## E. Cue Card Jawaban Lisan 30 Detik (Siap Ucap Jika Ditanya Spontan)
+
+### 1. Jika Dosen Bertanya: *"Menurut kamu, apa sih tugas utama asisten dosen di mata kuliah ini?"*
+> *"Menurut saya Pak/Bu, tugas utama Asisten Dosen di mata kuliah Pemrograman Berbasis Platform adalah menjadi **jembatan teknis** antara teori yang Bapak/Ibu sampaikan di kelas dengan praktik coding mahasiswa di tiga platform—Web, Mobile, dan Visual.*
+>
+> *Secara praktis ada empat hal yang saya pegang: menyiapkan modul dan starter code sebelum kelas, mendampingi mahasiswa saat live coding dan debugging, membantu mengoreksi tugas secara objektif memakai rubrik yang Bapak/Ibu setujui, serta melaporkan progres dan kendala kelas secara berkala. Tentu semua tetap di bawah arahan Bapak/Ibu, termasuk keputusan akhir nilai dan RPS."*
+
+### 2. Versi Super Singkat (15 Detik — Jika Suasana Cepat/Santai)
+> *"Intinya saya membantu operasional teknis kelas Pak/Bu: menyiapkan bahan praktik Web-Mobile-Visual, bantu mahasiswa saat error/debugging, koreksi tugas pakai rubrik terstandar, dan rutin lapor perkembangan kelas ke Bapak/Ibu."*
+
+### 3. Jika Dosen Bertanya: *"Apa persiapan awal yang sudah kamu lakukan?"*
+> *"Sebagai bentuk kesiapan awal, saya sudah menyusun proposal rencana 14 pertemuan, membuat aplikasi demo lintas platform yang sudah live di `pbp.adinnugraha.site`, serta membuat aplikasi operasional asisten dosen (`pbp.adinnugraha.site/asdos/`) untuk presensi, kalkulator rubrik, dan laporan A4. Semuanya siap saya sesuaikan 100% dengan RPS Bapak/Ibu."*
+
