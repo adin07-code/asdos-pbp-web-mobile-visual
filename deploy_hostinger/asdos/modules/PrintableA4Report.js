@@ -45,14 +45,14 @@ function renderGradeLegendBlock() {
   `;
 }
 
-function renderSignatureBlock(signerName = 'Adin Nugraha', signerId = 'Asisten Dosen PBP — Semester 7') {
+function renderSignatureBlock(signerName = 'Adin Nugraha', signerId = 'NIM. 230511143') {
   return `
     <div class="signature-block">
       <div class="sig-col">
         <div>Mengetahui,<br />Dosen Pengampu Mata Kuliah</div>
         <div class="sig-gap"></div>
-        <strong>Dr. H. Ahmad Fauzi, M.Kom.</strong>
-        <div class="mono-sm">NIP. 198405122015041001</div>
+        <strong>Dr. Sugiyanto, M.Kom.</strong>
+        <div class="mono-sm">NIDN. 0404067905</div>
       </div>
       <div class="sig-col">
         <div>Cirebon, ${formatSignatureDate()}<br />Dilaporkan oleh Asisten Dosen / Operator</div>
@@ -267,7 +267,7 @@ export function buildPrintableHtml(opts) {
 
       ${bodyContent}
       ${showGradeLegend ? renderGradeLegendBlock() : ''}
-      ${renderSignatureBlock(currentUser?.nama || 'Adin Nugraha', currentUser?.username ? `Akun: ${currentUser.username}` : 'Asisten Dosen PBP — Semester 7')}
+      ${renderSignatureBlock('Adin Nugraha', 'NIM. 230511143 • Asisten Dosen PBP')}
     </div>
   `;
 }

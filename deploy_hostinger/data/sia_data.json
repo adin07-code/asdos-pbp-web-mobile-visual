@@ -7,7 +7,7 @@
       "tgl_lahir": "17082004",
       "role": "asdos",
       "nama": "Adin Nugraha (Asdos)",
-      "prodi": "Operator Praktikum PBP",
+      "prodi": "S1 Teknik Informatika · NIM 230511143",
       "angkatan": "",
       "kelas": "",
       "semester": 7,
@@ -41,11 +41,11 @@
     },
     {
       "id": 4,
-      "username": "198405122015041001",
-      "password": "12051984",
-      "tgl_lahir": "12051984",
+      "username": "0404067905",
+      "password": "04061979",
+      "tgl_lahir": "04061979",
       "role": "dosen",
-      "nama": "Dr. H. Ahmad Fauzi, M.Kom.",
+      "nama": "Dr. Sugiyanto, M.Kom.",
       "prodi": "S1 Teknik Informatika",
       "angkatan": "",
       "kelas": "",
@@ -7539,19 +7539,33 @@
       "kelas": "Kelas E",
       "semester": 1,
       "dibuat_oleh": "Auto-Sync AsdosHub"
+    },
+    {
+      "id": 581,
+      "username": "230511143",
+      "password": "17082004",
+      "tgl_lahir": "17082004",
+      "role": "mahasiswa",
+      "nama": "Adin Nugraha",
+      "prodi": "S1 Teknik Informatika",
+      "angkatan": "2023",
+      "kelas": "Kelas A",
+      "semester": 7,
+      "dibuat_oleh": "Sistem (Demo)"
     }
   ],
   "mahasiswa": {
-    "nim": "230511007",
+    "nim": "230511143",
     "nama": "Adin Nugraha",
     "prodi": "S1 Teknik Informatika",
     "fakultas": "Fakultas Teknik",
     "kampus": "Universitas Muhammadiyah Cirebon (UMC)",
     "semester": 7,
     "status": "Aktif",
-    "dosen_wali": "Dosen Pengampu PBP, M.Kom.",
+    "dosen_wali": "Dr. Sugiyanto, M.Kom.",
     "asdos": "Adin Nugraha (Asdos / Operator PBP)",
-    "email": "adin.nugraha31@gmail.com"
+    "email": "adin.nugraha31@gmail.com",
+    "nidn_dosen": "0404067905"
   },
   "mata_kuliah": [
     {
@@ -7560,7 +7574,7 @@
       "nama": "Pemrograman Berbasis Platform (Web, Mobile & Visual)",
       "sks": 4,
       "semester": 7,
-      "dosen": "Tim Dosen PBP UMC",
+      "dosen": "Dr. Sugiyanto, M.Kom.",
       "jadwal": "Senin, 08:00 - 11:20 • Lab TI-1",
       "verifikasi_asdos": true,
       "acc_dosen": true,

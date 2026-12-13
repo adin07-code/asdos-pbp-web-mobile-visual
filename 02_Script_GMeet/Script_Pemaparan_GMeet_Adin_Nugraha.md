@@ -1,7 +1,8 @@
 # Script Pemaparan Google Meet — Koordinasi Asisten Dosen PBP
 **Mata Kuliah:** Pemrograman Berbasis Platform (Web, Mobile, dan Visual)  
 **Institusi:** Universitas Muhammadiyah Cirebon (UMC) — Fakultas Teknik, S1 Teknik Informatika  
-**Pembicara:** Adin Nugraha (Mahasiswa Semester 7 — Asisten Dosen)  
+**Dosen Pengampu:** Dr. Sugiyanto, M.Kom. (`NIDN. 0404067905`)  
+**Asisten Dosen:** Adin Nugraha (`NIM. 230511143` — Mahasiswa Semester 7)  
 **Email / GitHub / Portofolio:** `adin.nugraha31@gmail.com` • [github.com/adin07-code](https://github.com/adin07-code) • [adinnugraha.site](https://adinnugraha.site/)  
 **Estimasi Durasi:** 15–18 Menit (termasuk Live Demo 4–5 menit & Diskusi Sinkronisasi RPS)
 
@@ -19,9 +20,9 @@
    - **Tab 2 — Workspace AsdosHub PBP v2:** `https://pbp.adinnugraha.site/asdos/` (Langsung masuk Dashboard Analitik Asdos: 4 KPI, 5 Grafik SVG, 15 Kelas, Rubrik Fleksibel A–E, Admin Master Full CRUD, SWOT, CSV & Cetak A4).
    - **Tab 3 *(Opsional)* — Portofolio:** `https://adinnugraha.site/` (Menunjukkan dokumentasi & integrasi proyek secara profesional).
 2. **Catat Akun Uji Cepat (Standar SIA — Password Tanggal Lahir `DDMMYYYY`):**
-   - **Dosen Pengampu (NIP):** `198405122015041001` / `12051984` *(Dr. H. Ahmad Fauzi, M.Kom.)*
-   - **Asdos / Operator:** `asdos.adin` / `17082004` *(Adin Nugraha)*
-   - **Mahasiswa (NIM 2024/2025/2026):** `2405111001` *(cek/reset password Tanggal Lahir di menu Admin Master AsdosHub)*
+   - **Dosen Pengampu (NIDN):** `0404067905` / `04061979` *(Dr. Sugiyanto, M.Kom.)*
+   - **Asdos / Operator:** `asdos.adin` / `17082004` *(Adin Nugraha — NIM. 230511143)*
+   - **Mahasiswa:** `230511143` / `17082004` *(Adin)* atau `2405111001` *(cek/reset password Tanggal Lahir di Admin Master AsdosHub)*
 3. **Siapkan Aplikasi Desktop Visual (Opsional Demo Sinkron):**
    ```powershell
    cd "01_Program_Demo\visual_desktop"
@@ -36,9 +37,9 @@
 ## B. Naskah Pemaparan Lengkap (Slide 1 – Slide 12)
 
 ### [Menit 00:00 – 01:30] Slide 1 — Pembukaan & Perkenalan
-> *"Assalamu'alaikum warahmatullahi wabarakatuh / Selamat pagi/siang/sore Bapak/Ibu [Nama Dosen]. Terima kasih atas waktu dan kepercayaan yang Bapak/Ibu berikan kepada saya sebagai Asisten Dosen mata kuliah Pemrograman Berbasis Platform.*
+> *"Assalamu'alaikum warahmatullahi wabarakatuh / Selamat pagi/siang/sore Bapak **Dr. Sugiyanto, M.Kom.** Terima kasih atas waktu dan kepercayaan yang Bapak berikan kepada saya sebagai Asisten Dosen mata kuliah Pemrograman Berbasis Platform.*
 >
-> *Perkenalkan saya **Adin Nugraha**, mahasiswa semester 7 S1 Teknik Informatika UMC. Pada rapat koordinasi ini, izin saya memaparkan rencana asistensi praktikum tiga platform—**Web, Mobile, dan Visual**—beserta demo langsung dua aplikasi yang sudah online: **Mini SIA Akademik UMC** dan **AsdosHub PBP v2**. Di akhir sesi, saya sangat mengharapkan masukan Bapak/Ibu agar 100% selaras dengan RPS."*
+> *Perkenalkan saya **Adin Nugraha** (`NIM. 230511143`), mahasiswa semester 7 S1 Teknik Informatika UMC. Pada rapat koordinasi ini, izin saya memaparkan rencana asistensi praktikum tiga platform—**Web, Mobile, dan Visual**—beserta demo langsung dua aplikasi yang sudah online: **Mini SIA Akademik UMC** dan **AsdosHub PBP v2**. Di akhir sesi, saya sangat mengharapkan masukan Bapak agar 100% selaras dengan RPS."*
 
 ### [Menit 01:30 – 03:00] Slide 2 — Visi & 4 Pilar Peran Asisten Dosen
 > *"Sebagai asisten dosen, fokus dukungan saya mencakup empat pilar utama:*
@@ -69,7 +70,7 @@
 ### [Menit 08:15 – 10:15] Slide 7 — LIVE DEMO 1: Mini SIA Akademik UMC (`https://pbp.adinnugraha.site/`)
 *(Share Screen browser — buka `https://pbp.adinnugraha.site/`)*
 > 1. *"Ini halaman login **Mini SIA Akademik UMC** berlogo resmi UMC. Bisa langsung Bapak/Ibu buka juga di browser atau HP."*
-> 2. *"Saya login sebagai **Dosen Pengampu** dengan NIP `198405122015041001` dan password Tanggal Lahir `12051984`. Di portal Dosen ini ada validasi ACC final KRS, input/revisi nilai, dan ACC komplain."*
+> 2. *"Saya login sebagai **Dosen Pengampu (Dr. Sugiyanto, M.Kom.)** dengan NIDN `0404067905` dan password Tanggal Lahir `04061979`. Di portal Dosen ini ada validasi ACC final KRS, input/revisi nilai, dan ACC komplain."*
 > 3. *"Lalu saya keluar dan login sebagai **Asdos (`asdos.adin` / `17082004`)** — tampilannya terpisah khusus verifikasi tahap-1 KRS, Dual-ACC komplain, dan tautan langsung ke AsdosHub."*
 > 4. *(Kecilkan jendela browser atau buka dari HP)* *"Jika dibuka dari smartphone, web ini otomatis berubah menjadi tampilan mobile lengkap dengan **Bottom Navigation Bar** tanpa perlu halaman preview terpisah."*
 
