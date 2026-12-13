@@ -8,20 +8,16 @@
 
 ## A. Checklist Persiapan Teknis (H-15 Menit Sebelum GMeet)
 
-1. **Jalankan Server Demo Web & REST API:**
-   - Buka terminal di folder `01_Program_Demo/web`, jalankan:
-     ```powershell
-     node server.js
-     ```
-   - Pastikan browser membuka dua tab siap tampil:
-     - Tab 1: `http://localhost:3000` (Aplikasi Web CampusTask)
-     - Tab 2: `http://localhost:3000/mobile-preview.html` (Simulasi Live Mobile Flutter)
+1. **Buka Demo Web Live (Sudah Online di Hostinger!):**
+   - Tab 1: `https://pbp.adinnugraha.site/` (Aplikasi Web CampusTask Live — bisa dibagikan ke chat GMeet agar dosen ikut mencoba!)
+   - Tab 2: `https://pbp.adinnugraha.site/mobile-preview.html` (Simulasi Live Mobile Flutter)
+   - *(Cadangan Offline)* Jika internet bermasalah, jalankan `node server.js` di folder `01_Program_Demo/web` lalu buka `http://localhost:3000`.
 2. **Siapkan Aplikasi Desktop Visual:**
-   - Buka terminal kedua di `01_Program_Demo/visual_desktop`, jalankan:
+   - Buka terminal di `01_Program_Demo/visual_desktop`, jalankan:
      ```powershell
      python app_visual.py
      ```
-   - Pastikan badge di kanan atas bertuliskan **`Mode: ONLINE (REST API)`** (berwarna hijau).
+   - Pastikan badge di kanan atas bertuliskan **`Mode: ONLINE CLOUD (pbp.adinnugraha.site)`** (berwarna hijau).
 3. **Siapkan File Presentasi & Proposal:**
    - Buka `03_Presentasi_PPT/Pemaparan_Asisten_Dosen_PBP_Adin_Nugraha.pptx` dalam mode Slide Show / Window.
    - Siapkan `04_Proposal_dan_Laporan/Proposal_Rencana_Asistensi_PBP_Adin_Nugraha.docx` untuk dikirim ke kolom chat GMeet / WhatsApp dosen setelah pemaparan.
@@ -75,8 +71,8 @@
 
 > *"Izin Bapak/Ibu, berikut saya demokan purwarupa **CampusTask** yang sudah saya bangun agar Bapak/Ibu dapat melihat langsung gambaran integrasi ketiga platform.*
 >
-> **Langkah 1 — Platform Web (Browser: `http://localhost:3000`):**
-> *Ini adalah antarmuka Web yang berjalan di atas server Node.js ringan tanpa dependensi berat. Mahasiswa dapat mempelajari struktur REST API (`GET`, `POST`, `PUT`, `DELETE`) dan manipulasi DOM secara real-time. Di sini terlihat statistik jumlah modul per platform dan fitur filter.*
+> **Langkah 1 — Platform Web Live (`https://pbp.adinnugraha.site`):**
+> *Ini adalah antarmuka Web yang sudah saya deploy secara langsung di Hostinger dengan REST API aktif (`/api/tasks`) serta repositori kode terbuka di GitHub (`github.com/adin07-code/asdos-pbp-web-mobile-visual`). Bahkan Bapak/Ibu bisa ikut membuka tautan ini sekarang di browser Bapak/Ibu.*
 >
 > **Langkah 2 — Platform Visual / Desktop (Python Tkinter `app_visual.py`):**
 > *Sekarang saya buka aplikasi Desktop berbasis Python Tkinter. Perhatikan indikator hijau di kanan atas: **`Mode: ONLINE (REST API)`**. Sekarang saya coba tambahkan satu tugas baru langsung dari aplikasi Desktop—misalnya judul: `'Demo Integrasi Rapat Koordinasi'` dengan platform `'Visual'`—lalu klik **Simpan**.*

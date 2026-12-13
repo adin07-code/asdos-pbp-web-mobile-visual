@@ -22,24 +22,40 @@ from tkinter import filedialog, messagebox, ttk
 import urllib.error
 import urllib.request
 
-API_URL = "http://localhost:3000/api/tasks"
+API_URL = "https://pbp.adinnugraha.site/api/tasks"
+LOCAL_API_URL = "http://localhost:3000/api/tasks"
 LOCAL_DATA_PATH = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "shared_data", "tasks.json")
 )
 
 
 class TaskRepository:
-    """Abstraksi sumber data: mencoba REST API terlebih dahulu, lalu fallback JSON lokal."""
+    """Abstraksi sumber data: mencoba Cloud Hostinger Live -> Localhost API -> Fallback JSON lokal."""
 
     def __init__(self):
-        self.mode = "API"
+        self.mode = "CLOUD"
+        self.active_url = API_URL
 
     def _api_request(self, url, method="GET", payload=None):
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
-        headers = {"Content-Type": "application/json"}
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "CampusTask-Desktop-Tkinter/1.0",
+        }
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
             return json.loads(resp.read().decode("utf-8"))
+
+    def _request_with_failover(self, suffix="", method="GET", payload=None):
+        for label, base in [("ONLINE CLOUD (pbp.adinnugraha.site)", API_URL), ("ONLINE LOKAL (localhost:3000)", LOCAL_API_URL)]:
+            try:
+                res = self._api_request(f"{base}{suffix}", method, payload)
+                self.mode = label
+                self.active_url = base
+                return res
+            except Exception:
+                continue
+        raise ConnectionError("Cloud & Local API tidak terjangkau")
 
     def _read_local(self):
         if not os.path.exists(LOCAL_DATA_PATH):
@@ -54,8 +70,7 @@ class TaskRepository:
 
     def get_all(self):
         try:
-            res = self._api_request(API_URL, "GET")
-            self.mode = "ONLINE (REST API)"
+            res = self._request_with_failover("", "GET")
             return res.get("data", [])
         except Exception:
             self.mode = "OFFLINE (JSON Lokal)"
@@ -63,8 +78,7 @@ class TaskRepository:
 
     def create(self, task_data):
         try:
-            self._api_request(API_URL, "POST", task_data)
-            self.mode = "ONLINE (REST API)"
+            self._request_with_failover("", "POST", task_data)
         except Exception:
             self.mode = "OFFLINE (JSON Lokal)"
             tasks = self._read_local()
@@ -75,8 +89,7 @@ class TaskRepository:
 
     def update(self, task_id, task_data):
         try:
-            self._api_request(f"{API_URL}/{task_id}", "PUT", task_data)
-            self.mode = "ONLINE (REST API)"
+            self._request_with_failover(f"/{task_id}", "PUT", task_data)
         except Exception:
             self.mode = "OFFLINE (JSON Lokal)"
             tasks = self._read_local()
@@ -88,8 +101,7 @@ class TaskRepository:
 
     def delete(self, task_id):
         try:
-            self._api_request(f"{API_URL}/{task_id}", "DELETE")
-            self.mode = "ONLINE (REST API)"
+            self._request_with_failover(f"/{task_id}", "DELETE")
         except Exception:
             self.mode = "OFFLINE (JSON Lokal)"
             tasks = [t for t in self._read_local() if t.get("id") != task_id]

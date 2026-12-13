@@ -1,5 +1,8 @@
 # Paket Persiapan Asisten Dosen — Pemrograman Berbasis Platform (Web, Mobile & Visual)
 **Penyusun:** Adin Nugraha (Mahasiswa Semester 7 — `adin.nugraha31@gmail.com` • [github.com/adin07-code](https://github.com/adin07-code))  
+**Live Demo Web (Hostinger):** https://pbp.adinnugraha.site  
+**Live Mobile Preview:** https://pbp.adinnugraha.site/mobile-preview.html  
+**Repository GitHub:** https://github.com/adin07-code/asdos-pbp-web-mobile-visual  
 **Keperluan:** Rapat Koordinasi / Pemaparan Rencana Kerja Bersama Dosen Pengampu via Google Meet
 
 ---

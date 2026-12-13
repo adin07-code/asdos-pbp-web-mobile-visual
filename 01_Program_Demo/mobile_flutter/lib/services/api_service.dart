@@ -3,13 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/task_model.dart';
 
-/// Service REST API untuk komunikasi Flutter <-> Backend Node.js (CampusTask)
+/// Service REST API untuk komunikasi Flutter <-> Server Live Hostinger (pbp.adinnugraha.site)
 class ApiService {
-  /// Gunakan localhost untuk Web/Desktop, atau 10.0.2.2 untuk Android Emulator
-  static String get baseUrl {
-    if (kIsWeb) return 'http://localhost:3000/api/tasks';
-    return 'http://10.0.2.2:3000/api/tasks';
-  }
+  /// Terhubung langsung ke server produksi Hostinger (berfungsi di Android, iOS, Web & Desktop)
+  static String get baseUrl => 'https://pbp.adinnugraha.site/api/tasks';
 
   Future<List<TaskModel>> fetchTasks() async {
     final response = await http
