@@ -4,67 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIA Akademik UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
-  <link rel="stylesheet" href="style.css?v=umc6" />
+  <link rel="stylesheet" href="style.css?v=umc7" />
 </head>
 <body>
-  <!-- ==================== HALAMAN LOGIN & REGISTER MULTI-ROLE ==================== -->
+  <!-- ==================== HALAMAN LOGIN & REGISTER BERSIH ==================== -->
   <section id="loginScreen" class="login-screen">
-    <div class="login-shell">
-      <div class="login-hero">
+    <div class="login-single">
+      <div class="login-brand-head">
         <div class="umc-crest">UMC</div>
-        <h1>SIA Akademik &amp; E-Class UMC</h1>
-        <p>Demo Multi-Role Pemrograman Berbasis Platform (Web, Mobile &amp; Visual) — Universitas Muhammadiyah Cirebon</p>
-        <div class="role-preview-grid">
-          <div class="rp-card rp-mhs" onclick="quickLogin('230511007', 'mhs123')">
-            <span class="rp-badge">1. MAHASISWA</span>
-            <strong>Adin Nugraha</strong>
-            <small>Dashboard Semester, E-Class, Buat KRS, KHS/IPK &amp; Komplain</small>
-            <div class="rp-cred"><code>230511007</code> / <code>mhs123</code></div>
-            <span class="rp-cta">Masuk sebagai Mahasiswa &rarr;</span>
-          </div>
-          <div class="rp-card rp-dosen" onclick="quickLogin('dosen.pbp', 'dosen123')">
-            <span class="rp-badge">2. DOSEN</span>
-            <strong>Dosen Pengampu PBP</strong>
-            <small>Validasi &amp; ACC Final KRS, Input Nilai KHS &amp; ACC Komplain</small>
-            <div class="rp-cred"><code>dosen.pbp</code> / <code>dosen123</code></div>
-            <span class="rp-cta">Masuk sebagai Dosen &rarr;</span>
-          </div>
-          <div class="rp-card rp-asdos" onclick="quickLogin('asdos.adin', 'asdos123')">
-            <span class="rp-badge">3. ASDOS (OPERATOR)</span>
-            <strong>Adin Nugraha (Asdos)</strong>
-            <small>Verifikasi KRS, Dual-ACC Komplain &amp; Daftarkan Akun Baru</small>
-            <div class="rp-cred"><code>asdos.adin</code> / <code>asdos123</code></div>
-            <span class="rp-cta">Masuk sebagai Asdos &rarr;</span>
-          </div>
-        </div>
+        <h1>SIA Akademik &amp; E-Class</h1>
+        <p>Universitas Muhammadiyah Cirebon</p>
       </div>
 
       <div class="login-form-box">
         <div class="auth-tabs">
-          <button type="button" id="authTabLogin" class="auth-tab active">Masuk (Login)</button>
-          <button type="button" id="authTabReg" class="auth-tab">Daftar Akun Baru</button>
+          <button type="button" id="authTabLogin" class="auth-tab active">Masuk</button>
+          <button type="button" id="authTabReg" class="auth-tab">Daftar Akun</button>
         </div>
 
         <div id="authLoginPanel">
-          <h2>Masuk ke Portal SIA</h2>
-          <p class="muted">Masukkan NIM/Username &amp; password Anda, atau pilih akun demo 1-klik:</p>
           <form id="loginForm">
             <div class="form-group">
-              <label for="loginUser">Username / NIM</label>
-              <input type="text" id="loginUser" placeholder="230511007 / dosen.pbp / asdos.adin" required />
+              <label for="loginUser">NIM / Username</label>
+              <input type="text" id="loginUser" placeholder="Masukkan NIM atau Username" autocomplete="username" required />
             </div>
             <div class="form-group">
               <label for="loginPass">Password</label>
-              <input type="password" id="loginPass" placeholder="mhs123 / dosen123 / asdos123" required />
+              <input type="password" id="loginPass" placeholder="Masukkan Password" autocomplete="current-password" required />
             </div>
             <div id="loginError" class="error-box hidden"></div>
-            <button type="submit" class="btn btn-primary full">Masuk ke Portal</button>
+            <button type="submit" class="btn btn-primary full" style="padding:11px;font-size:.92rem;">Masuk ke Portal</button>
           </form>
         </div>
 
         <div id="authRegPanel" class="hidden">
-          <h2>Registrasi Akun Mandiri</h2>
-          <p class="muted">Daftar akun baru Mahasiswa/Dosen — langsung aktif di <strong>Web</strong> &amp; <strong>SIA Mobile</strong>!</p>
           <form id="registerForm">
             <div class="form-row">
               <div class="form-group">
@@ -76,12 +49,12 @@
               </div>
               <div class="form-group">
                 <label for="regUser">NIM / Username</label>
-                <input type="text" id="regUser" placeholder="Misal: 230511099" required />
+                <input type="text" id="regUser" placeholder="Masukkan NIM / Username" required />
               </div>
             </div>
             <div class="form-group">
               <label for="regNama">Nama Lengkap</label>
-              <input type="text" id="regNama" placeholder="Nama lengkap Anda..." required />
+              <input type="text" id="regNama" placeholder="Masukkan nama lengkap" required />
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -89,19 +62,21 @@
                 <input type="text" id="regProdi" value="S1 Teknik Informatika" required />
               </div>
               <div class="form-group">
-                <label for="regPass">Password (min 4)</label>
-                <input type="password" id="regPass" placeholder="Buat password..." minlength="4" required />
+                <label for="regPass">Password</label>
+                <input type="password" id="regPass" placeholder="Minimal 4 karakter" minlength="4" required />
               </div>
             </div>
             <div id="regError" class="error-box hidden"></div>
-            <button type="submit" class="btn btn-primary full">Daftar &amp; Masuk Sekarang</button>
+            <button type="submit" class="btn btn-primary full" style="padding:11px;font-size:.92rem;">Daftar &amp; Masuk</button>
           </form>
         </div>
 
         <div class="login-extra-links">
-          <a href="mobile-preview.html" id="loginLinkMobile" target="_blank">Buka SIA Mobile (Login &amp; Register HP) &nearr;</a>
+          <a href="mobile-preview.html" id="loginLinkMobile" target="_blank">Buka Versi SIA Mobile &nearr;</a>
         </div>
       </div>
+
+      <p class="login-copy">&copy; 2026 Universitas Muhammadiyah Cirebon &bull; Sistem Informasi Akademik</p>
     </div>
   </section>
 
@@ -175,6 +150,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=umc6"></script>
+  <script src="app.js?v=umc7"></script>
 </body>
 </html>
