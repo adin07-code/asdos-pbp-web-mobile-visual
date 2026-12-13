@@ -1,7 +1,8 @@
 /**
- * AsdosHub PBP — Server Lokal Node.js (Zero-Dependency)
- * Aplikasi Operasional Asisten Dosen Pemrograman Berbasis Platform
- * Disusun oleh: Adin Nugraha (adin.nugraha31@gmail.com)
+ * AsdosHub PBP v2 — Server Lokal Node.js (Zero-Dependency)
+ * Mendukung penuh: 3 Angkatan x 15 Kelas, Bobot Persentase Editable,
+ * Full CRUD Admin Master (termasuk hapus permanen akun Sistem Demo/Dosen/Asdos),
+ * Bulk Delete, Bulk Reset DOB, SWOT Global, dan Static ES Modules.
  *
  * Jalankan: node server_asdos.js  ->  http://localhost:3001
  */
@@ -19,68 +20,25 @@ const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
 };
 
-function readDB() {
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
-}
-
-function syncStudentsToSia(students) {
+function readJson(file, fallback) {
   try {
-    if (!fs.existsSync(SIA_FILE)) return 0;
-    const sia = JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8'));
-    const users = Array.isArray(sia.users) ? sia.users : [];
-    const stuMap = new Map();
-    for (const s of students || []) {
-      const nim = String(s.nim || '').trim();
-      if (nim) stuMap.set(nim.toLowerCase(), s);
-    }
-    const kept = [];
-    const existing = new Set();
-    let maxId = 0;
-    for (const u of users) {
-      if ((u.id || 0) > maxId) maxId = u.id;
-      const uname = String(u.username || '').trim().toLowerCase();
-      const fromAsdos = String(u.dibuat_oleh || '').toLowerCase().includes('asdoshub');
-      if (fromAsdos && !stuMap.has(uname)) continue;
-      if (stuMap.has(uname) && u.role === 'mahasiswa') {
-        const st = stuMap.get(uname);
-        u.nama = String(st.nama || u.nama).trim();
-        u.prodi = `S1 Teknik Informatika (${String(st.kelas || 'Kelas A').trim()})`;
-        if (st.password_sia) u.password = String(st.password_sia).trim();
-      }
-      kept.push(u);
-      existing.add(uname);
-    }
-    for (const [unameLower, st] of stuMap.entries()) {
-      if (!existing.has(unameLower)) {
-        maxId++;
-        kept.push({
-          id: maxId,
-          username: String(st.nim).trim(),
-          password: st.password_sia ? String(st.password_sia).trim() : 'umc123',
-          role: 'mahasiswa',
-          nama: String(st.nama).trim(),
-          prodi: `S1 Teknik Informatika (${String(st.kelas || 'Kelas A').trim()})`,
-          semester: 7,
-          dibuat_oleh: 'Auto-Sync AsdosHub',
-        });
-      }
-    }
-    sia.users = kept;
-    fs.writeFileSync(SIA_FILE, JSON.stringify(sia, null, 2), 'utf-8');
-    return stuMap.size;
+    if (!fs.existsSync(file)) return fallback;
+    return JSON.parse(fs.readFileSync(file, 'utf-8'));
   } catch {
-    return 0;
+    return fallback;
   }
 }
 
-function writeDB(db) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
-  return syncStudentsToSia(db.students || []);
+function writeJson(file, data) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8');
 }
 
 function sendJSON(res, code, data) {
@@ -101,7 +59,7 @@ function parseBody(req) {
       try {
         resolve(raw ? JSON.parse(raw) : {});
       } catch {
-        reject(new Error('JSON tidak valid'));
+        reject(new Error('Format JSON tidak valid'));
       }
     });
   });
@@ -110,6 +68,7 @@ function parseBody(req) {
 const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url, `http://localhost:${PORT}`);
   const pathname = urlObj.pathname;
+  const action = urlObj.searchParams.get('action') || '';
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
@@ -120,59 +79,162 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
-  if (pathname === '/api/state' && req.method === 'GET') {
-    const action = urlObj.searchParams.get('action');
-    if (action === 'sia_full') {
-      const sia = fs.existsSync(SIA_FILE) ? JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8')) : { users: [], mata_kuliah: [], komplain: [] };
-      return sendJSON(res, 200, sia);
-    }
-    return sendJSON(res, 200, readDB());
-  }
-
-  if (pathname === '/api/state' && (req.method === 'POST' || req.method === 'PUT')) {
+  if (pathname === '/api/state' || pathname === '/api.php') {
     try {
-      const action = urlObj.searchParams.get('action');
-      const body = await parseBody(req);
-      if (action === 'save_user') {
-        const sia = JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8'));
-        const users = sia.users || [];
+      if (action === 'login' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const u = String(body.username || '').trim().toLowerCase();
+        const p = String(body.password || '').trim();
+        const expectedRole = String(body.role || '').trim();
+        const sia = readJson(SIA_FILE, { users: [] });
+        const acc = (sia.users || []).find((x) => String(x.username || '').trim().toLowerCase() === u);
+        if (!acc) return sendJSON(res, 404, { error: 'NIM / NIP / Username tidak terdaftar di database SIA.' });
+        if (expectedRole && acc.role !== expectedRole) {
+          return sendJSON(res, 403, { error: `Akun ditemukan, tetapi terdaftar sebagai "${String(acc.role).toUpperCase()}", bukan "${expectedRole.toUpperCase()}".` });
+        }
+        if (String(acc.password || '') !== p) {
+          return sendJSON(res, 401, { error: 'Password salah. Gunakan Tanggal Lahir format DDMMYYYY sesuai standar SIA.' });
+        }
+        const safe = { ...acc };
+        delete safe.password;
+        return sendJSON(res, 200, { status: 'ok', message: 'Login berhasil!', user: safe });
+      }
+
+      if (action === 'sia_full' && req.method === 'GET') {
+        const sia = readJson(SIA_FILE, { users: [], mata_kuliah: [], komplain: [], pengumuman: [] });
+        if (!Array.isArray(sia.users)) sia.users = [];
+        return sendJSON(res, 200, sia);
+      }
+
+      if (action === 'save_user' && (req.method === 'POST' || req.method === 'PUT')) {
+        const body = await parseBody(req);
+        const sia = readJson(SIA_FILE, { users: [], mata_kuliah: [], komplain: [], pengumuman: [] });
+        const users = Array.isArray(sia.users) ? sia.users : [];
         const username = String(body.username || '').trim();
         const nama = String(body.nama || '').trim();
-        const password = String(body.password || '').trim();
+        const tglLahir = String(body.tgl_lahir || '').trim();
+        const password = String(body.password || tglLahir).trim();
         const role = ['mahasiswa', 'dosen', 'asdos'].includes(body.role) ? body.role : 'mahasiswa';
         const prodi = String(body.prodi || 'S1 Teknik Informatika').trim();
-        const semester = Number(body.semester || (role === 'mahasiswa' ? 7 : 0));
-        if (!username || !nama || password.length < 4) return sendJSON(res, 400, { error: 'Username, Nama, dan Password (min 4) wajib diisi.' });
-        if (Number(body.id) > 0) {
-          const idx = users.findIndex((u) => u.id === Number(body.id));
+        const angkatan = String(body.angkatan || '').trim();
+        const kelas = String(body.kelas || '').trim();
+        const semester = Number(body.semester || (role === 'mahasiswa' ? 5 : 0));
+        const dibuatOleh = String(body.dibuat_oleh || 'Admin Master').trim();
+        const editId = Number(body.id || 0);
+
+        if (!username || !nama || password.length < 4) {
+          return sendJSON(res, 400, { error: 'NIM/NIP/Username, Nama Lengkap, dan Password (min 4 karakter / DDMMYYYY) wajib diisi.' });
+        }
+
+        let saved;
+        if (editId > 0) {
+          const idx = users.findIndex((x) => Number(x.id) === editId);
           if (idx === -1) return sendJSON(res, 404, { error: 'Akun tidak ditemukan.' });
-          Object.assign(users[idx], { username, nama, password, role, prodi, semester });
+          if (users.some((x, i) => i !== idx && String(x.username || '').toLowerCase() === username.toLowerCase())) {
+            return sendJSON(res, 409, { error: `NIM/NIP/Username "${username}" sudah dipakai akun lain.` });
+          }
+          Object.assign(users[idx], {
+            username, nama, password, tgl_lahir: tglLahir || users[idx].tgl_lahir || password,
+            role, prodi, angkatan, kelas, semester,
+            ...(body.dibuat_oleh ? { dibuat_oleh: dibuatOleh } : {}),
+          });
+          saved = users[idx];
         } else {
-          if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) return sendJSON(res, 409, { error: `Username "${username}" sudah ada.` });
-          const nextId = users.length ? Math.max(...users.map((u) => u.id)) + 1 : 1;
-          users.push({ id: nextId, username, password, role, nama, prodi, semester, dibuat_oleh: 'AsdosHub (Operator)' });
+          if (users.some((x) => String(x.username || '').toLowerCase() === username.toLowerCase())) {
+            return sendJSON(res, 409, { error: `NIM/NIP/Username "${username}" sudah terdaftar.` });
+          }
+          const nextId = users.length ? Math.max(...users.map((x) => Number(x.id) || 0)) + 1 : 1;
+          saved = {
+            id: nextId, username, password, tgl_lahir: tglLahir || password,
+            role, nama, prodi, angkatan, kelas, semester, dibuat_oleh: dibuatOleh,
+          };
+          users.push(saved);
         }
         sia.users = users;
-        fs.writeFileSync(SIA_FILE, JSON.stringify(sia, null, 2), 'utf-8');
-        return sendJSON(res, 200, { status: 'ok', message: `Akun ${username} tersimpan!`, users });
+        writeJson(SIA_FILE, sia);
+        return sendJSON(res, 200, { status: 'ok', message: `Akun ${username} berhasil disimpan!`, user: saved, users });
       }
-      if (!body || !Array.isArray(body.students) || !Array.isArray(body.logs)) {
-        return sendJSON(res, 400, { error: 'Struktur database tidak valid.' });
+
+      if (action === 'delete_user' && req.method === 'DELETE') {
+        const id = Number(urlObj.searchParams.get('id'));
+        const sia = readJson(SIA_FILE, { users: [] });
+        const users = Array.isArray(sia.users) ? sia.users : [];
+        const idx = users.findIndex((x) => Number(x.id) === id);
+        if (idx === -1) return sendJSON(res, 404, { error: 'Akun tidak ditemukan.' });
+        const removed = users.splice(idx, 1)[0];
+        sia.users = users;
+        writeJson(SIA_FILE, sia);
+
+        const adb = readJson(DB_FILE, null);
+        if (adb) {
+          const uLow = String(removed.username || '').trim().toLowerCase();
+          if (Array.isArray(adb.students)) adb.students = adb.students.filter((s) => String(s.nim || '').trim().toLowerCase() !== uLow);
+          if (Array.isArray(adb.dosen)) adb.dosen = adb.dosen.filter((d) => String(d.nip || '').trim().toLowerCase() !== uLow);
+          writeJson(DB_FILE, adb);
+        }
+        return sendJSON(res, 200, { status: 'ok', message: `Akun ${removed.username} dihapus permanen.`, users });
       }
-      writeDB(body);
-      return sendJSON(res, 200, { message: 'Database AsdosHub berhasil disimpan.', data: body });
+
+      if (action === 'bulk_delete_users' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const idSet = new Set((body.ids || []).map(Number));
+        const sia = readJson(SIA_FILE, { users: [] });
+        const removedUnames = new Set();
+        sia.users = (sia.users || []).filter((u) => {
+          if (idSet.has(Number(u.id))) {
+            removedUnames.add(String(u.username || '').trim().toLowerCase());
+            return false;
+          }
+          return true;
+        });
+        writeJson(SIA_FILE, sia);
+
+        const adb = readJson(DB_FILE, null);
+        if (adb) {
+          if (Array.isArray(adb.students)) adb.students = adb.students.filter((s) => !removedUnames.has(String(s.nim || '').trim().toLowerCase()));
+          if (Array.isArray(adb.dosen)) adb.dosen = adb.dosen.filter((d) => !removedUnames.has(String(d.nip || '').trim().toLowerCase()));
+          writeJson(DB_FILE, adb);
+        }
+        return sendJSON(res, 200, { status: 'ok', deleted: removedUnames.size, users: sia.users });
+      }
+
+      if (action === 'bulk_reset_dob' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const idSet = new Set((body.ids || []).map(Number));
+        const sia = readJson(SIA_FILE, { users: [] });
+        let count = 0;
+        for (const u of sia.users || []) {
+          if (idSet.has(Number(u.id))) {
+            const dob = String(u.tgl_lahir || '01012005').trim() || '01012005';
+            u.tgl_lahir = dob;
+            u.password = dob;
+            count++;
+          }
+        }
+        writeJson(SIA_FILE, sia);
+        return sendJSON(res, 200, { status: 'ok', reset_count: count, users: sia.users });
+      }
+
+      if (action === 'sync_accounts' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const sia = readJson(SIA_FILE, { users: [], mata_kuliah: [], komplain: [], pengumuman: [] });
+        sia.users = Array.isArray(body.users) ? body.users : [];
+        writeJson(SIA_FILE, sia);
+        return sendJSON(res, 200, { status: 'ok', count: sia.users.length, users: sia.users });
+      }
+
+      if (req.method === 'GET') {
+        return sendJSON(res, 200, readJson(DB_FILE, { version: 0, seeded: false, students: [], dosen: [], classes: [], swot: [], logs: [] }));
+      }
+
+      if (req.method === 'POST' || req.method === 'PUT') {
+        const body = await parseBody(req);
+        writeJson(DB_FILE, body);
+        return sendJSON(res, 200, { status: 'ok', message: 'Database AsdosHub disimpan permanen.' });
+      }
     } catch (e) {
       return sendJSON(res, 400, { error: e.message });
     }
-  }
-
-  if (pathname === '/api/state' && req.method === 'DELETE' && urlObj.searchParams.get('action') === 'delete_user') {
-    const id = Number(urlObj.searchParams.get('id'));
-    if ([1, 2, 3].includes(id)) return sendJSON(res, 400, { error: '3 akun utama tidak dapat dihapus.' });
-    const sia = JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8'));
-    sia.users = (sia.users || []).filter((u) => u.id !== id);
-    fs.writeFileSync(SIA_FILE, JSON.stringify(sia, null, 2), 'utf-8');
-    return sendJSON(res, 200, { status: 'ok', message: 'Akun dihapus.' });
   }
 
   let safe = pathname === '/' ? '/index.html' : pathname;
@@ -193,8 +255,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log('==============================================================');
-  console.log(' AsdosHub PBP — Aplikasi Operasional Asisten Dosen (Lokal)');
-  console.log(` Buka di browser: http://localhost:${PORT}`);
-  console.log('==============================================================');
+  console.log(`AsdosHub PBP v2 berjalan di http://localhost:${PORT}`);
 });

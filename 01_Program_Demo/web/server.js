@@ -249,9 +249,6 @@ const server = http.createServer(async (req, res) => {
   const userMatch = pathname.match(/^\/api\/users\/(\d+)$/);
   if (userMatch && req.method === 'DELETE') {
     const id = parseInt(userMatch[1], 10);
-    if ([1, 2, 3].includes(id)) {
-      return sendJSON(res, 400, { error: 'Akun demo utama (ID 1–3) tidak dapat dihapus.' });
-    }
     const data = readSia();
     const idx = data.users.findIndex((u) => u.id === id);
     if (idx === -1) return sendJSON(res, 404, { error: 'Akun tidak ditemukan.' });

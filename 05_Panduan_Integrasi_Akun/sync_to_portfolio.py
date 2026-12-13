@@ -64,6 +64,15 @@ def sync_hostinger_utf8():
         src_bin = os.path.join(asdos_src, bin_fn)
         if os.path.exists(src_bin):
             shutil.copy2(src_bin, os.path.join(asdos_dst, bin_fn))
+    mod_src = os.path.join(asdos_src, "modules")
+    mod_dst = os.path.join(asdos_dst, "modules")
+    os.makedirs(mod_dst, exist_ok=True)
+    for fn in os.listdir(mod_src):
+        if fn.endswith(".js"):
+            with open(os.path.join(mod_src, fn), "r", encoding="utf-8") as f:
+                text = f.read()
+            with open(os.path.join(mod_dst, fn), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
 
 
 def update_portfolio_thumbnails():
@@ -81,7 +90,7 @@ def update_portfolio_thumbnails():
         time.sleep(1.2)
         for url, dst_name in [
             ("http://localhost:3141/", "campustask-pbp.jpg"),
-            ("http://localhost:3142/", "asdos-hub.jpg"),
+            ("http://localhost:3142/?preview=dashboard", "asdos-hub.jpg"),
         ]:
             tmp_png = os.path.join(PORTFOLIO_DIR, f"_tmp_{dst_name}.png")
             run([CHROME, "--headless=new", "--disable-gpu", "--window-size=1280,720", "--virtual-time-budget=3000", f"--screenshot={tmp_png}", url])

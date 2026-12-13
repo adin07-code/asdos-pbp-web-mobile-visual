@@ -3,483 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AsdosHub PBP — Portal Manajemen Asisten Dosen</title>
+  <title>AsdosHub PBP — Portal Asisten Dosen &amp; Analitik Akademik UMC</title>
   <link rel="icon" type="image/png" href="logo-umc.png" />
-  <link rel="stylesheet" href="style.css?v=umc5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=v2_1" />
 </head>
 <body>
-  <header class="topbar no-print">
-    <div class="brand">
-      <img src="logo-umc.png" alt="Logo UMC" class="logo-img" />
-      <div>
-        <h1>AsdosHub PBP <span class="pill">Portal Asisten Dosen</span></h1>
-        <p>Manajemen Kelas, Presensi 14 Pertemuan, Kalkulator Rubrik (40/25/20/15) &amp; Laporan A4 — <strong>Adin Nugraha (Sem. 7)</strong></p>
+  <!-- LOGIN VIEW -->
+  <div id="loginRoot" class="no-print hidden"></div>
+
+  <!-- MAIN ACADEMIC DASHBOARD SHELL -->
+  <div id="appShell" class="app-shell no-print hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Portal Asdos">
+      <div class="sb-top">
+        <div class="sb-brand">
+          <img src="logo-umc.png" alt="Logo UMC" class="sb-logo" />
+          <div class="sb-brand-txt">
+            <strong>AsdosHub PBP</strong>
+            <span>UMC &bull; 3 Angkatan · 15 Kelas</span>
+          </div>
+        </div>
+        <button type="button" id="btnCollapseSb" class="icon-btn" title="Ciutkan / Buka Sidebar" aria-label="Toggle Sidebar">&#9776;</button>
       </div>
+
+      <nav id="sidebarNav" class="sb-nav"></nav>
+
+      <div class="sb-foot">
+        <div class="sb-user-card" id="sbUserCard"></div>
+        <div class="sb-foot-actions">
+          <a href="../" class="btn btn-outline btn-xs full" style="justify-content:center;">Portal SIA Utama &nearr;</a>
+          <button type="button" id="btnLogout" class="btn btn-ghost btn-xs full" style="justify-content:center;">Keluar Akun</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btnMobileMenu" class="icon-btn mobile-only" aria-label="Buka Menu">&#9776;</button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard &amp; Analitik</h1>
+            <p id="pageSubtitle" class="page-sub">Ringkasan 3 Angkatan (2024–2026) &bull; 15 Kelas Praktikum</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="weight-pill-top tabular" id="topWeightChip" title="Bobot Rubrik Aktif">Bobot: 40/25/20/15%</span>
+
+          <!-- Desktop Export & Print Group -->
+          <div class="export-group">
+            <div class="popover-anchor">
+              <button type="button" id="btnOpenCsvPop" class="btn btn-outline btn-sm">
+                <span id="csvBtnSpinner" class="spinner hidden"></span>
+                📥 Export Excel (CSV) &#9662;
+              </button>
+              <div id="csvPopover" class="export-popover hidden"></div>
+            </div>
+            <button type="button" id="btnOpenPrintModal" class="btn btn-primary btn-sm">
+              🖨 Cetak Laporan A4
+            </button>
+          </div>
+
+          <!-- Mobile Compact Export Dropdown -->
+          <div class="popover-anchor mobile-export-wrap">
+            <button type="button" id="btnMobileExport" class="btn btn-primary btn-sm">Ekspor / A4 &#9662;</button>
+            <div id="mobileExportMenu" class="export-popover hidden">
+              <button type="button" class="pop-item" id="mobCsvActive">📥 Export Excel (CSV) — Filter Aktif</button>
+              <button type="button" class="pop-item" id="mobCsvAll">📥 Export Excel (CSV) — Semua Data</button>
+              <button type="button" class="pop-item" id="mobPrintA4">🖨 Pratinjau &amp; Cetak Laporan A4</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="viewContainer" class="view-container">
+        <!-- Skeleton Loader saat inisialisasi -->
+        <div class="skeleton-grid">
+          <div class="skel-card"></div>
+          <div class="skel-card"></div>
+          <div class="skel-card"></div>
+          <div class="skel-card"></div>
+        </div>
+      </main>
     </div>
-    <div class="top-actions">
-      <a href="../" class="btn btn-outline">Buka Demo SIA UMC</a>
-      <button id="btnExportCSV" class="btn btn-success">Export Excel (CSV)</button>
-      <button id="btnPrintA4" class="btn btn-primary">Cetak Laporan A4</button>
-    </div>
-  </header>
+  </div>
 
-  <nav class="tabs-bar no-print">
-    <button class="tab-btn active" data-tab="dashboard">Dashboard Kelas</button>
-    <button class="tab-btn" data-tab="students">Mahasiswa &amp; Presensi</button>
-    <button class="tab-btn" data-tab="grading">Penilaian &amp; Rubrik</button>
-    <button class="tab-btn" data-tab="logs">Berita Acara &amp; Kendala</button>
-    <button class="tab-btn" data-tab="accounts">Akun &amp; Data SIA</button>
-    <button class="tab-btn" data-tab="report">Pratinjau Laporan A4</button>
-  </nav>
+  <!-- SLIDE-OVER DRAWER ROOT -->
+  <div id="drawerRoot" class="no-print"></div>
 
-  <main class="container">
-    <!-- TAB 1: DASHBOARD -->
-    <section id="tab-dashboard" class="tab-panel active no-print">
-      <div class="kpi-grid">
-        <div class="kpi-card border-navy">
-          <span>Total Mahasiswa</span>
-          <strong id="kpiStudents">0</strong>
-          <small id="kpiClassBreakdown">-</small>
-        </div>
-        <div class="kpi-card border-blue">
-          <span>Rata-rata Kehadiran</span>
-          <strong id="kpiAttendance">0%</strong>
-          <small>Target minimal &ge; 85%</small>
-        </div>
-        <div class="kpi-card border-teal">
-          <span>Rata-rata Nilai Kelas</span>
-          <strong id="kpiAvgScore">0</strong>
-          <small>Web + Mobile + Visual + Proyek</small>
-        </div>
-        <div class="kpi-card border-amber">
-          <span>Perlu Bimbingan (&lt; 70)</span>
-          <strong id="kpiAtRisk">0</strong>
-          <small>Rekomendasi klinik belajar</small>
-        </div>
-        <div class="kpi-card border-purple">
-          <span>Progres Praktikum</span>
-          <strong id="kpiProgress">0 / 14</strong>
-          <small>Pertemuan terlaksana</small>
-        </div>
-      </div>
+  <!-- CONFIRM DELETE MODAL ROOT -->
+  <div id="confirmRoot" class="no-print"></div>
 
-      <div class="two-col">
-        <div class="card">
-          <h2>Rata-rata Capaian Per Platform</h2>
-          <div id="platformBars" class="bar-chart"></div>
-        </div>
-        <div class="card">
-          <h2>Daftar Mahasiswa Prioritas Bimbingan &amp; Performa</h2>
-          <div id="highlightList" class="highlight-list"></div>
-        </div>
-      </div>
-    </section>
+  <!-- PRINT PREVIEW MODAL ROOT -->
+  <div id="printPreviewRoot" class="no-print"></div>
 
-    <!-- TAB 2: MAHASISWA & PRESENSI -->
-    <section id="tab-students" class="tab-panel no-print">
-      <div class="two-col asymmetric">
-        <div class="card">
-          <h2 id="studentFormTitle">Tambah Mahasiswa Praktikum</h2>
-          <form id="studentForm">
-            <input type="hidden" id="stuId" />
-            <div class="fg">
-              <label>NIM</label>
-              <input type="text" id="stuNim" placeholder="Contoh: 230101007" required />
-            </div>
-            <div class="fg">
-              <label>Nama Lengkap</label>
-              <input type="text" id="stuNama" placeholder="Nama mahasiswa..." required />
-            </div>
-            <div class="row-2">
-              <div class="fg">
-                <label>Username GitHub</label>
-                <input type="text" id="stuGithub" placeholder="username-github" />
-              </div>
-              <div class="fg">
-                <label>Password Login SIA</label>
-                <input type="text" id="stuPassSia" value="umc123" placeholder="umc123" />
-              </div>
-            </div>
-            <div class="fg">
-              <label>Kelas</label>
-              <select id="stuKelas">
-                <option value="Kelas A">Kelas A</option>
-                <option value="Kelas B">Kelas B</option>
-                <option value="Kelas C">Kelas C</option>
-              </select>
-            </div>
-            <div class="fg">
-              <label>Catatan Bimbingan Asisten</label>
-              <textarea id="stuCatatan" rows="2" placeholder="Catatan progres atau kendala..."></textarea>
-            </div>
-            <div class="row-2">
-              <button type="submit" class="btn btn-primary full">Simpan &amp; Buat Akun SIA</button>
-              <button type="button" id="btnCancelStu" class="btn btn-ghost full hidden">Batal Edit</button>
-            </div>
-            <p class="muted" style="margin-top:10px;margin-bottom:0;">Otomatis tersinkron ke <strong>Database Akun SIA</strong> (Login dengan NIM &amp; Password di atas).</p>
-          </form>
-        </div>
+  <!-- DEDICATED PRINT-ONLY A4 MOUNT -->
+  <section id="printMount" class="print-only-mount" aria-hidden="true"></section>
 
-        <div class="card">
-          <div class="card-head">
-            <h2>Daftar Mahasiswa &amp; Presensi Cepat</h2>
-            <div class="inline-controls">
-              <label for="presensiPertemuan">Pertemuan ke:</label>
-              <select id="presensiPertemuan"></select>
-              <select id="filterKelas">
-                <option value="Semua">Semua Kelas</option>
-                <option value="Kelas A">Kelas A</option>
-                <option value="Kelas B">Kelas B</option>
-                <option value="Kelas C">Kelas C</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>NIM</th>
-                  <th>Mahasiswa</th>
-                  <th>Kelas</th>
-                  <th>Status P-<span id="hdrPert">1</span></th>
-                  <th>% Hadir</th>
-                  <th>Nilai Akhir</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="studentTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+  <!-- TOAST -->
+  <div id="toast" class="toast no-print hidden" role="status" aria-live="polite"></div>
 
-    <!-- TAB 3: PENILAIAN & KALKULATOR RUBRIK -->
-    <section id="tab-grading" class="tab-panel no-print">
-      <div class="two-col asymmetric">
-        <div class="card">
-          <h2>Kalkulator Rubrik Asisten Dosen</h2>
-          <p class="muted">Sesuai rubrik resmi Proposal PBP: Fungsionalitas (40%), Struktur Kode (25%), UI/UX &amp; Error (20%), Dokumentasi &amp; Demo (15%).</p>
-          <div class="fg">
-            <label>Pilih Mahasiswa</label>
-            <select id="rubricStudent"></select>
-          </div>
-          <div class="fg">
-            <label>Target Komponen Nilai</label>
-            <select id="rubricTarget">
-              <option value="web">Platform Web (25%)</option>
-              <option value="mobile">Platform Mobile / Flutter (25%)</option>
-              <option value="visual">Platform Visual / Desktop (25%)</option>
-              <option value="proyek">Proyek Akhir Terintegrasi (25%)</option>
-            </select>
-          </div>
-
-          <div class="row-2">
-            <div class="fg">
-              <label for="rFunc">Fungsionalitas &amp; Fitur (40%)</label>
-              <input type="number" id="rFunc" min="0" max="100" value="85" placeholder="0 - 100" />
-            </div>
-            <div class="fg">
-              <label for="rCode">Struktur Kode &amp; Arsitektur (25%)</label>
-              <input type="number" id="rCode" min="0" max="100" value="80" placeholder="0 - 100" />
-            </div>
-          </div>
-          <div class="row-2">
-            <div class="fg">
-              <label for="rUi">UI/UX &amp; Penanganan Error (20%)</label>
-              <input type="number" id="rUi" min="0" max="100" value="82" placeholder="0 - 100" />
-            </div>
-            <div class="fg">
-              <label for="rDoc">Dokumentasi, Git &amp; Demo (15%)</label>
-              <input type="number" id="rDoc" min="0" max="100" value="85" placeholder="0 - 100" />
-            </div>
-          </div>
-
-          <div class="score-preview">
-            <div>
-              <span>Skor Rubrik Terhitung</span>
-              <strong id="rubricTotal">83.1</strong>
-            </div>
-            <button id="btnApplyRubric" class="btn btn-primary">Terapkan ke Mahasiswa</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Rekapitulasi Nilai Lintas Platform</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>NIM</th>
-                  <th>Nama</th>
-                  <th>Web</th>
-                  <th>Mobile</th>
-                  <th>Visual</th>
-                  <th>Proyek</th>
-                  <th>Akhir</th>
-                  <th>Grade</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="gradeTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: BERITA ACARA & LOG KENDALA -->
-    <section id="tab-logs" class="tab-panel no-print">
-      <div class="two-col asymmetric">
-        <div class="card">
-          <h2>Catat Berita Acara Praktikum</h2>
-          <form id="logForm">
-            <div class="row-2">
-              <div class="fg">
-                <label>Pertemuan Ke-</label>
-                <input type="number" id="logPert" min="1" max="14" value="7" required />
-              </div>
-              <div class="fg">
-                <label>Tanggal</label>
-                <input type="date" id="logTgl" required />
-              </div>
-            </div>
-            <div class="row-2">
-              <div class="fg">
-                <label>Platform</label>
-                <select id="logPlat">
-                  <option value="Web">Web</option>
-                  <option value="Mobile">Mobile</option>
-                  <option value="Visual">Visual</option>
-                  <option value="Integrasi">Integrasi</option>
-                </select>
-              </div>
-              <div class="fg">
-                <label>Kehadiran (mis. 6/6)</label>
-                <input type="text" id="logHadir" placeholder="6/6" required />
-              </div>
-            </div>
-            <div class="fg">
-              <label>Materi / Modul Praktikum</label>
-              <input type="text" id="logMateri" placeholder="Contoh: State Management & Konsumsi API Flutter" required />
-            </div>
-            <div class="fg">
-              <label>Kendala Teknis Dominan di Kelas</label>
-              <textarea id="logKendala" rows="2" placeholder="Kendala yang dialami mahasiswa..."></textarea>
-            </div>
-            <div class="fg">
-              <label>Tindak Lanjut Asisten Dosen</label>
-              <textarea id="logSolusi" rows="2" placeholder="Langkah bantuan / solusi yang diberikan..."></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary full">Simpan Berita Acara</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Riwayat Berita Acara &amp; Kendala Kelas</h2>
-          <div id="logList" class="log-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: AKUN & DATABASE SIA -->
-    <section id="tab-accounts" class="tab-panel no-print">
-      <div class="kpi-grid" style="margin-bottom:18px;">
-        <div class="kpi-card border-navy"><span>Total Akun SIA</span><strong id="siaKpiTotal">0</strong><small>Tersinkron real-time</small></div>
-        <div class="kpi-card border-blue"><span>Akun Mahasiswa</span><strong id="siaKpiMhs">0</strong><small>Login Web &amp; Mobile</small></div>
-        <div class="kpi-card border-purple"><span>Akun Dosen</span><strong id="siaKpiDosen">0</strong><small>ACC KRS &amp; Input Nilai</small></div>
-        <div class="kpi-card border-teal"><span>Akun Asdos</span><strong id="siaKpiAsdos">0</strong><small>Verifikator &amp; Operator</small></div>
-        <div class="kpi-card border-amber"><span>MK &amp; Tiket SIA</span><strong id="siaKpiData">0 / 0</strong><small>KRS-KHS / Komplain</small></div>
-      </div>
-
-      <div class="two-col asymmetric" style="margin-bottom:18px;">
-        <div class="card">
-          <h2 id="siaUserFormTitle">Buat Akun SIA Baru</h2>
-          <form id="siaUserForm">
-            <input type="hidden" id="suId" />
-            <div class="row-2">
-              <div class="fg">
-                <label>Role / Peran</label>
-                <select id="suRole">
-                  <option value="mahasiswa">Mahasiswa</option>
-                  <option value="dosen">Dosen</option>
-                  <option value="asdos">Asdos (Operator)</option>
-                </select>
-              </div>
-              <div class="fg">
-                <label>NIM / Username</label>
-                <input type="text" id="suUsername" placeholder="Misal: 230101010" required />
-              </div>
-            </div>
-            <div class="fg">
-              <label>Nama Lengkap</label>
-              <input type="text" id="suNama" placeholder="Nama lengkap..." required />
-            </div>
-            <div class="row-2">
-              <div class="fg">
-                <label>Prodi / Unit</label>
-                <input type="text" id="suProdi" value="S1 Teknik Informatika" required />
-              </div>
-              <div class="fg">
-                <label>Semester</label>
-                <input type="number" id="suSem" value="7" min="0" max="14" />
-              </div>
-            </div>
-            <div class="fg">
-              <label>Password Akun (min 4 karakter)</label>
-              <input type="text" id="suPassword" value="umc123" minlength="4" required />
-            </div>
-            <div class="row-2">
-              <button type="submit" class="btn btn-primary full">Simpan Akun SIA</button>
-              <button type="button" id="btnCancelSiaUser" class="btn btn-ghost full hidden">Batal Edit</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>Database Seluruh Akun SIA</h2>
-            <div class="inline-controls" style="flex-wrap:wrap;">
-              <input type="text" id="searchSiaUser" placeholder="Cari NIM / Nama..." style="width:165px;" />
-              <select id="filterSiaRole">
-                <option value="Semua">Semua Role</option>
-                <option value="mahasiswa">Mahasiswa</option>
-                <option value="dosen">Dosen</option>
-                <option value="asdos">Asdos</option>
-              </select>
-              <button type="button" id="btnTogglePw" class="btn btn-ghost btn-sm">👁 Tampilkan Password</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>NIM / Username</th>
-                  <th>Nama &amp; Prodi</th>
-                  <th>Role</th>
-                  <th>Password</th>
-                  <th>Sumber</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="siaUsersTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="card">
-          <div class="card-head">
-            <h2>Data Mata Kuliah KRS &amp; KHS (Live SIA)</h2>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="loadSiaFull(true)">Refresh Data SIA</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kode</th>
-                  <th>Mata Kuliah</th>
-                  <th>SKS</th>
-                  <th>Status KRS</th>
-                  <th>Nilai</th>
-                </tr>
-              </thead>
-              <tbody id="siaMkTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Data Tiket Komplain &amp; Perbaikan (Live SIA)</h2>
-          <div id="siaKomplainTableBody" class="log-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 6: PRATINJAU & CETAK LAPORAN A4 -->
-    <section id="tab-report" class="tab-panel print-area">
-      <div class="a4-sheet">
-        <div class="a4-header a4-header-flex">
-          <img src="logo-umc.png" alt="Logo UMC" class="a4-logo" />
-          <div>
-            <h2>LAPORAN PELAKSANAAN ASISTENSI PRAKTIKUM</h2>
-            <p>MATA KULIAH PEMROGRAMAN BERBASIS PLATFORM (WEB, MOBILE &amp; VISUAL)</p>
-            <small>UNIVERSITAS MUHAMMADIYAH CIREBON &bull; FAKULTAS TEKNIK</small>
-          </div>
-        </div>
-
-        <table class="meta-table">
-          <tr>
-            <td><strong>Asisten Dosen</strong></td>
-            <td>Adin Nugraha (Semester 7 &bull; adin.nugraha31@gmail.com)</td>
-            <td><strong>Tanggal Cetak</strong></td>
-            <td id="repDate">-</td>
-          </tr>
-          <tr>
-            <td><strong>Portal &amp; GitHub</strong></td>
-            <td>pbp.adinnugraha.site/asdos &bull; github.com/adin07-code</td>
-            <td><strong>Jumlah Mahasiswa</strong></td>
-            <td id="repTotalStu">-</td>
-          </tr>
-        </table>
-
-        <h3>1. Ringkasan Statistik Kelas</h3>
-        <div id="repStats" class="rep-stats"></div>
-
-        <h3>2. Rekapitulasi Presensi &amp; Nilai Praktikum</h3>
-        <table class="rep-table">
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>NIM</th>
-              <th>Nama Mahasiswa</th>
-              <th>Kelas</th>
-              <th>Hadir</th>
-              <th>Web</th>
-              <th>Mobile</th>
-              <th>Visual</th>
-              <th>Proyek</th>
-              <th>Akhir</th>
-              <th>Grade</th>
-            </tr>
-          </thead>
-          <tbody id="repGradeBody"></tbody>
-        </table>
-
-        <h3>3. Berita Acara &amp; Kendala Teknis Praktikum</h3>
-        <table class="rep-table">
-          <thead>
-            <tr>
-              <th>Pert.</th>
-              <th>Tanggal</th>
-              <th>Platform</th>
-              <th>Materi Praktikum</th>
-              <th>Kendala &amp; Tindak Lanjut</th>
-            </tr>
-          </thead>
-          <tbody id="repLogBody"></tbody>
-        </table>
-
-        <div class="sig-row">
-          <div>
-            Mengetahui,<br />Dosen Pengampu Mata Kuliah
-            <div class="sig-space"></div>
-            <strong>[Nama Lengkap &amp; Gelar Dosen]</strong><br />
-            NIDN / NIP. ..................................
-          </div>
-          <div>
-            Dilaporkan oleh,<br />Asisten Dosen Mata Kuliah
-            <div class="sig-space"></div>
-            <strong>Adin Nugraha</strong><br />
-            NIM. [Isi NIM Anda]
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast hidden no-print"></div>
-  <script src="app.js?v=umc5"></script>
+  <script type="module" src="app.js?v=v2_1"></script>
 </body>
 </html>
