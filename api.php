@@ -176,7 +176,39 @@ if (($route === 'register' || $route === 'users') && $method === 'POST') {
     ];
     $data['users'][] = $newUser;
     writeSia($dataFile, $data);
-    sendJson(201, ['message' => "Akun $username berhasil didaftarkan!", 'user' => publicUser($newUser)]);
+
+    // Sinkron balik ke AsdosHub jika akun baru ber-role mahasiswa
+    $asdosFile = __DIR__ . '/asdos/data/asdos_db.json';
+    if ($role === 'mahasiswa' && file_exists($asdosFile)) {
+        $adb = json_decode(file_get_contents($asdosFile), true);
+        if (is_array($adb) && isset($adb['students'])) {
+            $existsInAsdos = false;
+            foreach ($adb['students'] as $st) {
+                if (strtolower((string)($st['nim'] ?? '')) === strtolower($username)) {
+                    $existsInAsdos = true;
+                    break;
+                }
+            }
+            if (!$existsInAsdos) {
+                $maxSid = 0;
+                foreach ($adb['students'] as $st) if ((int)($st['id'] ?? 0) > $maxSid) $maxSid = (int)$st['id'];
+                $adb['students'][] = [
+                    'id' => $maxSid + 1,
+                    'nim' => $username,
+                    'nama' => $nama,
+                    'kelas' => 'Kelas A',
+                    'github' => '',
+                    'password_sia' => $password,
+                    'presensi' => ['1' => 'H'],
+                    'nilai' => ['web' => 80, 'mobile' => 80, 'visual' => 80, 'proyek' => 80],
+                    'catatan' => 'Terdaftar otomatis dari SIA (' . $newUser['dibuat_oleh'] . ').',
+                ];
+                file_put_contents($asdosFile, json_encode($adb, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            }
+        }
+    }
+
+    sendJson(201, ['message' => "Akun $username berhasil didaftarkan & tersinkron ke AsdosHub!", 'user' => publicUser($newUser)]);
 }
 
 if ($route === 'users' && $method === 'GET') {

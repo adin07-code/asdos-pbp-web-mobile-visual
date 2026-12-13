@@ -14,9 +14,22 @@
       "nama": "Alya Putri Rahmawati",
       "kelas": "Kelas A",
       "github": "alyaputri-dev",
-      "presensi": { "1": "H", "2": "H", "3": "H", "4": "H", "5": "H", "6": "H" },
-      "nilai": { "web": 92, "mobile": 88, "visual": 90, "proyek": 91 },
-      "catatan": "Aktif membantu rekan satu kelompok saat debugging API."
+      "presensi": {
+        "1": "H",
+        "2": "H",
+        "3": "H",
+        "4": "H",
+        "5": "H",
+        "6": "H"
+      },
+      "nilai": {
+        "web": 92,
+        "mobile": 88,
+        "visual": 90,
+        "proyek": 91
+      },
+      "catatan": "Aktif membantu rekan satu kelompok saat debugging API.",
+      "password_sia": "umc123"
     },
     {
       "id": 2,
@@ -24,9 +37,22 @@
       "nama": "Bagas Pratama Wijaya",
       "kelas": "Kelas A",
       "github": "bagaspratama",
-      "presensi": { "1": "H", "2": "H", "3": "I", "4": "H", "5": "H", "6": "H" },
-      "nilai": { "web": 84, "mobile": 80, "visual": 85, "proyek": 83 },
-      "catatan": "Struktur kode rapi, perlu tingkatkan dokumentasi README."
+      "presensi": {
+        "1": "H",
+        "2": "H",
+        "3": "I",
+        "4": "H",
+        "5": "H",
+        "6": "H"
+      },
+      "nilai": {
+        "web": 84,
+        "mobile": 80,
+        "visual": 85,
+        "proyek": 83
+      },
+      "catatan": "Struktur kode rapi, perlu tingkatkan dokumentasi README.",
+      "password_sia": "umc123"
     },
     {
       "id": 3,
@@ -34,9 +60,22 @@
       "nama": "Citra Dewi Lestari",
       "kelas": "Kelas A",
       "github": "citradewi-id",
-      "presensi": { "1": "H", "2": "H", "3": "H", "4": "S", "5": "H", "6": "H" },
-      "nilai": { "web": 88, "mobile": 91, "visual": 86, "proyek": 89 },
-      "catatan": "UI/UX Flutter Material 3 sangat baik dan responsif."
+      "presensi": {
+        "1": "H",
+        "2": "H",
+        "3": "H",
+        "4": "S",
+        "5": "H",
+        "6": "H"
+      },
+      "nilai": {
+        "web": 88,
+        "mobile": 91,
+        "visual": 86,
+        "proyek": 89
+      },
+      "catatan": "UI/UX Flutter Material 3 sangat baik dan responsif.",
+      "password_sia": "umc123"
     },
     {
       "id": 4,
@@ -44,9 +83,22 @@
       "nama": "Dimas Saputra",
       "kelas": "Kelas A",
       "github": "dimassaputra04",
-      "presensi": { "1": "H", "2": "A", "3": "H", "4": "H", "5": "A", "6": "H" },
-      "nilai": { "web": 66, "mobile": 62, "visual": 68, "proyek": 65 },
-      "catatan": "Perlu bimbingan klinik: kendala instalasi Flutter & async Fetch."
+      "presensi": {
+        "1": "H",
+        "2": "A",
+        "3": "H",
+        "4": "H",
+        "5": "A",
+        "6": "H"
+      },
+      "nilai": {
+        "web": 66,
+        "mobile": 62,
+        "visual": 68,
+        "proyek": 65
+      },
+      "catatan": "Perlu bimbingan klinik: kendala instalasi Flutter & async Fetch.",
+      "password_sia": "umc123"
     },
     {
       "id": 5,
@@ -54,9 +106,22 @@
       "nama": "Eka Nurul Hidayah",
       "kelas": "Kelas B",
       "github": "ekanurulh",
-      "presensi": { "1": "H", "2": "H", "3": "H", "4": "H", "5": "H", "6": "H" },
-      "nilai": { "web": 86, "mobile": 82, "visual": 89, "proyek": 87 },
-      "catatan": "Aplikasi Desktop Tkinter & fitur Export CSV berjalan mulus."
+      "presensi": {
+        "1": "H",
+        "2": "H",
+        "3": "H",
+        "4": "H",
+        "5": "H",
+        "6": "H"
+      },
+      "nilai": {
+        "web": 86,
+        "mobile": 82,
+        "visual": 89,
+        "proyek": 87
+      },
+      "catatan": "Aplikasi Desktop Tkinter & fitur Export CSV berjalan mulus.",
+      "password_sia": "umc123"
     },
     {
       "id": 6,
@@ -64,9 +129,22 @@
       "nama": "Fajar Ramadhan",
       "kelas": "Kelas B",
       "github": "fajar-ramadhan",
-      "presensi": { "1": "H", "2": "H", "3": "H", "4": "I", "5": "H", "6": "H" },
-      "nilai": { "web": 74, "mobile": 71, "visual": 76, "proyek": 75 },
-      "catatan": "Progres stabil, disarankan latihan tambahan validasi form."
+      "presensi": {
+        "1": "H",
+        "2": "H",
+        "3": "H",
+        "4": "I",
+        "5": "H",
+        "6": "H"
+      },
+      "nilai": {
+        "web": 74,
+        "mobile": 71,
+        "visual": 76,
+        "proyek": 75
+      },
+      "catatan": "Progres stabil, disarankan latihan tambahan validasi form.",
+      "password_sia": "umc123"
     }
   ],
   "logs": [
