@@ -1,4 +1,4 @@
-﻿const API_LOGIN = 'api/login';
+const API_LOGIN = 'api/login';
 const API_SIA = 'api/sia';
 const API_KRS = 'api/krs';
 const API_KOMPLAIN = 'api/komplain';
@@ -84,17 +84,17 @@ function enterPortal() {
   if (currentUser.role === 'mahasiswa') {
     $('portalTitle').textContent = 'SIA Mahasiswa';
     $('portalRoleBadge').textContent = 'MAHASISWA';
-    $('portalSubtitle').textContent = 'Portal Akademik Mahasiswa â€” Universitas Muhammadiyah Cirebon';
+    $('portalSubtitle').textContent = 'Portal Akademik Mahasiswa — Universitas Muhammadiyah Cirebon';
   } else if (currentUser.role === 'dosen') {
     topbar.classList.add('theme-dosen');
     $('portalTitle').textContent = 'Portal Dosen';
     $('portalRoleBadge').textContent = 'DOSEN WALI / PENGAMPU';
-    $('portalSubtitle').textContent = 'Validasi KRS Final, Penilaian KHS & ACC Perbaikan â€” UMC';
+    $('portalSubtitle').textContent = 'Validasi KRS Final, Penilaian KHS & ACC Perbaikan — UMC';
   } else {
     topbar.classList.add('theme-asdos');
     $('portalTitle').textContent = 'Portal Asdos';
     $('portalRoleBadge').textContent = 'ASDOS / OPERATOR';
-    $('portalSubtitle').textContent = 'Verifikasi KRS & Pusat ACC Komplain Dua Arah (Mahasiswa â†” Dosen)';
+    $('portalSubtitle').textContent = 'Verifikasi KRS & Pusat ACC Komplain Dua Arah (Mahasiswa ↔ Dosen)';
   }
 
   fetchSia();
@@ -113,12 +113,12 @@ async function fetchSia() {
 function renderTicketCard(t, role) {
   const asdosBox = `
     <div class="ds-box ${t.acc_asdos ? 'ok' : ''}">
-      <strong>Verifikasi Asdos (Operator):</strong> ${t.acc_asdos ? 'âœ… Disetujui Asdos' : 'â³ Menunggu Asdos'}<br/>
+      <strong>Verifikasi Asdos (Operator):</strong> ${t.acc_asdos ? '✅ Disetujui Asdos' : '⏳ Menunggu Asdos'}<br/>
       <small>${escapeHtml(t.catatan_asdos || 'Belum ada catatan verifikasi.')}</small>
     </div>`;
   const dosenBox = `
     <div class="ds-box ${t.acc_dosen ? 'ok' : ''}">
-      <strong>Persetujuan Dosen:</strong> ${t.acc_dosen ? 'âœ… Disetujui Dosen' : 'â³ Menunggu Dosen'}<br/>
+      <strong>Persetujuan Dosen:</strong> ${t.acc_dosen ? '✅ Disetujui Dosen' : '⏳ Menunggu Dosen'}<br/>
       <small>${escapeHtml(t.catatan_dosen || 'Belum ada tanggapan dosen.')}</small>
     </div>`;
 
@@ -204,7 +204,7 @@ function renderCurrentRole() {
       ? kompList.map((t) => renderTicketCard(t, 'mahasiswa')).join('')
       : '<p class="muted">Belum ada tiket komplain/perbaikan.</p>';
 
-    $('mhsJadwalList').innerHTML = mkList.map((mk) => `<div class="info-card"><strong>${escapeHtml(mk.kode)} â€” ${escapeHtml(mk.nama)} (${mk.sks} SKS)</strong><small>${escapeHtml(mk.jadwal)} &bull; ${escapeHtml(mk.dosen)}</small></div>`).join('');
+    $('mhsJadwalList').innerHTML = mkList.map((mk) => `<div class="info-card"><strong>${escapeHtml(mk.kode)} — ${escapeHtml(mk.nama)} (${mk.sks} SKS)</strong><small>${escapeHtml(mk.jadwal)} &bull; ${escapeHtml(mk.dosen)}</small></div>`).join('');
     $('mhsPengumumanList').innerHTML = peng.map((p) => `<div class="info-card"><strong>${escapeHtml(p.judul)}</strong><small>${escapeHtml(p.tanggal)}</small><p style="font-size:0.84rem;color:#334155;margin-top:4px;">${escapeHtml(p.isi)}</p></div>`).join('');
   }
 
@@ -220,7 +220,7 @@ function renderCurrentRole() {
           <td><strong>${escapeHtml(mk.kode)}</strong></td>
           <td><strong>${escapeHtml(mk.nama)}</strong><br/><small style="color:#64748b;">${escapeHtml(mk.jadwal)}</small></td>
           <td>${mk.sks}</td>
-          <td>${mk.verifikasi_asdos ? '<span class="badge badge-verif">Asdos âœ“</span>' : '<span class="badge badge-wait">Belum Asdos</span>'}</td>
+          <td>${mk.verifikasi_asdos ? '<span class="badge badge-verif">Asdos ✓</span>' : '<span class="badge badge-wait">Belum Asdos</span>'}</td>
           <td><span class="badge ${krsBadge(mk.status_krs)}">${escapeHtml(mk.status_krs)}</span></td>
           <td>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -263,8 +263,8 @@ function renderCurrentRole() {
           <td><strong>${escapeHtml(mk.kode)}</strong></td>
           <td><strong>${escapeHtml(mk.nama)}</strong><br/><small style="color:#64748b;">${escapeHtml(mk.jadwal)}</small></td>
           <td>${mk.sks}</td>
-          <td>${mk.verifikasi_asdos ? '<span class="badge badge-verif">Verified âœ“</span>' : '<span class="badge badge-wait">Belum</span>'}</td>
-          <td>${mk.acc_dosen ? '<span class="badge badge-acc">ACC âœ“</span>' : '<span class="badge badge-wait">Menunggu</span>'}</td>
+          <td>${mk.verifikasi_asdos ? '<span class="badge badge-verif">Verified ✓</span>' : '<span class="badge badge-wait">Belum</span>'}</td>
+          <td>${mk.acc_dosen ? '<span class="badge badge-acc">ACC ✓</span>' : '<span class="badge badge-wait">Menunggu</span>'}</td>
           <td><span class="badge ${krsBadge(mk.status_krs)}">${escapeHtml(mk.status_krs)}</span></td>
           <td>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -314,7 +314,7 @@ window.saveNilai = async (id) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ nilai_angka: val }),
   });
-  showToast(`Nilai MK #${id} diperbarui menjadi ${val} â€” IPK otomatis terhitung ulang!`);
+  showToast(`Nilai MK #${id} diperbarui menjadi ${val} — IPK otomatis terhitung ulang!`);
   fetchSia();
 };
 
@@ -374,7 +374,7 @@ $('mhsKrsForm').addEventListener('submit', async (e) => {
     }),
   });
   $('mhsKrsForm').reset();
-  showToast('Mata kuliah diajukan ke KRS â€” menunggu verifikasi Asdos & ACC Dosen.');
+  showToast('Mata kuliah diajukan ke KRS — menunggu verifikasi Asdos & ACC Dosen.');
   fetchSia();
 });
 
