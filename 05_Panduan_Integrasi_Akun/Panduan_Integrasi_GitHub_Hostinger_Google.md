@@ -9,17 +9,17 @@
 Repository Git lokal di folder ini **sudah diinisialisasi** pada branch `main` dengan identitas Git:
 - `user.name`: `Adin Nugraha`
 - `user.email`: `adin.nugraha31@gmail.com`
+- `remote origin`: `https://github.com/adin07-code/asdos-pbp-web-mobile-visual.git`
 
 ### Langkah Push Pertama Kali ke GitHub:
-1. Login ke [https://github.com](https://github.com) menggunakan akun **adin.nugraha31@gmail.com**.
-2. Klik tombol **New Repository** (`+` di pojok kanan atas):
-   - **Repository name:** `asdos-pbp-web-mobile-visual` *(atau sesuai selera)*
-   - **Visibility:** Public *(jika ingin mudah dibagikan ke dosen/mahasiswa)* atau Private
+1. Login ke [https://github.com/adin07-code](https://github.com/adin07-code) menggunakan akun **adin.nugraha31@gmail.com**.
+2. Buka tautan cepat buat repository baru: [https://github.com/new?name=asdos-pbp-web-mobile-visual](https://github.com/new?name=asdos-pbp-web-mobile-visual)
+   - **Repository name:** `asdos-pbp-web-mobile-visual`
+   - **Visibility:** Public *(direkomendasikan agar dosen & mahasiswa mudah mengakses)* atau Private
    - **Jangan centang** *"Add a README file"* / *".gitignore"* (karena sudah ada di lokal).
    - Klik **Create repository**.
-3. Salin URL repository (misalnya `https://github.com/USERNAME_ANDA/asdos-pbp-web-mobile-visual.git`), lalu jalankan perintah ini di PowerShell pada folder proyek:
+3. Karena remote `origin` sudah disambungkan otomatis ke `https://github.com/adin07-code/asdos-pbp-web-mobile-visual.git`, Anda tinggal menjalankan **1 perintah** ini di PowerShell pada folder proyek:
    ```powershell
-   git remote add origin https://github.com/USERNAME_ANDA/asdos-pbp-web-mobile-visual.git
    git push -u origin main
    ```
 4. Saat jendela login **Git Credential Manager** muncul, klik **Sign in with your browser** menggunakan akun GitHub `adin.nugraha31@gmail.com`.
@@ -51,7 +51,7 @@ Karena Anda menggunakan **Shared Web Hosting (PHP / HTML / JS)**, kami sudah men
 ### Opsi B — Auto-Deploy Langsung dari GitHub ke Hostinger (hPanel → Git)
 1. Pastikan proyek sudah di-push ke GitHub (Bagian 1 di atas).
 2. Di **Hostinger hPanel → Advanced → Git**:
-   - **Repository:** URL repository GitHub Anda (`https://github.com/USERNAME_ANDA/asdos-pbp-web-mobile-visual.git`)
+   - **Repository:** `https://github.com/adin07-code/asdos-pbp-web-mobile-visual.git`
    - **Branch:** `main`
    - **Install Path:** `pbp-repo` (atau folder subdomain khusus)
 3. Klik **Create** lalu **Deploy**.
