@@ -1,3 +1,4 @@
+AddDefaultCharset UTF-8
 RewriteEngine On
 
 # Lindungi folder data JSON agar tidak diakses langsung oleh publik
