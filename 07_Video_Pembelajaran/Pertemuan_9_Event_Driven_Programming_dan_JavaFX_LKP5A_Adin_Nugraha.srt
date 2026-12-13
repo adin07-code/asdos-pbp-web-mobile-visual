@@ -1,0 +1,139 @@
+1
+00:00:00,800 --> 00:00:10,910
+Halo teman-teman mahasiswa Teknik Informatika! Selamat datang di video pembelajaran PBP Pertemuan 9.
+
+2
+00:00:10,910 --> 00:00:21,728
+Bersama saya Adin Nugraha, Asisten Dosen PBP, kita akan belajar Event-Driven Programming & JavaFX (LKP 5A).
+
+3
+00:00:22,278 --> 00:00:30,685
+Di program konsol, kode berjalan lurus dari atas ke bawah lalu program langsung berhenti.
+
+4
+00:00:30,685 --> 00:00:39,659
+Sebaliknya, aplikasi desktop GUI membuka jendela lalu menunggu klik tombol atau input pengguna.
+
+5
+00:00:39,659 --> 00:00:48,822
+Pola kerja yang digerakkan oleh aksi pengguna inilah yang disebut Event-Driven Programming (EDP).
+
+6
+00:00:49,472 --> 00:01:00,694
+Event-Driven Programming (EDP): alur eksekusi program ditentukan oleh event (kejadian) dari pengguna.
+
+7
+00:01:00,694 --> 00:01:11,360
+Analoginya seperti bel rumah: selama tidak ditekan, diam; begitu ditekan, barulah kita bereaksi.
+
+8
+00:01:11,910 --> 00:01:23,416
+Alur EDP: User Action → Event Source → Event Object → Event Handler → Response.
+
+9
+00:01:23,416 --> 00:01:37,398
+Saat tombol Sapa! diklik, sinyal mengalir ke Event Handler lalu menghasilkan perubahan di layar.
+
+10
+00:01:38,048 --> 00:01:47,763
+3 Komponen Inti EDP: (1) Event Source seperti Button & TextField,
+
+11
+00:01:47,763 --> 00:02:01,664
+(2) Event Object seperti ActionEvent, dan (3) Event Handler/Listener yang merespons kejadian.
+
+12
+00:02:02,314 --> 00:02:17,132
+Analogi Panggung Teater JavaFX terdiri dari 4 lapisan: Stage, Scene, Layout, dan Nodes.
+
+13
+00:02:17,132 --> 00:02:35,698
+Stage = jendela aplikasi; Scene = kanvas isi; Layout (VBox) = wadah posisi; Nodes = Label, TextField, Button.
+
+14
+00:02:36,348 --> 00:02:48,357
+Struktur dasar: public class MainApp extends Application dengan override method start(Stage stage).
+
+15
+00:02:48,357 --> 00:03:00,852
+Pasang VBox → Scene → stage.setScene(scene) → stage.show(), lalu jalankan lewat launch(args) di main().
+
+16
+00:03:01,502 --> 00:03:13,460
+4 Layout Utama JavaFX: VBox (vertikal ke bawah) dan HBox (horizontal ke samping).
+
+17
+00:03:13,460 --> 00:03:28,814
+GridPane (kotak baris-kolom seperti tabel) dan BorderPane (5 wilayah: Top, Left, Center, Right, Bottom).
+
+18
+00:03:29,464 --> 00:03:42,346
+Cara lama: Anonymous Class new EventHandler<ActionEvent>() yang panjang & bertele-tele.
+
+19
+00:03:42,346 --> 00:03:56,560
+Cara modern (direkomendasikan): Lambda Expression tombol.setOnAction(e -> { ... }) yang ringkas.
+
+20
+00:03:57,210 --> 00:04:08,010
+Langkah 1 LKP 5A: Buat proyek Maven (group: com.umc, nama: lpk-5a-javafx) dengan JDK 21.
+
+21
+00:04:08,010 --> 00:04:21,018
+Tambahkan dependency javafx-controls (21) dan javafx-maven-plugin (mainClass: com.umc.MainApp) di pom.xml.
+
+22
+00:04:21,568 --> 00:04:33,357
+MainApp.java (Bagian 1): Buat Label judul, TextField inputNama (setPromptText), Button Sapa!, & Label hasil.
+
+23
+00:04:33,357 --> 00:04:44,272
+Styling di JavaFX mirip CSS Web, cukup tambahkan prefiks -fx- seperti -fx-font-size & -fx-text-fill.
+
+24
+00:04:44,822 --> 00:04:59,639
+Validasi: inputNama.getText().trim().isEmpty() — fungsi .trim() mencegah input spasi saja lolos!
+
+25
+00:04:59,639 --> 00:05:12,758
+Susun 5 komponen rapi memakai VBox(12), padding Insets(24), dan alignment Pos.CENTER.
+
+26
+00:05:13,308 --> 00:05:19,654
+Jalankan aplikasi lewat terminal dengan perintah: mvn clean javafx:run
+
+27
+00:05:19,654 --> 00:05:27,540
+Plugin Maven otomatis menyiapkan modul runtime JavaFX lalu membuka jendela Halo JavaFX.
+
+28
+00:05:28,090 --> 00:05:42,089
+Skenario 1 (Kosong): Klik Sapa! → tampil teks merah 'Nama tidak boleh kosong!'
+
+29
+00:05:42,089 --> 00:06:00,394
+Skenario 2 (Valid): Isi 'Budi' → klik Sapa! → tampil teks biru 'Halo, Budi! Selamat datang di JavaFX.'
+
+30
+00:06:01,094 --> 00:06:09,145
+Luaran Wajib LKP 5A: (1) Project Maven JavaFX, (2) 2 Screenshot skenario uji,
+
+31
+00:06:09,145 --> 00:06:17,510
+(3) Commit & Push ke GitHub: git commit -m "LKP 5A: Aplikasi JavaFX form sapaan"
+
+32
+00:06:18,060 --> 00:06:28,267
+Rubrik LKP 5A (100): Struktur JavaFX (30%) · Layout VBox & Styling (20%)
+
+33
+00:06:28,267 --> 00:06:36,348
+Event Handler (30%) · Validasi Input Kosong & Valid (20%)
+
+34
+00:06:36,898 --> 00:06:46,946
+Sekarang saatnya buka IntelliJ IDEA atau VS Code dan langsung praktikkan kode LKP 5A!
+
+35
+00:06:46,946 --> 00:06:57,466
+Terima kasih — sampai jumpa di Pertemuan 10 (Aplikasi Kalkulator JavaFX dengan GridPane)!
