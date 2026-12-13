@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AsdosHub PBP — Portal Manajemen Asisten Dosen</title>
-  <link rel="stylesheet" href="style.css?v=umc1" />
+  <link rel="stylesheet" href="style.css?v=umc2" />
 </head>
 <body>
   <header class="topbar no-print">
@@ -167,21 +167,25 @@
             </select>
           </div>
 
-          <div class="slider-group">
-            <label>Fungsionalitas &amp; Fitur (40%): <strong id="valFunc">85</strong></label>
-            <input type="range" id="rFunc" min="0" max="100" value="85" />
+          <div class="row-2">
+            <div class="fg">
+              <label for="rFunc">Fungsionalitas &amp; Fitur (40%)</label>
+              <input type="number" id="rFunc" min="0" max="100" value="85" placeholder="0 - 100" />
+            </div>
+            <div class="fg">
+              <label for="rCode">Struktur Kode &amp; Arsitektur (25%)</label>
+              <input type="number" id="rCode" min="0" max="100" value="80" placeholder="0 - 100" />
+            </div>
           </div>
-          <div class="slider-group">
-            <label>Struktur Kode &amp; Arsitektur (25%): <strong id="valCode">80</strong></label>
-            <input type="range" id="rCode" min="0" max="100" value="80" />
-          </div>
-          <div class="slider-group">
-            <label>UI/UX &amp; Penanganan Error (20%): <strong id="valUi">82</strong></label>
-            <input type="range" id="rUi" min="0" max="100" value="82" />
-          </div>
-          <div class="slider-group">
-            <label>Dokumentasi, Git &amp; Pemahaman Demo (15%): <strong id="valDoc">85</strong></label>
-            <input type="range" id="rDoc" min="0" max="100" value="85" />
+          <div class="row-2">
+            <div class="fg">
+              <label for="rUi">UI/UX &amp; Penanganan Error (20%)</label>
+              <input type="number" id="rUi" min="0" max="100" value="82" placeholder="0 - 100" />
+            </div>
+            <div class="fg">
+              <label for="rDoc">Dokumentasi, Git &amp; Demo (15%)</label>
+              <input type="number" id="rDoc" min="0" max="100" value="85" placeholder="0 - 100" />
+            </div>
           </div>
 
           <div class="score-preview">
@@ -350,6 +354,6 @@
   </main>
 
   <div id="toast" class="toast hidden no-print"></div>
-  <script src="app.js?v=umc1"></script>
+  <script src="app.js?v=umc2"></script>
 </body>
 </html>
