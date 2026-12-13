@@ -4,6 +4,7 @@ const API_USERS = 'api/users';
 const API_SIA = 'api/sia';
 const API_KRS = 'api/krs';
 const API_KOMPLAIN = 'api/komplain';
+const ASDOSHUB_URL = 'asdos/';
 const SESSION_KEY = 'sia_umc_session_v1';
 
 const $ = (id) => document.getElementById(id);
@@ -67,6 +68,7 @@ const ROLE_MENUS = {
   ],
   asdos: [
     { id: 'dashboard', ico: '🏠', label: 'Dashboard Operator' },
+    { id: 'asd-hub', ico: '📊', label: 'Portal AsdosHub PBP' },
     { id: 'asd-komplain', ico: '💬', label: 'Verifikasi Komplain (2 Arah)' },
     { id: 'asd-krs', ico: '📋', label: 'Verifikasi KRS Mahasiswa' },
     { id: 'asd-users', ico: '👥', label: 'Kelola & Daftarkan Akun' },
@@ -394,19 +396,29 @@ function renderPage() {
       const waitVerif = mkList.filter((m) => !m.verifikasi_asdos).length;
       const waitKomp = kompList.filter((k) => !k.acc_asdos && k.status !== 'Ditolak').length;
       root.innerHTML = `
-        <div class="grid-3">
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card" style="border-left:5px solid #9b0b12;">
+            <div class="card-title-bar"><h2>Portal AsdosHub PBP (Alat Kerja Asdos)</h2><span class="badge badge-grade">Khusus Asdos</span></div>
+            <p class="muted">Akses penuh Presensi 14 Pertemuan, Kalkulator Rubrik (40/25/20/15), Log Praktikum, Export Excel (CSV) &amp; Cetak Laporan A4.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="navigateTo('asd-hub')">Buka AsdosHub di Sini &rarr;</button>
+              <a href="${ASDOSHUB_URL}" target="_blank" class="btn btn-ghost">Buka Tab Baru &nearr;</a>
+            </div>
+          </div>
           <div class="card">
-            <div class="card-title-bar"><h2>Verifikasi Komplain</h2><span class="badge badge-wait">${waitKomp} Antrean</span></div>
+            <div class="card-title-bar"><h2>Verifikasi Komplain (2 Arah)</h2><span class="badge badge-wait">${waitKomp} Antrean</span></div>
             <p class="muted">Jembatan dua arah Mahasiswa &harr; Dosen untuk verifikasi dan ACC perbaikan nilai/KRS.</p>
-            <button class="btn btn-primary full" onclick="navigateTo('asd-komplain')">Buka Antrean Komplain &rarr;</button>
+            <button class="btn btn-verif full" onclick="navigateTo('asd-komplain')">Buka Antrean Komplain &rarr;</button>
           </div>
+        </div>
+        <div class="grid-2">
           <div class="card">
-            <div class="card-title-bar"><h2>Verifikasi KRS</h2><span class="badge badge-verif">${waitVerif} Belum</span></div>
+            <div class="card-title-bar"><h2>Verifikasi KRS Mahasiswa</h2><span class="badge badge-verif">${waitVerif} Belum</span></div>
             <p class="muted">Verifikasi tahap 1 prasyarat &amp; jadwal KRS mahasiswa sebelum diteruskan ke Dosen Wali.</p>
-            <button class="btn btn-verif full" onclick="navigateTo('asd-krs')">Verifikasi KRS &rarr;</button>
+            <button class="btn btn-acc full" onclick="navigateTo('asd-krs')">Verifikasi KRS &rarr;</button>
           </div>
           <div class="card">
-            <div class="card-title-bar"><h2>Manajemen Akun</h2><span class="badge badge-sky">${users.length} Akun</span></div>
+            <div class="card-title-bar"><h2>Manajemen &amp; Daftar Akun</h2><span class="badge badge-sky">${users.length} Akun</span></div>
             <p class="muted">Daftarkan akun baru untuk Mahasiswa, Dosen, atau Operator Asdos langsung dari portal ini.</p>
             <button class="btn btn-sky full" onclick="navigateTo('asd-users')">Kelola &amp; Daftar Akun &rarr;</button>
           </div>
@@ -619,6 +631,21 @@ function renderPage() {
   }
 
   // ---------- 7. ASDOS (OPERATOR) PAGES ----------
+  if (currentPage === 'asd-hub') {
+    $('pageHeading').textContent = 'Portal AsdosHub PBP (Khusus Akun Asdos)';
+    $('pageSubheading').textContent = 'Manajemen Presensi 14 Pertemuan, Kalkulator Rubrik (40/25/20/15), Berita Acara & Laporan A4';
+    root.innerHTML = `
+      <div class="card" style="padding:12px;">
+        <div class="card-title-bar" style="padding:0 6px 10px;margin-bottom:10px;">
+          <h2>AsdosHub PBP Terintegrasi</h2>
+          <a href="${ASDOSHUB_URL}" target="_blank" class="btn btn-primary btn-sm">Buka Layar Penuh (Tab Baru) &nearr;</a>
+        </div>
+        <iframe src="${ASDOSHUB_URL}" title="Portal AsdosHub PBP" style="width:100%;height:760px;border:1px solid #e5e9f0;border-radius:10px;background:#fff;"></iframe>
+      </div>
+    `;
+    return;
+  }
+
   if (currentPage === 'asd-komplain') {
     $('pageHeading').textContent = 'Verifikasi & ACC Komplain (Operator Asdos)';
     $('pageSubheading').textContent = 'Verifikasi keluhan/perbaikan dari Mahasiswa maupun instruksi dari Dosen (Dual-ACC)';

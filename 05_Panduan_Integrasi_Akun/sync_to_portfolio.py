@@ -38,6 +38,7 @@ def sync_hostinger_utf8():
                 .replace("const API_SIA = '/api/sia';", "const API_SIA = 'api/sia';")
                 .replace("const API_KRS = '/api/krs';", "const API_KRS = 'api/krs';")
                 .replace("const API_KOMPLAIN = '/api/komplain';", "const API_KOMPLAIN = 'api/komplain';")
+                .replace("const ASDOSHUB_URL = '/asdos/';", "const ASDOSHUB_URL = 'asdos/';")
             )
         elif fn == "mobile-preview.html":
             text = (
@@ -46,6 +47,7 @@ def sync_hostinger_utf8():
                 .replace("const API_SIA = '/api/sia';", "const API_SIA = 'api/sia';")
                 .replace("const API_KRS = '/api/krs';", "const API_KRS = 'api/krs';")
                 .replace("const API_KOMPLAIN = '/api/komplain';", "const API_KOMPLAIN = 'api/komplain';")
+                .replace("const ASDOSHUB_URL = '/asdos/';", "const ASDOSHUB_URL = 'asdos/';")
                 .replace('href="/"', 'href="./"')
             )
         with open(os.path.join(DST_HOSTINGER, fn), "w", encoding="utf-8", newline="\n") as f:
