@@ -145,8 +145,8 @@ function renderStudents() {
       const fin = calcFinal(s.nilai);
       return `
         <tr>
-          <td><strong>${s.nim}</strong></td>
-          <td>${s.nama}<br/><small style="color:#64748b;">@${s.github || '-'}</small></td>
+          <td><strong>${s.nim}</strong><br/><span class="badge b-ok" style="font-size:.66rem;">SIA Aktif</span></td>
+          <td>${s.nama}<br/><small style="color:#64748b;">@${s.github || '-'} &bull; pw: <code>${s.password_sia || 'umc123'}</code></small></td>
           <td>${s.kelas}</td>
           <td>
             <select class="att-select" onchange="setAttendance(${s.id}, '${pert}', this.value)">
@@ -294,6 +294,7 @@ window.editStudent = (id) => {
   $('stuNama').value = s.nama;
   $('stuKelas').value = s.kelas;
   $('stuGithub').value = s.github || '';
+  $('stuPassSia').value = s.password_sia || 'umc123';
   $('stuCatatan').value = s.catatan || '';
   $('studentFormTitle').textContent = `Edit Mahasiswa: ${s.nim}`;
   $('btnCancelStu').classList.remove('hidden');
@@ -314,6 +315,7 @@ window.deleteLog = (id) => {
 function resetStudentForm() {
   $('studentForm').reset();
   $('stuId').value = '';
+  $('stuPassSia').value = 'umc123';
   $('studentFormTitle').textContent = 'Tambah Mahasiswa Praktikum';
   $('btnCancelStu').classList.add('hidden');
 }
@@ -377,10 +379,11 @@ $('studentForm').addEventListener('submit', (e) => {
       s.nama = $('stuNama').value.trim();
       s.kelas = $('stuKelas').value;
       s.github = $('stuGithub').value.trim();
+      s.password_sia = $('stuPassSia').value.trim() || 'umc123';
       s.catatan = $('stuCatatan').value.trim();
     }
     resetStudentForm();
-    saveState('Data mahasiswa diperbarui.');
+    saveState('Data mahasiswa & akun SIA diperbarui!');
   } else {
     const nextId = state.students.reduce((m, x) => Math.max(m, x.id), 0) + 1;
     state.students.push({
@@ -389,12 +392,13 @@ $('studentForm').addEventListener('submit', (e) => {
       nama: $('stuNama').value.trim(),
       kelas: $('stuKelas').value,
       github: $('stuGithub').value.trim(),
+      password_sia: $('stuPassSia').value.trim() || 'umc123',
       presensi: { '1': 'H' },
       nilai: { web: 80, mobile: 80, visual: 80, proyek: 80 },
       catatan: $('stuCatatan').value.trim(),
     });
     resetStudentForm();
-    saveState('Mahasiswa baru ditambahkan.');
+    saveState('Mahasiswa baru disimpan & akun login SIA otomatis aktif!');
   }
 });
 

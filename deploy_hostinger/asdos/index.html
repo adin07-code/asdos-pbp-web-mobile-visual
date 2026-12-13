@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AsdosHub PBP — Portal Manajemen Asisten Dosen</title>
-  <link rel="stylesheet" href="style.css?v=umc2" />
+  <link rel="stylesheet" href="style.css?v=umc3" />
 </head>
 <body>
   <header class="topbar no-print">
@@ -90,26 +90,31 @@
             </div>
             <div class="row-2">
               <div class="fg">
-                <label>Kelas</label>
-                <select id="stuKelas">
-                  <option value="Kelas A">Kelas A</option>
-                  <option value="Kelas B">Kelas B</option>
-                  <option value="Kelas C">Kelas C</option>
-                </select>
-              </div>
-              <div class="fg">
                 <label>Username GitHub</label>
                 <input type="text" id="stuGithub" placeholder="username-github" />
               </div>
+              <div class="fg">
+                <label>Password Login SIA</label>
+                <input type="text" id="stuPassSia" value="umc123" placeholder="umc123" />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Kelas</label>
+              <select id="stuKelas">
+                <option value="Kelas A">Kelas A</option>
+                <option value="Kelas B">Kelas B</option>
+                <option value="Kelas C">Kelas C</option>
+              </select>
             </div>
             <div class="fg">
               <label>Catatan Bimbingan Asisten</label>
               <textarea id="stuCatatan" rows="2" placeholder="Catatan progres atau kendala..."></textarea>
             </div>
             <div class="row-2">
-              <button type="submit" class="btn btn-primary full">Simpan Mahasiswa</button>
+              <button type="submit" class="btn btn-primary full">Simpan &amp; Buat Akun SIA</button>
               <button type="button" id="btnCancelStu" class="btn btn-ghost full hidden">Batal Edit</button>
             </div>
+            <p class="muted" style="margin-top:10px;margin-bottom:0;">Otomatis tersinkron ke <strong>Database Akun SIA</strong> (Login dengan NIM &amp; Password di atas).</p>
           </form>
         </div>
 
@@ -354,6 +359,6 @@
   </main>
 
   <div id="toast" class="toast hidden no-print"></div>
-  <script src="app.js?v=umc2"></script>
+  <script src="app.js?v=umc3"></script>
 </body>
 </html>

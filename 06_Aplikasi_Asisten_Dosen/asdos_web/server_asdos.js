@@ -13,6 +13,7 @@ const path = require('path');
 const PORT = process.env.PORT || 3001;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DB_FILE = path.join(__dirname, '..', 'shared_data', 'asdos_db.json');
+const SIA_FILE = path.join(__dirname, '..', '..', '01_Program_Demo', 'shared_data', 'sia_data.json');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -25,8 +26,59 @@ function readDB() {
   return JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
 }
 
+function syncStudentsToSia(students) {
+  try {
+    if (!fs.existsSync(SIA_FILE)) return 0;
+    const sia = JSON.parse(fs.readFileSync(SIA_FILE, 'utf-8'));
+    const users = Array.isArray(sia.users) ? sia.users : [];
+    const stuMap = new Map();
+    for (const s of students || []) {
+      const nim = String(s.nim || '').trim();
+      if (nim) stuMap.set(nim.toLowerCase(), s);
+    }
+    const kept = [];
+    const existing = new Set();
+    let maxId = 0;
+    for (const u of users) {
+      if ((u.id || 0) > maxId) maxId = u.id;
+      const uname = String(u.username || '').trim().toLowerCase();
+      const fromAsdos = String(u.dibuat_oleh || '').toLowerCase().includes('asdoshub');
+      if (fromAsdos && !stuMap.has(uname)) continue;
+      if (stuMap.has(uname) && u.role === 'mahasiswa') {
+        const st = stuMap.get(uname);
+        u.nama = String(st.nama || u.nama).trim();
+        u.prodi = `S1 Teknik Informatika (${String(st.kelas || 'Kelas A').trim()})`;
+        if (st.password_sia) u.password = String(st.password_sia).trim();
+      }
+      kept.push(u);
+      existing.add(uname);
+    }
+    for (const [unameLower, st] of stuMap.entries()) {
+      if (!existing.has(unameLower)) {
+        maxId++;
+        kept.push({
+          id: maxId,
+          username: String(st.nim).trim(),
+          password: st.password_sia ? String(st.password_sia).trim() : 'umc123',
+          role: 'mahasiswa',
+          nama: String(st.nama).trim(),
+          prodi: `S1 Teknik Informatika (${String(st.kelas || 'Kelas A').trim()})`,
+          semester: 7,
+          dibuat_oleh: 'Auto-Sync AsdosHub',
+        });
+      }
+    }
+    sia.users = kept;
+    fs.writeFileSync(SIA_FILE, JSON.stringify(sia, null, 2), 'utf-8');
+    return stuMap.size;
+  } catch {
+    return 0;
+  }
+}
+
 function writeDB(db) {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  return syncStudentsToSia(db.students || []);
 }
 
 function sendJSON(res, code, data) {

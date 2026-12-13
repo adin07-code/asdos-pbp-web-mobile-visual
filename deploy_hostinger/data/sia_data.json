@@ -29,6 +29,66 @@
       "prodi": "Operator Praktikum PBP",
       "semester": 7,
       "dibuat_oleh": "Sistem (Demo)"
+    },
+    {
+      "id": 4,
+      "username": "230101001",
+      "password": "umc123",
+      "role": "mahasiswa",
+      "nama": "Alya Putri Rahmawati",
+      "prodi": "S1 Teknik Informatika (Kelas A)",
+      "semester": 7,
+      "dibuat_oleh": "Auto-Sync AsdosHub"
+    },
+    {
+      "id": 5,
+      "username": "230101002",
+      "password": "umc123",
+      "role": "mahasiswa",
+      "nama": "Bagas Pratama Wijaya",
+      "prodi": "S1 Teknik Informatika (Kelas A)",
+      "semester": 7,
+      "dibuat_oleh": "Auto-Sync AsdosHub"
+    },
+    {
+      "id": 6,
+      "username": "230101003",
+      "password": "umc123",
+      "role": "mahasiswa",
+      "nama": "Citra Dewi Lestari",
+      "prodi": "S1 Teknik Informatika (Kelas A)",
+      "semester": 7,
+      "dibuat_oleh": "Auto-Sync AsdosHub"
+    },
+    {
+      "id": 7,
+      "username": "230101004",
+      "password": "umc123",
+      "role": "mahasiswa",
+      "nama": "Dimas Saputra",
+      "prodi": "S1 Teknik Informatika (Kelas A)",
+      "semester": 7,
+      "dibuat_oleh": "Auto-Sync AsdosHub"
+    },
+    {
+      "id": 8,
+      "username": "230101005",
+      "password": "umc123",
+      "role": "mahasiswa",
+      "nama": "Eka Nurul Hidayah",
+      "prodi": "S1 Teknik Informatika (Kelas B)",
+      "semester": 7,
+      "dibuat_oleh": "Auto-Sync AsdosHub"
+    },
+    {
+      "id": 9,
+      "username": "230101006",
+      "password": "umc123",
+      "role": "mahasiswa",
+      "nama": "Fajar Ramadhan",
+      "prodi": "S1 Teknik Informatika (Kelas B)",
+      "semester": 7,
+      "dibuat_oleh": "Auto-Sync AsdosHub"
     }
   ],
   "mahasiswa": {
@@ -58,7 +118,7 @@
       "disetujui_oleh": "Asdos ✓ • Dosen Wali ✓",
       "nilai_angka": 92,
       "nilai_huruf": "A",
-      "bobot": 4.0
+      "bobot": 4
     },
     {
       "id": 2,
@@ -74,7 +134,7 @@
       "disetujui_oleh": "Asdos ✓ • Dosen Wali ✓",
       "nilai_angka": 88,
       "nilai_huruf": "A",
-      "bobot": 4.0
+      "bobot": 4
     },
     {
       "id": 3,
@@ -106,7 +166,7 @@
       "disetujui_oleh": "Asdos ✓ • Menunggu ACC Dosen",
       "nilai_angka": 86,
       "nilai_huruf": "A",
-      "bobot": 4.0
+      "bobot": 4
     },
     {
       "id": 5,

@@ -209,7 +209,33 @@ const server = http.createServer(async (req, res) => {
       };
       data.users.push(newUser);
       writeSia(data);
-      return sendJSON(res, 201, { message: `Akun ${username} berhasil didaftarkan!`, user: publicUser(newUser) });
+
+      // Sinkron balik ke AsdosHub jika akun baru ber-role mahasiswa
+      try {
+        const asdosPath = path.join(__dirname, '..', '..', '06_Aplikasi_Asisten_Dosen', 'shared_data', 'asdos_db.json');
+        if (role === 'mahasiswa' && fs.existsSync(asdosPath)) {
+          const adb = JSON.parse(fs.readFileSync(asdosPath, 'utf-8'));
+          const students = adb.students || [];
+          if (!students.some((st) => String(st.nim || '').toLowerCase() === username.toLowerCase())) {
+            const nextSid = students.length ? Math.max(...students.map((x) => x.id)) + 1 : 1;
+            students.push({
+              id: nextSid,
+              nim: username,
+              nama,
+              kelas: 'Kelas A',
+              github: '',
+              password_sia: password,
+              presensi: { '1': 'H' },
+              nilai: { web: 80, mobile: 80, visual: 80, proyek: 80 },
+              catatan: `Terdaftar otomatis dari SIA (${newUser.dibuat_oleh}).`,
+            });
+            adb.students = students;
+            fs.writeFileSync(asdosPath, JSON.stringify(adb, null, 2), 'utf-8');
+          }
+        }
+      } catch {}
+
+      return sendJSON(res, 201, { message: `Akun ${username} berhasil didaftarkan & tersinkron ke AsdosHub!`, user: publicUser(newUser) });
     } catch (e) {
       return sendJSON(res, 400, { error: e.message });
     }
