@@ -44,12 +44,13 @@ body {
   color: #ffffff;
   margin-bottom: 18px;
 }
-.umc-crest {
-  width: 58px; height: 58px; border-radius: 16px;
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  color: #450a0a; font-weight: 900; font-size: 1.08rem;
-  display: grid; place-items: center; margin: 0 auto 10px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+.umc-crest-img {
+  width: 86px;
+  height: 86px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.32));
 }
 .login-brand-head h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 3px; }
 .login-brand-head p { font-size: 0.85rem; color: #fecaca; }
@@ -119,11 +120,12 @@ body {
   align-items: center;
   gap: 12px;
 }
-.sb-logo {
-  width: 40px; height: 40px; border-radius: 11px;
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  color: #450a0a; font-weight: 900; font-size: 0.86rem;
-  display: grid; place-items: center;
+.sb-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
 }
 .sb-brand-title { display: block; font-size: 1.05rem; letter-spacing: 0.4px; }
 .sb-brand-sub { font-size: 0.72rem; color: #fecaca; }

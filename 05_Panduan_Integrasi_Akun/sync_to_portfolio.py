@@ -9,6 +9,7 @@ Cara pakai:
 
 import os
 import re
+import shutil
 import subprocess
 import time
 from PIL import Image
@@ -43,6 +44,11 @@ def sync_hostinger_utf8():
         with open(os.path.join(DST_HOSTINGER, fn), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
+    for bin_fn in ["logo-umc.png"]:
+        src_bin = os.path.join(sia_src, bin_fn)
+        if os.path.exists(src_bin):
+            shutil.copy2(src_bin, os.path.join(DST_HOSTINGER, bin_fn))
+
     old_mobile = os.path.join(DST_HOSTINGER, "mobile-preview.html")
     if os.path.exists(old_mobile):
         os.remove(old_mobile)
@@ -54,6 +60,10 @@ def sync_hostinger_utf8():
             text = f.read()
         with open(os.path.join(asdos_dst, fn), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
+    for bin_fn in ["logo-umc.png"]:
+        src_bin = os.path.join(asdos_src, bin_fn)
+        if os.path.exists(src_bin):
+            shutil.copy2(src_bin, os.path.join(asdos_dst, bin_fn))
 
 
 def update_portfolio_thumbnails():

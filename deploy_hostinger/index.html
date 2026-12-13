@@ -4,14 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIA Akademik UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
-  <link rel="stylesheet" href="style.css?v=umc8" />
+  <link rel="icon" type="image/png" href="logo-umc.png" />
+  <link rel="stylesheet" href="style.css?v=umc9" />
 </head>
 <body>
   <!-- ==================== HALAMAN LOGIN & REGISTER BERSIH ==================== -->
   <section id="loginScreen" class="login-screen">
     <div class="login-single">
       <div class="login-brand-head">
-        <div class="umc-crest">UMC</div>
+        <img src="logo-umc.png" alt="Logo Universitas Muhammadiyah Cirebon" class="umc-crest-img" />
         <h1>SIA Akademik &amp; E-Class</h1>
         <p>Universitas Muhammadiyah Cirebon</p>
       </div>
@@ -82,7 +83,7 @@
     <!-- SIDEBAR PUTIH KIRI -->
     <aside id="sidebar" class="sidebar">
       <div class="sb-brand">
-        <div class="sb-logo">UMC</div>
+        <img src="logo-umc.png" alt="Logo UMC" class="sb-logo-img" />
         <div>
           <strong class="sb-brand-title">SIA PBP</strong>
           <small class="sb-brand-sub">E-Class &amp; Akademik</small>
@@ -137,7 +138,10 @@
   <div id="examModal" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="examModalTitle">Kartu Ujian Mahasiswa</h3>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="logo-umc.png" alt="Logo UMC" style="width:36px;height:36px;object-fit:contain;" />
+          <h3 id="examModalTitle">Kartu Ujian Mahasiswa</h3>
+        </div>
         <button type="button" class="modal-close" onclick="closeExamModal()">&times;</button>
       </div>
       <div id="examModalBody"></div>
@@ -149,6 +153,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=umc8"></script>
+  <script src="app.js?v=umc9"></script>
 </body>
 </html>
