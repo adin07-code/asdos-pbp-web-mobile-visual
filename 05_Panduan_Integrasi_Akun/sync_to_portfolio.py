@@ -25,11 +25,11 @@ def run(cmd, cwd=None):
 
 def sync_hostinger_utf8():
     sia_src = os.path.join(ROOT, "01_Program_Demo", "web", "public")
-    for fn in ["index.html", "style.css", "app.js", "mobile-preview.html"]:
+    for fn in ["index.html", "style.css", "app.js"]:
         with open(os.path.join(sia_src, fn), "r", encoding="utf-8") as f:
             text = f.read()
         if fn == "index.html":
-            text = text.replace('href="/asdos/"', 'href="asdos/"').replace('href="/mobile-preview.html"', 'href="mobile-preview.html"')
+            text = text.replace('href="/asdos/"', 'href="asdos/"')
         elif fn == "app.js":
             text = (
                 text.replace("const API_LOGIN = '/api/login';", "const API_LOGIN = 'api/login';")
@@ -40,18 +40,12 @@ def sync_hostinger_utf8():
                 .replace("const API_KOMPLAIN = '/api/komplain';", "const API_KOMPLAIN = 'api/komplain';")
                 .replace("const ASDOSHUB_URL = '/asdos/';", "const ASDOSHUB_URL = 'asdos/';")
             )
-        elif fn == "mobile-preview.html":
-            text = (
-                text.replace("const API_LOGIN = '/api/login';", "const API_LOGIN = 'api/login';")
-                .replace("const API_REGISTER = '/api/register';", "const API_REGISTER = 'api/register';")
-                .replace("const API_SIA = '/api/sia';", "const API_SIA = 'api/sia';")
-                .replace("const API_KRS = '/api/krs';", "const API_KRS = 'api/krs';")
-                .replace("const API_KOMPLAIN = '/api/komplain';", "const API_KOMPLAIN = 'api/komplain';")
-                .replace("const ASDOSHUB_URL = '/asdos/';", "const ASDOSHUB_URL = 'asdos/';")
-                .replace('href="/"', 'href="./"')
-            )
         with open(os.path.join(DST_HOSTINGER, fn), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
+
+    old_mobile = os.path.join(DST_HOSTINGER, "mobile-preview.html")
+    if os.path.exists(old_mobile):
+        os.remove(old_mobile)
 
     asdos_src = os.path.join(ROOT, "06_Aplikasi_Asisten_Dosen", "asdos_web", "public")
     asdos_dst = os.path.join(DST_HOSTINGER, "asdos")

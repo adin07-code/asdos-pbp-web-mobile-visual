@@ -35,7 +35,7 @@ git push
 
 ## 2. Deploy Live ke Hostinger Shared Web Hosting (hPanel)
 
-Karena Anda menggunakan **Shared Web Hosting (PHP / HTML / JS)**, kami sudah menyiapkan paket khusus yang 100% kompatibel dengan Hostinger di folder **`deploy_hostinger/`** (berisi `api.php`, `.htaccess`, `index.html`, `mobile-preview.html`, `style.css`, `app.js`, dan `data/tasks.json`).
+Karena Anda menggunakan **Shared Web Hosting (PHP / HTML / JS)**, kami sudah menyiapkan paket khusus yang 100% kompatibel dengan Hostinger di folder **`deploy_hostinger/`** (berisi `api.php`, `.htaccess`, `index.html`, `style.css`, `app.js`, dan `data/sia_data.json`).
 
 ### Opsi A — Upload Cepat via File Manager hPanel (Paling Praktis, < 2 Menit)
 1. Login ke **Hostinger hPanel** menggunakan akun **adin.nugraha31@gmail.com**.
@@ -44,8 +44,8 @@ Karena Anda menggunakan **Shared Web Hosting (PHP / HTML / JS)**, kami sudah men
 4. Upload seluruh isi folder **`deploy_hostinger/`** (termasuk file tersembunyi `.htaccess` dan folder `data/`) ke `public_html/pbp/`.
 5. Pastikan versi PHP di **hPanel → Advanced → PHP Configuration** minimal **PHP 8.0 / 8.1 / 8.2**.
 6. Buka di browser:
-   - Aplikasi Web Live: `https://domain-anda.com/pbp/`
-   - Simulasi Mobile Live: `https://domain-anda.com/pbp/mobile-preview.html`
+   - Aplikasi SIA Web & Mobile Responsif: `https://pbp.adinnugraha.site/`
+   - Portal AsdosHub PBP: `https://pbp.adinnugraha.site/asdos/`
    - Cek REST API Live: `https://domain-anda.com/pbp/api/health`
 
 ### Opsi B — Auto-Deploy Langsung dari GitHub ke Hostinger (hPanel → Git)

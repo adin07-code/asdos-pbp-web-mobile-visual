@@ -1,8 +1,7 @@
 # Paket Persiapan Asisten Dosen — Pemrograman Berbasis Platform (Web, Mobile & Visual)
 **Penyusun:** Adin Nugraha (Mahasiswa Semester 7 — `adin.nugraha31@gmail.com` • [github.com/adin07-code](https://github.com/adin07-code))  
-**Live Demo Web (Hostinger):** https://pbp.adinnugraha.site  
+**Live Demo SIA Web & Mobile Responsif (Hostinger):** https://pbp.adinnugraha.site  
 **Aplikasi Asisten Dosen (AsdosHub PBP):** https://pbp.adinnugraha.site/asdos/  
-**Live Mobile Preview:** https://pbp.adinnugraha.site/mobile-preview.html  
 **Repository GitHub:** https://github.com/adin07-code/asdos-pbp-web-mobile-visual  
 **Keperluan:** Rapat Koordinasi / Pemaparan Rencana Kerja Bersama Dosen Pengampu via Google Meet
 
@@ -11,7 +10,7 @@
 ## Struktur Folder
 
 1. **`01_Program_Demo/`** — Program demo terintegrasi (**CampusTask**) pada 3 platform (mode lokal):
-   - `web/server.js` & `web/public/` — Aplikasi **Web** modern (Node.js REST API zero-dependency + HTML5/CSS3/ES6 JS) + halaman `mobile-preview.html`.
+   - `web/server.js` & `web/public/` — Aplikasi **Web** responsif (Node.js REST API zero-dependency + HTML5/CSS3/ES6 JS) yang otomatis menyesuaikan menjadi tampilan mobile (bottom navigation) saat dibuka di HP.
    - `mobile_flutter/` — Proyek **Mobile** Flutter Material 3 (`models`, `services`, `screens`) siap dijalankan dengan `flutter run`.
    - `visual_desktop/app_visual.py` — Aplikasi **Desktop Visual** Python Tkinter (GUI modern, sinkron langsung dengan REST API Web, fallback JSON lokal, dan Export CSV).
    - `shared_data/tasks.json` — Penyimpanan data awal bersama.
@@ -32,9 +31,8 @@
 cd "01_Program_Demo\web"
 node server.js
 ```
-Buka di browser:
-- Aplikasi Web: `http://localhost:3000`
-- Simulasi Live Mobile: `http://localhost:3000/mobile-preview.html`
+Buka di browser (atau buka lewat HP untuk tampilan mobile otomatis):
+- Aplikasi SIA Web & Mobile Responsif: `http://localhost:3000`
 
 ### 2. Jalankan Aplikasi Desktop Visual (Tkinter)
 Buka terminal baru:

@@ -17,4 +17,4 @@ Proyek ini adalah contoh modul praktikum **Platform Mobile** untuk mata kuliah *
    flutter run -d chrome
    ```
 3. **Alternatif Cepat Saat Google Meet (tanpa Emulator):**
-   Buka `http://localhost:3000/mobile-preview.html` di browser untuk menampilkan simulasi interaktif layar mobile yang terhubung live ke API yang sama!
+   Buka `https://pbp.adinnugraha.site/` langsung di browser HP (atau mode responsif mobile browser) — antarmuka otomatis berubah ke tampilan mobile dengan *Bottom Navigation* yang terhubung live ke API yang sama!

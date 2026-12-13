@@ -9,8 +9,8 @@
 ## A. Checklist Persiapan Teknis (H-15 Menit Sebelum GMeet)
 
 1. **Buka Demo Web Live (Sudah Online di Hostinger!):**
-   - Tab 1: `https://pbp.adinnugraha.site/` (Aplikasi Web CampusTask Live — bisa dibagikan ke chat GMeet agar dosen ikut mencoba!)
-   - Tab 2: `https://pbp.adinnugraha.site/mobile-preview.html` (Simulasi Live Mobile Flutter)
+   - Tab 1: `https://pbp.adinnugraha.site/` (Aplikasi SIA Akademik UMC — otomatis berubah ke tampilan mobile dengan *Bottom Navigation* saat dibuka lewat HP)
+   - Tab 2: `https://pbp.adinnugraha.site/asdos/` (Portal AsdosHub PBP — Presensi, Penilaian Rubrik, Berita Acara & Database Akun SIA)
    - *(Cadangan Offline)* Jika internet bermasalah, jalankan `node server.js` di folder `01_Program_Demo/web` lalu buka `http://localhost:3000`.
 2. **Siapkan Aplikasi Desktop Visual:**
    - Buka terminal di `01_Program_Demo/visual_desktop`, jalankan:
@@ -79,8 +79,8 @@
 > *(Klik Simpan di Tkinter, lalu kembali ke Browser Web dan klik tombol **Sinkronkan Data**)*
 > *Nah, bisa kita lihat Bapak/Ibu, data yang baru saja diinput di aplikasi Desktop langsung muncul secara real-time di aplikasi Web! Aplikasi Desktop ini juga memiliki fitur **Export CSV** untuk menunjukkan keunggulan akses sistem file lokal pada platform Visual.*
 >
-> **Langkah 3 — Platform Mobile (Kode Flutter + Live Preview `mobile-preview.html`):**
-> *Untuk sisi Mobile, saya sudah menyiapkan struktur proyek **Flutter Material 3** di folder `mobile_flutter` yang terpisah rapi antara `models`, `services`, dan `screens`. Agar cepat didemokan di Google Meet tanpa membebani emulator, saya juga menyiapkan tampilan **Mobile Preview** yang mengakses API yang sama. Jika saya ubah status salah satu tugas di layar Mobile ini, baik Web maupun Desktop langsung menerima pembaruan statusnya.*
+> **Langkah 3 — Platform Mobile (Kode Flutter + Tampilan Mobile Responsif Otomatis di HP):**
+> *Untuk sisi Mobile, saya sudah menyiapkan struktur proyek **Flutter Material 3** di folder `mobile_flutter` yang terpisah rapi antara `models`, `services`, dan `screens`. Selain itu, web `pbp.adinnugraha.site` otomatis menyesuaikan menjadi antarmuka mobile lengkap dengan Bottom Navigation saat dibuka langsung melalui smartphone Bapak/Ibu.*
 >
 > *Nilai pedagogisnya jelas: mahasiswa langsung paham mengapa konsep REST API dan format JSON menjadi tulang punggung pemrograman lintas platform."*
 
