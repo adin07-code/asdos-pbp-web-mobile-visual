@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusTask — Simulasi Live Mobile Flutter (PBP)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      padding: 24px;
+      flex-wrap: wrap;
+      color: #f8fafc;
+    }
+    .info-box {
+      max-width: 380px;
+    }
+    .info-box h1 { font-size: 1.6rem; margin-bottom: 10px; }
+    .info-box p { color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; margin-bottom: 14px; }
+    .chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.22);
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      color: #e9d5ff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .phone-frame {
+      width: 360px;
+      height: 700px;
+      background: #0f172a;
+      border-radius: 40px;
+      padding: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      border: 3px solid #334155;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-screen {
+      flex: 1;
+      background: #f8fafc;
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: #0f172a;
+      position: relative;
+    }
+    .app-bar {
+      background: #4f46e5;
+      color: #fff;
+      padding: 18px 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-bar h2 { font-size: 1.05rem; }
+    .app-bar small { font-size: 0.72rem; opacity: 0.85; display: block; }
+    .tabs {
+      display: flex;
+      background: #eef2ff;
+      padding: 6px;
+      gap: 6px;
+    }
+    .tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #4338ca;
+      cursor: pointer;
+    }
+    .tab.active { background: #4f46e5; color: #fff; }
+    .mobile-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .m-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .m-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+    .m-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 8px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.68rem;
+    }
+    .pill-web { background: #dbeafe; color: #1d4ed8; }
+    .pill-mobile { background: #ede9fe; color: #6d28d9; }
+    .pill-visual { background: #ccfbf1; color: #0f766e; }
+    .fab {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      border: none;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.4);
+    }
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+    }
+    .modal-bg.open { display: flex; }
+    .sheet {
+      background: #fff;
+      width: 100%;
+      border-radius: 20px 20px 0 0;
+      padding: 18px;
+    }
+    .sheet h3 { font-size: 0.95rem; margin-bottom: 10px; }
+    .sheet input, .sheet select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .sheet-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #4f46e5;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="info-box">
+    <span class="chip">Mobile Companion Preview — Flutter Material 3</span>
+    <h1>Simulasi Live Demo Mobile</h1>
+    <p>
+      Halaman ini memvisualisasikan tampilan aplikasi <strong>Flutter (lib/screens/home_screen.dart)</strong> secara real-time dengan mengonsumsi REST API yang sama (<code>/api/tasks</code>).
+    </p>
+    <p>
+      Sangat berguna saat Google Meet apabila Android Emulator belum dijalankan—perubahan tugas di sini langsung masuk ke <strong>Web</strong> dan <strong>Desktop Tkinter</strong>!
+    </p>
+  </div>
+
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="app-bar">
+        <div>
+          <h2>CampusTask Mobile</h2>
+          <small>Flutter Material 3 &bull; Live API</small>
+        </div>
+        <button onclick="loadTasks()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:.75rem;">Sync</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="setFilter('Semua', this)">Semua</button>
+        <button class="tab" onclick="setFilter('Web', this)">Web</button>
+        <button class="tab" onclick="setFilter('Mobile', this)">Mobile</button>
+        <button class="tab" onclick="setFilter('Visual', this)">Visual</button>
+      </div>
+
+      <div id="mList" class="mobile-list"></div>
+
+      <button class="fab" title="Tambah Tugas" onclick="toggleModal(true)">+</button>
+
+      <div id="modalBg" class="modal-bg" onclick="if(event.target===this)toggleModal(false)">
+        <div class="sheet">
+          <h3>Tambah Tugas (Mobile)</h3>
+          <input id="mJudul" placeholder="Judul tugas praktikum..." />
+          <select id="mPlatform">
+            <option value="Mobile">Mobile</option>
+            <option value="Web">Web</option>
+            <option value="Visual">Visual</option>
+          </select>
+          <input id="mCatatan" placeholder="Catatan singkat..." />
+          <button class="sheet-btn" onclick="addTask()">Simpan ke Server</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let tasks = [];
+    let activeFilter = 'Semua';
+
+    async function loadTasks() {
+      const res = await fetch('/api/tasks');
+      const json = await res.json();
+      tasks = json.data || [];
+      render();
+    }
+
+    function setFilter(f, btn) {
+      activeFilter = f;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function render() {
+      const list = activeFilter === 'Semua' ? tasks : tasks.filter(t => t.platform === activeFilter);
+      const container = document.getElementById('mList');
+      container.innerHTML = list.map(t => {
+        const cls = t.platform === 'Web' ? 'pill-web' : t.platform === 'Mobile' ? 'pill-mobile' : 'pill-visual';
+        return `
+          <div class="m-card" onclick="cycleStatus(${t.id}, '${t.status}')">
+            <div class="m-title">${t.judul}</div>
+            <div style="font-size:.75rem;color:#475569;">${t.catatan || '-'}</div>
+            <div class="m-meta">
+              <span class="pill ${cls}">${t.platform}</span>
+              <span><strong>${t.status}</strong> &bull; ${t.deadline}</span>
+            </div>
+          </div>`;
+      }).join('') || '<p style="text-align:center;color:#94a3b8;margin-top:30px;font-size:.82rem;">Tidak ada data</p>';
+    }
+
+    async function cycleStatus(id, current) {
+      const seq = ['Belum Mulai', 'Proses', 'Selesai'];
+      const next = seq[(seq.indexOf(current) + 1) % seq.length];
+      await fetch(`/api/tasks/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: next })
+      });
+      loadTasks();
+    }
+
+    function toggleModal(open) {
+      document.getElementById('modalBg').classList.toggle('open', open);
+    }
+
+    async function addTask() {
+      const judul = document.getElementById('mJudul').value.trim();
+      if (!judul) return;
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          judul,
+          platform: document.getElementById('mPlatform').value,
+          catatan: document.getElementById('mCatatan').value.trim(),
+          status: 'Proses',
+          prioritas: 'Sedang',
+          deadline: new Date().toISOString().slice(0, 10)
+        })
+      });
+      document.getElementById('mJudul').value = '';
+      document.getElementById('mCatatan').value = '';
+      toggleModal(false);
+      loadTasks();
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
