@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AsdosHub PBP — Portal Manajemen Asisten Dosen</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="logo">AH</div>
+      <div>
+        <h1>AsdosHub PBP <span class="pill">Portal Asisten Dosen</span></h1>
+        <p>Manajemen Kelas, Presensi 14 Pertemuan, Kalkulator Rubrik (40/25/20/15) &amp; Laporan A4 — <strong>Adin Nugraha (Sem. 7)</strong></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a href="../" class="btn btn-outline">Buka Demo CampusTask</a>
+      <button id="btnExportCSV" class="btn btn-success">Export Excel (CSV)</button>
+      <button id="btnPrintA4" class="btn btn-primary">Cetak Laporan A4</button>
+    </div>
+  </header>
+
+  <nav class="tabs-bar no-print">
+    <button class="tab-btn active" data-tab="dashboard">Dashboard Kelas</button>
+    <button class="tab-btn" data-tab="students">Mahasiswa &amp; Presensi</button>
+    <button class="tab-btn" data-tab="grading">Penilaian &amp; Rubrik</button>
+    <button class="tab-btn" data-tab="logs">Berita Acara &amp; Kendala</button>
+    <button class="tab-btn" data-tab="report">Pratinjau Laporan A4</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active no-print">
+      <div class="kpi-grid">
+        <div class="kpi-card border-navy">
+          <span>Total Mahasiswa</span>
+          <strong id="kpiStudents">0</strong>
+          <small id="kpiClassBreakdown">-</small>
+        </div>
+        <div class="kpi-card border-blue">
+          <span>Rata-rata Kehadiran</span>
+          <strong id="kpiAttendance">0%</strong>
+          <small>Target minimal &ge; 85%</small>
+        </div>
+        <div class="kpi-card border-teal">
+          <span>Rata-rata Nilai Kelas</span>
+          <strong id="kpiAvgScore">0</strong>
+          <small>Web + Mobile + Visual + Proyek</small>
+        </div>
+        <div class="kpi-card border-amber">
+          <span>Perlu Bimbingan (&lt; 70)</span>
+          <strong id="kpiAtRisk">0</strong>
+          <small>Rekomendasi klinik belajar</small>
+        </div>
+        <div class="kpi-card border-purple">
+          <span>Progres Praktikum</span>
+          <strong id="kpiProgress">0 / 14</strong>
+          <small>Pertemuan terlaksana</small>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Rata-rata Capaian Per Platform</h2>
+          <div id="platformBars" class="bar-chart"></div>
+        </div>
+        <div class="card">
+          <h2>Daftar Mahasiswa Prioritas Bimbingan &amp; Performa</h2>
+          <div id="highlightList" class="highlight-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MAHASISWA & PRESENSI -->
+    <section id="tab-students" class="tab-panel no-print">
+      <div class="two-col asymmetric">
+        <div class="card">
+          <h2 id="studentFormTitle">Tambah Mahasiswa Praktikum</h2>
+          <form id="studentForm">
+            <input type="hidden" id="stuId" />
+            <div class="fg">
+              <label>NIM</label>
+              <input type="text" id="stuNim" placeholder="Contoh: 230101007" required />
+            </div>
+            <div class="fg">
+              <label>Nama Lengkap</label>
+              <input type="text" id="stuNama" placeholder="Nama mahasiswa..." required />
+            </div>
+            <div class="row-2">
+              <div class="fg">
+                <label>Kelas</label>
+                <select id="stuKelas">
+                  <option value="Kelas A">Kelas A</option>
+                  <option value="Kelas B">Kelas B</option>
+                  <option value="Kelas C">Kelas C</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Username GitHub</label>
+                <input type="text" id="stuGithub" placeholder="username-github" />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Catatan Bimbingan Asisten</label>
+              <textarea id="stuCatatan" rows="2" placeholder="Catatan progres atau kendala..."></textarea>
+            </div>
+            <div class="row-2">
+              <button type="submit" class="btn btn-primary full">Simpan Mahasiswa</button>
+              <button type="button" id="btnCancelStu" class="btn btn-ghost full hidden">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Daftar Mahasiswa &amp; Presensi Cepat</h2>
+            <div class="inline-controls">
+              <label for="presensiPertemuan">Pertemuan ke:</label>
+              <select id="presensiPertemuan"></select>
+              <select id="filterKelas">
+                <option value="Semua">Semua Kelas</option>
+                <option value="Kelas A">Kelas A</option>
+                <option value="Kelas B">Kelas B</option>
+                <option value="Kelas C">Kelas C</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NIM</th>
+                  <th>Mahasiswa</th>
+                  <th>Kelas</th>
+                  <th>Status P-<span id="hdrPert">1</span></th>
+                  <th>% Hadir</th>
+                  <th>Nilai Akhir</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PENILAIAN & KALKULATOR RUBRIK -->
+    <section id="tab-grading" class="tab-panel no-print">
+      <div class="two-col asymmetric">
+        <div class="card">
+          <h2>Kalkulator Rubrik Asisten Dosen</h2>
+          <p class="muted">Sesuai rubrik resmi Proposal PBP: Fungsionalitas (40%), Struktur Kode (25%), UI/UX &amp; Error (20%), Dokumentasi &amp; Demo (15%).</p>
+          <div class="fg">
+            <label>Pilih Mahasiswa</label>
+            <select id="rubricStudent"></select>
+          </div>
+          <div class="fg">
+            <label>Target Komponen Nilai</label>
+            <select id="rubricTarget">
+              <option value="web">Platform Web (25%)</option>
+              <option value="mobile">Platform Mobile / Flutter (25%)</option>
+              <option value="visual">Platform Visual / Desktop (25%)</option>
+              <option value="proyek">Proyek Akhir Terintegrasi (25%)</option>
+            </select>
+          </div>
+
+          <div class="slider-group">
+            <label>Fungsionalitas &amp; Fitur (40%): <strong id="valFunc">85</strong></label>
+            <input type="range" id="rFunc" min="0" max="100" value="85" />
+          </div>
+          <div class="slider-group">
+            <label>Struktur Kode &amp; Arsitektur (25%): <strong id="valCode">80</strong></label>
+            <input type="range" id="rCode" min="0" max="100" value="80" />
+          </div>
+          <div class="slider-group">
+            <label>UI/UX &amp; Penanganan Error (20%): <strong id="valUi">82</strong></label>
+            <input type="range" id="rUi" min="0" max="100" value="82" />
+          </div>
+          <div class="slider-group">
+            <label>Dokumentasi, Git &amp; Pemahaman Demo (15%): <strong id="valDoc">85</strong></label>
+            <input type="range" id="rDoc" min="0" max="100" value="85" />
+          </div>
+
+          <div class="score-preview">
+            <div>
+              <span>Skor Rubrik Terhitung</span>
+              <strong id="rubricTotal">83.1</strong>
+            </div>
+            <button id="btnApplyRubric" class="btn btn-primary">Terapkan ke Mahasiswa</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Rekapitulasi Nilai Lintas Platform</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NIM</th>
+                  <th>Nama</th>
+                  <th>Web</th>
+                  <th>Mobile</th>
+                  <th>Visual</th>
+                  <th>Proyek</th>
+                  <th>Akhir</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="gradeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BERITA ACARA & LOG KENDALA -->
+    <section id="tab-logs" class="tab-panel no-print">
+      <div class="two-col asymmetric">
+        <div class="card">
+          <h2>Catat Berita Acara Praktikum</h2>
+          <form id="logForm">
+            <div class="row-2">
+              <div class="fg">
+                <label>Pertemuan Ke-</label>
+                <input type="number" id="logPert" min="1" max="14" value="7" required />
+              </div>
+              <div class="fg">
+                <label>Tanggal</label>
+                <input type="date" id="logTgl" required />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="fg">
+                <label>Platform</label>
+                <select id="logPlat">
+                  <option value="Web">Web</option>
+                  <option value="Mobile">Mobile</option>
+                  <option value="Visual">Visual</option>
+                  <option value="Integrasi">Integrasi</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Kehadiran (mis. 6/6)</label>
+                <input type="text" id="logHadir" placeholder="6/6" required />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Materi / Modul Praktikum</label>
+              <input type="text" id="logMateri" placeholder="Contoh: State Management & Konsumsi API Flutter" required />
+            </div>
+            <div class="fg">
+              <label>Kendala Teknis Dominan di Kelas</label>
+              <textarea id="logKendala" rows="2" placeholder="Kendala yang dialami mahasiswa..."></textarea>
+            </div>
+            <div class="fg">
+              <label>Tindak Lanjut Asisten Dosen</label>
+              <textarea id="logSolusi" rows="2" placeholder="Langkah bantuan / solusi yang diberikan..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary full">Simpan Berita Acara</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Riwayat Berita Acara &amp; Kendala Kelas</h2>
+          <div id="logList" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PRATINJAU & CETAK LAPORAN A4 -->
+    <section id="tab-report" class="tab-panel print-area">
+      <div class="a4-sheet">
+        <div class="a4-header">
+          <h2>LAPORAN PELAKSANAAN ASISTENSI PRAKTIKUM</h2>
+          <p>MATA KULIAH PEMROGRAMAN BERBASIS PLATFORM (WEB, MOBILE &amp; VISUAL)</p>
+        </div>
+
+        <table class="meta-table">
+          <tr>
+            <td><strong>Asisten Dosen</strong></td>
+            <td>Adin Nugraha (Semester 7 &bull; adin.nugraha31@gmail.com)</td>
+            <td><strong>Tanggal Cetak</strong></td>
+            <td id="repDate">-</td>
+          </tr>
+          <tr>
+            <td><strong>Portal &amp; GitHub</strong></td>
+            <td>pbp.adinnugraha.site/asdos &bull; github.com/adin07-code</td>
+            <td><strong>Jumlah Mahasiswa</strong></td>
+            <td id="repTotalStu">-</td>
+          </tr>
+        </table>
+
+        <h3>1. Ringkasan Statistik Kelas</h3>
+        <div id="repStats" class="rep-stats"></div>
+
+        <h3>2. Rekapitulasi Presensi &amp; Nilai Praktikum</h3>
+        <table class="rep-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>NIM</th>
+              <th>Nama Mahasiswa</th>
+              <th>Kelas</th>
+              <th>Hadir</th>
+              <th>Web</th>
+              <th>Mobile</th>
+              <th>Visual</th>
+              <th>Proyek</th>
+              <th>Akhir</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody id="repGradeBody"></tbody>
+        </table>
+
+        <h3>3. Berita Acara &amp; Kendala Teknis Praktikum</h3>
+        <table class="rep-table">
+          <thead>
+            <tr>
+              <th>Pert.</th>
+              <th>Tanggal</th>
+              <th>Platform</th>
+              <th>Materi Praktikum</th>
+              <th>Kendala &amp; Tindak Lanjut</th>
+            </tr>
+          </thead>
+          <tbody id="repLogBody"></tbody>
+        </table>
+
+        <div class="sig-row">
+          <div>
+            Mengetahui,<br />Dosen Pengampu Mata Kuliah
+            <div class="sig-space"></div>
+            <strong>[Nama Lengkap &amp; Gelar Dosen]</strong><br />
+            NIDN / NIP. ..................................
+          </div>
+          <div>
+            Dilaporkan oleh,<br />Asisten Dosen Mata Kuliah
+            <div class="sig-space"></div>
+            <strong>Adin Nugraha</strong><br />
+            NIM. [Isi NIM Anda]
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden no-print"></div>
+  <script src="app.js"></script>
+</body>
+</html>
