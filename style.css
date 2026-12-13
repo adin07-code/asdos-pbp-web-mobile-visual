@@ -153,6 +153,9 @@ input, select {
 }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-gold { background: var(--gold); color: #0f172a; font-weight: 700; }
+.btn-role { background: #10b981; color: #052e16; font-weight: 700; }
+.btn-role.dosen-mode { background: #a855f7; color: #ffffff; }
+.btn-acc { background: #dcfce7; color: #15803d; }
 .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
 .btn-danger { background: #fee2e2; color: #b91c1c; }
 .btn-sm { padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; }

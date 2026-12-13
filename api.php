@@ -167,6 +167,7 @@ if (preg_match('#^krs/(\d+)$#', $route, $m)) {
         if (isset($body['dosen'])) $cur['dosen'] = trim((string)$body['dosen']);
         if (isset($body['jadwal'])) $cur['jadwal'] = trim((string)$body['jadwal']);
         if (isset($body['status_krs']) && in_array($body['status_krs'], $validStatus, true)) $cur['status_krs'] = $body['status_krs'];
+        if (isset($body['disetujui_oleh'])) $cur['disetujui_oleh'] = trim((string)$body['disetujui_oleh']);
         if (isset($body['nilai_angka'])) {
             $cur['nilai_angka'] = max(0, min(100, (int)$body['nilai_angka']));
             $g = gradeFromScore($cur['nilai_angka']);

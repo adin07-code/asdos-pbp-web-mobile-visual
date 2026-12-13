@@ -1,8 +1,9 @@
-const API_SIA = 'api/sia';
+﻿const API_SIA = 'api/sia';
 const API_KRS = 'api/krs';
 
 const $ = (id) => document.getElementById(id);
 let siaState = null;
+let currentRole = 'mahasiswa'; // 'mahasiswa' | 'dosen'
 
 function showToast(msg) {
   const t = $('toast');
@@ -58,13 +59,28 @@ function renderAll() {
           : mk.status_krs === 'Ditolak'
           ? 'badge-rej'
           : 'badge-wait';
+      const approver =
+        mk.status_krs === 'Disetujui'
+          ? `<div style="font-size:0.72rem;color:#475569;margin-top:3px;">Oleh: ${escapeHtml(mk.disetujui_oleh || 'Dosen Wali')}</div>`
+          : mk.status_krs === 'Ditolak'
+          ? `<div style="font-size:0.72rem;color:#b91c1c;margin-top:3px;">Oleh: ${escapeHtml(mk.disetujui_oleh || 'Dosen Wali')}</div>`
+          : `<div style="font-size:0.72rem;color:#b45309;margin-top:3px;">Menunggu Dosen Wali / BAAK</div>`;
+
+      const actionBtns =
+        currentRole === 'dosen'
+          ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">
+               <button class="btn btn-acc btn-sm" onclick="approveMk(${mk.id}, 'Disetujui')">ACC</button>
+               <button class="btn btn-danger btn-sm" onclick="approveMk(${mk.id}, 'Ditolak')">Tolak</button>
+             </div>`
+          : `<button class="btn btn-danger btn-sm" onclick="dropMk(${mk.id}, '${escapeHtml(mk.kode)}')">Batalkan</button>`;
+
       return `
         <tr>
           <td><strong>${escapeHtml(mk.kode)}</strong></td>
           <td><strong>${escapeHtml(mk.nama)}</strong><br/><small style="color:#64748b;">${escapeHtml(mk.dosen)} &bull; ${escapeHtml(mk.jadwal)}</small></td>
           <td><strong>${mk.sks}</strong></td>
-          <td><span class="badge ${cls}">${escapeHtml(mk.status_krs)}</span></td>
-          <td><button class="btn btn-danger btn-sm" onclick="dropMk(${mk.id}, '${escapeHtml(mk.kode)}')">Batalkan</button></td>
+          <td><span class="badge ${cls}">${escapeHtml(mk.status_krs)}</span>${approver}</td>
+          <td>${actionBtns}</td>
         </tr>`;
     })
     .join('');
@@ -91,7 +107,7 @@ function renderAll() {
     .map(
       (mk) => `
       <div class="info-card">
-        <strong>${escapeHtml(mk.kode)} — ${escapeHtml(mk.nama)} (${mk.sks} SKS)</strong>
+        <strong>${escapeHtml(mk.kode)} â€” ${escapeHtml(mk.nama)} (${mk.sks} SKS)</strong>
         <small>${escapeHtml(mk.jadwal)} &bull; ${escapeHtml(mk.dosen)}</small>
       </div>`
     )
@@ -109,6 +125,16 @@ function renderAll() {
     )
     .join('');
 }
+
+window.approveMk = async (id, status) => {
+  await fetch(`${API_KRS}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status_krs: status, disetujui_oleh: 'Dosen Wali / BAAK' }),
+  });
+  showToast(`Status KRS diubah menjadi "${status}" oleh Dosen Wali / BAAK.`);
+  fetchSia();
+};
 
 window.dropMk = async (id, kode) => {
   if (!confirm(`Batalkan mata kuliah ${kode} dari KRS?`)) return;
@@ -145,6 +171,23 @@ document.querySelectorAll('.sia-tab').forEach((btn) => {
     btn.classList.add('active');
     $(`panel-${btn.dataset.panel}`).classList.add('active');
   });
+});
+
+$('btnRoleToggle').addEventListener('click', () => {
+  currentRole = currentRole === 'mahasiswa' ? 'dosen' : 'mahasiswa';
+  const btn = $('btnRoleToggle');
+  if (currentRole === 'dosen') {
+    btn.textContent = 'Mode: Dosen Wali / BAAK';
+    btn.classList.add('dosen-mode');
+    $('roleHint').innerHTML = 'Anda dalam <strong>Mode Dosen Wali / BAAK</strong> â€” klik <strong>ACC</strong> atau <strong>Tolak</strong> pada tabel KRS di bawah!';
+    showToast('Beralih ke Mode Dosen Wali / BAAK (dapat ACC & Tolak KRS).');
+  } else {
+    btn.textContent = 'Mode: Mahasiswa';
+    btn.classList.remove('dosen-mode');
+    $('roleHint').innerHTML = 'KRS disetujui oleh <strong>Dosen Wali / BAAK</strong> (klik tombol <em>Mode: Mahasiswa</em> di atas untuk beralih ke Mode Dosen Wali)';
+    showToast('Beralih kembali ke Mode Mahasiswa.');
+  }
+  renderAll();
 });
 
 $('btnRefresh').addEventListener('click', () => {
