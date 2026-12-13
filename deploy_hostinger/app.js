@@ -144,11 +144,16 @@ function renderSidebar() {
       .join('');
 }
 
+window.closeMobileSidebar = () => {
+  $('sidebar').classList.remove('open');
+  if ($('sbBackdrop')) $('sbBackdrop').classList.add('hidden');
+};
+
 window.navigateTo = (pageId) => {
   currentPage = pageId;
   renderSidebar();
   renderPage();
-  $('sidebar').classList.remove('open');
+  closeMobileSidebar();
 };
 
 async function fetchSia() {
@@ -959,7 +964,8 @@ if ($('btnRefresh')) {
 
 $('btnToggleSb').addEventListener('click', () => {
   if (window.innerWidth <= 820) {
-    $('sidebar').classList.toggle('open');
+    const isOpen = $('sidebar').classList.toggle('open');
+    if ($('sbBackdrop')) $('sbBackdrop').classList.toggle('hidden', !isOpen);
   } else {
     $('sidebar').classList.toggle('collapsed');
   }
