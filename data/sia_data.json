@@ -8,6 +8,7 @@
     "semester": 7,
     "status": "Aktif",
     "dosen_wali": "Dosen Pengampu PBP, M.Kom.",
+    "asdos": "Adin Nugraha (Asdos / Operator PBP)",
     "email": "adin.nugraha31@gmail.com"
   },
   "mata_kuliah": [
@@ -19,7 +20,10 @@
       "semester": 7,
       "dosen": "Tim Dosen PBP UMC",
       "jadwal": "Senin, 08:00 - 11:20 • Lab TI-1",
+      "verifikasi_asdos": true,
+      "acc_dosen": true,
       "status_krs": "Disetujui",
+      "disetujui_oleh": "Asdos ✓ • Dosen Wali ✓",
       "nilai_angka": 92,
       "nilai_huruf": "A",
       "bobot": 4.0
@@ -32,7 +36,10 @@
       "semester": 7,
       "dosen": "Dosen Web Lanjut, M.Kom.",
       "jadwal": "Selasa, 10:00 - 12:30 • Lab TI-2",
+      "verifikasi_asdos": true,
+      "acc_dosen": true,
       "status_krs": "Disetujui",
+      "disetujui_oleh": "Asdos ✓ • Dosen Wali ✓",
       "nilai_angka": 88,
       "nilai_huruf": "A",
       "bobot": 4.0
@@ -45,7 +52,10 @@
       "semester": 7,
       "dosen": "Dosen Mobile Dev, M.T.",
       "jadwal": "Rabu, 13:00 - 15:30 • Lab TI-3",
+      "verifikasi_asdos": true,
+      "acc_dosen": true,
       "status_krs": "Disetujui",
+      "disetujui_oleh": "Asdos ✓ • Dosen Wali ✓",
       "nilai_angka": 84,
       "nilai_huruf": "A-",
       "bobot": 3.7
@@ -58,7 +68,10 @@
       "semester": 7,
       "dosen": "Dosen Visual Prog, M.Kom.",
       "jadwal": "Kamis, 08:30 - 11:00 • Lab TI-1",
-      "status_krs": "Disetujui",
+      "verifikasi_asdos": true,
+      "acc_dosen": false,
+      "status_krs": "Diverifikasi Asdos",
+      "disetujui_oleh": "Asdos ✓ • Menunggu ACC Dosen",
       "nilai_angka": 86,
       "nilai_huruf": "A",
       "bobot": 4.0
@@ -71,24 +84,55 @@
       "semester": 7,
       "dosen": "Dosen Keamanan TI, M.Kom.",
       "jadwal": "Jumat, 09:00 - 11:30 • R. B-302",
-      "status_krs": "Menunggu ACC",
+      "verifikasi_asdos": false,
+      "acc_dosen": false,
+      "status_krs": "Menunggu Verifikasi",
+      "disetujui_oleh": "Belum diverifikasi Asdos & Dosen",
       "nilai_angka": 78,
       "nilai_huruf": "B+",
       "bobot": 3.3
+    }
+  ],
+  "komplain": [
+    {
+      "id": 1,
+      "tanggal": "2026-12-12",
+      "pengaju": "Mahasiswa (Adin Nugraha)",
+      "kode_mk": "TIF703",
+      "kategori": "Perbaikan Nilai Praktikum",
+      "deskripsi": "Nilai tugas Modul 3 Flutter (REST API) sudah dikumpulkan di GitHub namun belum terhitung ke nilai akhir.",
+      "acc_asdos": true,
+      "catatan_asdos": "Sudah dicek di GitHub commit & demo berjalan lancar. Layak ditambah +4 poin.",
+      "acc_dosen": false,
+      "catatan_dosen": "",
+      "status": "Diverifikasi Asdos (Menunggu ACC Dosen)"
+    },
+    {
+      "id": 2,
+      "tanggal": "2026-12-13",
+      "pengaju": "Mahasiswa (Adin Nugraha)",
+      "kode_mk": "TIF705",
+      "kategori": "Perbaikan KRS / Jadwal",
+      "deskripsi": "Mohon verifikasi dan ACC KRS TIF705 agar jadwal kelas tidak bentrok praktikum.",
+      "acc_asdos": false,
+      "catatan_asdos": "",
+      "acc_dosen": false,
+      "catatan_dosen": "",
+      "status": "Menunggu Verifikasi Asdos & Dosen"
     }
   ],
   "pengumuman": [
     {
       "id": 1,
       "tanggal": "2026-12-10",
-      "judul": "Batas Pengisian & Validasi KRS Semester 7",
-      "isi": "Mahasiswa wajib memastikan seluruh mata kuliah KRS sudah berstatus Disetujui oleh Dosen Wali / BAAK."
+      "judul": "Alur Validasi KRS & Komplain Nilai (Dual-Approval)",
+      "isi": "Pengajuan KRS dan tiket komplain/perbaikan diverifikasi terlebih dahulu oleh Asdos (Operator) lalu disetujui final oleh Dosen Pengampu."
     },
     {
       "id": 2,
       "tanggal": "2026-12-12",
-      "judul": "Praktikum Terintegrasi Pemrograman Berbasis Platform",
-      "isi": "Demo sinkronisasi SIA Web, SIA Mobile Flutter, dan SIA Desktop Operator BAAK menggunakan 1 REST API."
+      "judul": "Sinkronisasi SIA Web, Mobile Flutter & Desktop BAAK",
+      "isi": "Seluruh peran (Mahasiswa, Dosen, dan Asdos/Operator) terhubung real-time melalui 1 REST API."
     }
   ]
 }
