@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AsdosHub PBP — Portal Manajemen Asisten Dosen</title>
-  <link rel="stylesheet" href="style.css?v=umc4" />
+  <link rel="icon" type="image/png" href="logo-umc.png" />
+  <link rel="stylesheet" href="style.css?v=umc5" />
 </head>
 <body>
   <header class="topbar no-print">
     <div class="brand">
-      <div class="logo">AH</div>
+      <img src="logo-umc.png" alt="Logo UMC" class="logo-img" />
       <div>
         <h1>AsdosHub PBP <span class="pill">Portal Asisten Dosen</span></h1>
         <p>Manajemen Kelas, Presensi 14 Pertemuan, Kalkulator Rubrik (40/25/20/15) &amp; Laporan A4 — <strong>Adin Nugraha (Sem. 7)</strong></p>
@@ -399,9 +400,13 @@
     <!-- TAB 6: PRATINJAU & CETAK LAPORAN A4 -->
     <section id="tab-report" class="tab-panel print-area">
       <div class="a4-sheet">
-        <div class="a4-header">
-          <h2>LAPORAN PELAKSANAAN ASISTENSI PRAKTIKUM</h2>
-          <p>MATA KULIAH PEMROGRAMAN BERBASIS PLATFORM (WEB, MOBILE &amp; VISUAL)</p>
+        <div class="a4-header a4-header-flex">
+          <img src="logo-umc.png" alt="Logo UMC" class="a4-logo" />
+          <div>
+            <h2>LAPORAN PELAKSANAAN ASISTENSI PRAKTIKUM</h2>
+            <p>MATA KULIAH PEMROGRAMAN BERBASIS PLATFORM (WEB, MOBILE &amp; VISUAL)</p>
+            <small>UNIVERSITAS MUHAMMADIYAH CIREBON &bull; FAKULTAS TEKNIK</small>
+          </div>
         </div>
 
         <table class="meta-table">
@@ -475,6 +480,6 @@
   </main>
 
   <div id="toast" class="toast hidden no-print"></div>
-  <script src="app.js?v=umc4"></script>
+  <script src="app.js?v=umc5"></script>
 </body>
 </html>

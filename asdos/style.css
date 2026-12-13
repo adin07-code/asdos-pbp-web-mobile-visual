@@ -35,10 +35,32 @@ body {
 }
 
 .brand { display: flex; align-items: center; gap: 14px; }
-.logo {
-  width: 44px; height: 44px; border-radius: 12px;
-  background: linear-gradient(135deg, #f59e0b, #fbbf24); border: 1px solid #fde68a;
-  display: grid; place-items: center; font-weight: 900; color: #450a0a;
+.logo-img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.3));
+}
+.a4-header-flex {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: left !important;
+}
+.a4-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.a4-header-flex small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: #475569;
+  font-weight: 700;
 }
 .topbar h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
 .pill {
