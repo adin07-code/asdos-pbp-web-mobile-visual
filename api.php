@@ -106,7 +106,7 @@ function readSia(string $file, array $defaultUsers): array {
     if (!file_exists($file)) return ['users' => $defaultUsers, 'mahasiswa' => [], 'mata_kuliah' => [], 'komplain' => [], 'pengumuman' => []];
     $d = json_decode(file_get_contents($file), true);
     if (!is_array($d)) $d = [];
-    if (empty($d['users']) || !is_array($d['users'])) $d['users'] = $defaultUsers;
+    if (!array_key_exists('users', $d) || !is_array($d['users'])) $d['users'] = $defaultUsers;
     if (!isset($d['komplain'])) $d['komplain'] = [];
     return $d;
 }
@@ -218,9 +218,6 @@ if ($route === 'users' && $method === 'GET') {
 
 if (preg_match('#^users/(\d+)$#', $route, $m) && $method === 'DELETE') {
     $id = (int)$m[1];
-    if (in_array($id, [1, 2, 3], true)) {
-        sendJson(400, ['error' => 'Akun demo utama (ID 1–3) tidak dapat dihapus.']);
-    }
     $data = readSia($dataFile, $DEFAULT_USERS);
     $found = -1;
     foreach ($data['users'] as $idx => $u) if ((int)($u['id'] ?? 0) === $id) { $found = $idx; break; }

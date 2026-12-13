@@ -1,12 +1,16 @@
 <?php
 /**
- * AsdosHub PBP API — Hostinger Shared Hosting (PHP 8.x)
- * Terintegrasi penuh 2 arah dengan ../data/sia_data.json:
- * - GET                  : ambil data AsdosHub (students, logs)
- * - POST                 : simpan data AsdosHub + auto-sync students -> SIA users
- * - GET ?action=sia_full : ambil seluruh akun SIA (termasuk password untuk admin Asdos) & data KRS/KHS/Komplain
- * - POST ?action=save_user : tambah / edit / reset password akun SIA (+ sync mahasiswa ke AsdosHub)
- * - DELETE ?action=delete_user&id=X : hapus akun SIA non-demo
+ * AsdosHub PBP v2 API — Hostinger Shared Hosting (PHP 8.x)
+ * Full CRUD persisten tanpa penguncian akun demo/dosen/asdos:
+ * - GET                         : ambil state AsdosHub (weights, classes, dosen, students, swot, logs)
+ * - POST                        : simpan state AsdosHub (persisten penuh)
+ * - GET  ?action=sia_full       : ambil seluruh data SIA (users, mata_kuliah, komplain, pengumuman)
+ * - POST ?action=login          : autentikasi NIM/NIP/Username + Password Tanggal Lahir
+ * - POST ?action=save_user      : tambah / edit akun SIA (semua role)
+ * - DELETE ?action=delete_user  : hapus permanen akun mana pun (termasuk Sistem Demo, Dosen, Asdos)
+ * - POST ?action=bulk_delete_users : hapus massal permanen akun
+ * - POST ?action=bulk_reset_dob : reset massal password ke Tanggal Lahir SIA
+ * - POST ?action=sync_accounts  : sinkronisasi seed awal / Reset Data Demo eksplisit
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -35,70 +39,51 @@ function writeJsonFile(string $path, array $data): void {
     file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
-function syncStudentsToSia(array $students, string $siaFile): int {
-    if (!file_exists($siaFile)) return 0;
-    $sia = readJsonFile($siaFile);
-    $users = is_array($sia['users'] ?? null) ? $sia['users'] : [];
-
-    $stuMap = [];
-    foreach ($students as $s) {
-        $nim = trim((string)($s['nim'] ?? ''));
-        if ($nim !== '') $stuMap[strtolower($nim)] = $s;
-    }
-
-    $kept = [];
-    $existingUsernames = [];
-    $maxId = 0;
-    foreach ($users as $u) {
-        $id = (int)($u['id'] ?? 0);
-        if ($id > $maxId) $maxId = $id;
-        $uname = strtolower(trim((string)($u['username'] ?? '')));
-        $src = (string)($u['dibuat_oleh'] ?? '');
-        $isFromAsdosHub = (stripos($src, 'AsdosHub') !== false);
-
-        if ($isFromAsdosHub && !isset($stuMap[$uname])) continue;
-        if (isset($stuMap[$uname]) && ($u['role'] ?? '') === 'mahasiswa') {
-            $st = $stuMap[$uname];
-            $u['nama'] = trim((string)($st['nama'] ?? $u['nama']));
-            $u['prodi'] = 'S1 Teknik Informatika (' . trim((string)($st['kelas'] ?? 'Kelas A')) . ')';
-            if (!empty($st['password_sia'])) $u['password'] = trim((string)$st['password_sia']);
-        }
-        $kept[] = $u;
-        $existingUsernames[$uname] = true;
-    }
-
-    foreach ($stuMap as $unameLower => $st) {
-        if (!isset($existingUsernames[$unameLower])) {
-            $maxId++;
-            $kept[] = [
-                'id' => $maxId,
-                'username' => trim((string)$st['nim']),
-                'password' => !empty($st['password_sia']) ? trim((string)$st['password_sia']) : 'umc123',
-                'role' => 'mahasiswa',
-                'nama' => trim((string)$st['nama']),
-                'prodi' => 'S1 Teknik Informatika (' . trim((string)($st['kelas'] ?? 'Kelas A')) . ')',
-                'semester' => 7,
-                'dibuat_oleh' => 'Auto-Sync AsdosHub',
-            ];
-        }
-    }
-
-    $sia['users'] = array_values($kept);
-    writeJsonFile($siaFile, $sia);
-    return count($stuMap);
-}
-
 $method = $_SERVER['REQUEST_METHOD'];
 $action = $_GET['action'] ?? '';
+
+// ==================== ACTION: LOGIN ====================
+if ($action === 'login' && $method === 'POST') {
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $u = strtolower(trim((string)($body['username'] ?? '')));
+    $p = trim((string)($body['password'] ?? ''));
+    $expectedRole = trim((string)($body['role'] ?? ''));
+
+    $sia = readJsonFile($siaFile, ['users' => []]);
+    $users = is_array($sia['users'] ?? null) ? $sia['users'] : [];
+
+    foreach ($users as $acc) {
+        if (strtolower(trim((string)($acc['username'] ?? ''))) === $u) {
+            if ($expectedRole !== '' && ($acc['role'] ?? '') !== $expectedRole) {
+                http_response_code(403);
+                echo json_encode(['error' => 'Akun ditemukan, tetapi terdaftar sebagai role "' . strtoupper((string)$acc['role']) . '", bukan "' . strtoupper($expectedRole) . '".']);
+                exit;
+            }
+            if ((string)($acc['password'] ?? '') !== $p) {
+                http_response_code(401);
+                echo json_encode(['error' => 'Password salah. Gunakan Tanggal Lahir format DDMMYYYY sesuai standar SIA.']);
+                exit;
+            }
+            $safe = $acc;
+            unset($safe['password']);
+            echo json_encode(['status' => 'ok', 'message' => 'Login berhasil!', 'user' => $safe], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
+    http_response_code(404);
+    echo json_encode(['error' => 'NIM / NIP / Username tidak terdaftar di database SIA.']);
+    exit;
+}
 
 // ==================== ACTION: SIA FULL VIEW ====================
 if ($action === 'sia_full' && $method === 'GET') {
     $sia = readJsonFile($siaFile, ['users' => [], 'mata_kuliah' => [], 'komplain' => [], 'pengumuman' => []]);
+    if (!isset($sia['users']) || !is_array($sia['users'])) $sia['users'] = [];
     echo json_encode($sia, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// ==================== ACTION: SAVE / EDIT SIA USER ====================
+// ==================== ACTION: SAVE / EDIT USER ====================
 if ($action === 'save_user' && ($method === 'POST' || $method === 'PUT')) {
     $body = json_decode(file_get_contents('php://input'), true);
     if (!is_array($body)) {
@@ -108,20 +93,24 @@ if ($action === 'save_user' && ($method === 'POST' || $method === 'PUT')) {
     }
     $username = trim((string)($body['username'] ?? ''));
     $nama = trim((string)($body['nama'] ?? ''));
-    $password = trim((string)($body['password'] ?? ''));
+    $tglLahir = trim((string)($body['tgl_lahir'] ?? ''));
+    $password = trim((string)($body['password'] ?? $tglLahir));
     $role = in_array($body['role'] ?? '', ['mahasiswa', 'dosen', 'asdos'], true) ? $body['role'] : 'mahasiswa';
     $prodi = trim((string)($body['prodi'] ?? 'S1 Teknik Informatika'));
-    $semester = (int)($body['semester'] ?? ($role === 'mahasiswa' ? 7 : 0));
+    $angkatan = trim((string)($body['angkatan'] ?? ''));
+    $kelas = trim((string)($body['kelas'] ?? ''));
+    $semester = (int)($body['semester'] ?? ($role === 'mahasiswa' ? 5 : 0));
+    $dibuatOleh = trim((string)($body['dibuat_oleh'] ?? 'Admin Master'));
     $editId = (int)($body['id'] ?? 0);
 
     if ($username === '' || $nama === '' || strlen($password) < 4) {
         http_response_code(400);
-        echo json_encode(['error' => 'Username/NIM, Nama Lengkap, dan Password (min 4 karakter) wajib diisi.']);
+        echo json_encode(['error' => 'NIM/NIP/Username, Nama Lengkap, dan Password (min 4 karakter / DDMMYYYY) wajib diisi.']);
         exit;
     }
 
     $sia = readJsonFile($siaFile, ['users' => [], 'mata_kuliah' => [], 'komplain' => [], 'pengumuman' => []]);
-    $users = $sia['users'] ?? [];
+    $users = is_array($sia['users'] ?? null) ? $sia['users'] : [];
 
     if ($editId > 0) {
         $found = -1;
@@ -131,84 +120,63 @@ if ($action === 'save_user' && ($method === 'POST' || $method === 'PUT')) {
             echo json_encode(['error' => 'Akun tidak ditemukan.']);
             exit;
         }
+        foreach ($users as $i => $u) {
+            if ($i !== $found && strtolower((string)($u['username'] ?? '')) === strtolower($username)) {
+                http_response_code(409);
+                echo json_encode(['error' => "NIM/NIP/Username \"$username\" sudah dipakai akun lain."]);
+                exit;
+            }
+        }
         $users[$found]['username'] = $username;
         $users[$found]['nama'] = $nama;
         $users[$found]['password'] = $password;
+        $users[$found]['tgl_lahir'] = $tglLahir !== '' ? $tglLahir : ($users[$found]['tgl_lahir'] ?? $password);
         $users[$found]['role'] = $role;
         $users[$found]['prodi'] = $prodi;
+        $users[$found]['angkatan'] = $angkatan;
+        $users[$found]['kelas'] = $kelas;
         $users[$found]['semester'] = $semester;
+        if (!empty($body['dibuat_oleh'])) $users[$found]['dibuat_oleh'] = $dibuatOleh;
+        $saved = $users[$found];
         $msg = "Akun $username berhasil diperbarui!";
     } else {
         foreach ($users as $u) {
-            if (strtolower((string)$u['username']) === strtolower($username)) {
+            if (strtolower((string)($u['username'] ?? '')) === strtolower($username)) {
                 http_response_code(409);
-                echo json_encode(['error' => "Username/NIM \"$username\" sudah terdaftar."]);
+                echo json_encode(['error' => "NIM/NIP/Username \"$username\" sudah terdaftar."]);
                 exit;
             }
         }
         $maxId = 0;
         foreach ($users as $u) if ((int)($u['id'] ?? 0) > $maxId) $maxId = (int)$u['id'];
-        $users[] = [
+        $saved = [
             'id' => $maxId + 1,
             'username' => $username,
             'password' => $password,
+            'tgl_lahir' => $tglLahir !== '' ? $tglLahir : $password,
             'role' => $role,
             'nama' => $nama,
             'prodi' => $prodi,
+            'angkatan' => $angkatan,
+            'kelas' => $kelas,
             'semester' => $semester,
-            'dibuat_oleh' => 'AsdosHub (Operator)',
+            'dibuat_oleh' => $dibuatOleh,
         ];
-        $msg = "Akun baru $username berhasil dibuat!";
+        $users[] = $saved;
+        $msg = "Akun baru $username berhasil ditambahkan!";
     }
 
     $sia['users'] = array_values($users);
     writeJsonFile($siaFile, $sia);
-
-    // Jika role mahasiswa, sinkronkan juga ke tabel students AsdosHub
-    if ($role === 'mahasiswa') {
-        $adb = readJsonFile($dataFile, ['meta' => [], 'students' => [], 'logs' => []]);
-        $exists = false;
-        foreach ($adb['students'] as &$st) {
-            if (strtolower((string)($st['nim'] ?? '')) === strtolower($username)) {
-                $st['nama'] = $nama;
-                $st['password_sia'] = $password;
-                $exists = true;
-                break;
-            }
-        }
-        unset($st);
-        if (!$exists) {
-            $maxSid = 0;
-            foreach ($adb['students'] as $st) if ((int)($st['id'] ?? 0) > $maxSid) $maxSid = (int)$st['id'];
-            $adb['students'][] = [
-                'id' => $maxSid + 1,
-                'nim' => $username,
-                'nama' => $nama,
-                'kelas' => 'Kelas A',
-                'github' => '',
-                'password_sia' => $password,
-                'presensi' => ['1' => 'H'],
-                'nilai' => ['web' => 80, 'mobile' => 80, 'visual' => 80, 'proyek' => 80],
-                'catatan' => 'Dibuat dari tab Akun & Data SIA (AsdosHub).',
-            ];
-        }
-        writeJsonFile($dataFile, $adb);
-    }
-
-    echo json_encode(['status' => 'ok', 'message' => $msg, 'users' => $sia['users']], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['status' => 'ok', 'message' => $msg, 'user' => $saved, 'users' => $sia['users']], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// ==================== ACTION: DELETE SIA USER ====================
+// ==================== ACTION: DELETE ANY USER (NO LOCKS!) ====================
 if ($action === 'delete_user' && $method === 'DELETE') {
     $id = (int)($_GET['id'] ?? 0);
-    if (in_array($id, [1, 2, 3], true)) {
-        http_response_code(400);
-        echo json_encode(['error' => '3 akun utama sistem (ID 1–3) tidak dapat dihapus.']);
-        exit;
-    }
-    $sia = readJsonFile($siaFile);
-    $users = $sia['users'] ?? [];
+    $sia = readJsonFile($siaFile, ['users' => []]);
+    $users = is_array($sia['users'] ?? null) ? $sia['users'] : [];
     $found = -1;
     foreach ($users as $i => $u) if ((int)($u['id'] ?? 0) === $id) { $found = $i; break; }
     if ($found === -1) {
@@ -220,30 +188,114 @@ if ($action === 'delete_user' && $method === 'DELETE') {
     array_splice($users, $found, 1);
     $sia['users'] = array_values($users);
     writeJsonFile($siaFile, $sia);
-    echo json_encode(['status' => 'ok', 'message' => 'Akun ' . $removed['username'] . ' dihapus.'], JSON_UNESCAPED_UNICODE);
+
+    // Hapus juga record terkait di asdos_db.json agar tidak sinkron balik
+    $adb = readJsonFile($dataFile, []);
+    $unameLower = strtolower(trim((string)($removed['username'] ?? '')));
+    if (isset($adb['students']) && is_array($adb['students'])) {
+        $adb['students'] = array_values(array_filter($adb['students'], function($st) use ($unameLower) {
+            return strtolower(trim((string)($st['nim'] ?? ''))) !== $unameLower;
+        }));
+    }
+    if (isset($adb['dosen']) && is_array($adb['dosen'])) {
+        $adb['dosen'] = array_values(array_filter($adb['dosen'], function($d) use ($unameLower) {
+            return strtolower(trim((string)($d['nip'] ?? ''))) !== $unameLower;
+        }));
+    }
+    if (!empty($adb)) writeJsonFile($dataFile, $adb);
+
+    echo json_encode(['status' => 'ok', 'message' => 'Akun ' . $removed['username'] . ' dihapus permanen.', 'users' => $sia['users']], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// ==================== ACTION: BULK DELETE USERS ====================
+if ($action === 'bulk_delete_users' && $method === 'POST') {
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $ids = array_map('intval', is_array($body['ids'] ?? null) ? $body['ids'] : []);
+    $idSet = array_flip($ids);
+
+    $sia = readJsonFile($siaFile, ['users' => []]);
+    $users = is_array($sia['users'] ?? null) ? $sia['users'] : [];
+    $removedUsernames = [];
+    $kept = [];
+    foreach ($users as $u) {
+        if (isset($idSet[(int)($u['id'] ?? 0)])) {
+            $removedUsernames[strtolower(trim((string)($u['username'] ?? '')))] = true;
+        } else {
+            $kept[] = $u;
+        }
+    }
+    $sia['users'] = array_values($kept);
+    writeJsonFile($siaFile, $sia);
+
+    $adb = readJsonFile($dataFile, []);
+    if (isset($adb['students']) && is_array($adb['students'])) {
+        $adb['students'] = array_values(array_filter($adb['students'], function($st) use ($removedUsernames) {
+            return !isset($removedUsernames[strtolower(trim((string)($st['nim'] ?? '')))]);
+        }));
+    }
+    if (isset($adb['dosen']) && is_array($adb['dosen'])) {
+        $adb['dosen'] = array_values(array_filter($adb['dosen'], function($d) use ($removedUsernames) {
+            return !isset($removedUsernames[strtolower(trim((string)($d['nip'] ?? '')))]);
+        }));
+    }
+    if (!empty($adb)) writeJsonFile($dataFile, $adb);
+
+    echo json_encode(['status' => 'ok', 'deleted' => count($removedUsernames), 'users' => $sia['users']], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// ==================== ACTION: BULK RESET PASSWORD TO DOB ====================
+if ($action === 'bulk_reset_dob' && $method === 'POST') {
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $ids = array_map('intval', is_array($body['ids'] ?? null) ? $body['ids'] : []);
+    $idSet = array_flip($ids);
+
+    $sia = readJsonFile($siaFile, ['users' => []]);
+    $users = is_array($sia['users'] ?? null) ? $sia['users'] : [];
+    $count = 0;
+    foreach ($users as &$u) {
+        if (isset($idSet[(int)($u['id'] ?? 0)])) {
+            $dob = trim((string)($u['tgl_lahir'] ?? ''));
+            if ($dob === '') $dob = '01012005';
+            $u['tgl_lahir'] = $dob;
+            $u['password'] = $dob;
+            $count++;
+        }
+    }
+    unset($u);
+    $sia['users'] = array_values($users);
+    writeJsonFile($siaFile, $sia);
+    echo json_encode(['status' => 'ok', 'reset_count' => $count, 'users' => $sia['users']], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// ==================== ACTION: EXPLICIT SEED / RESET ACCOUNTS ====================
+if ($action === 'sync_accounts' && $method === 'POST') {
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $incoming = is_array($body['users'] ?? null) ? $body['users'] : [];
+    $sia = readJsonFile($siaFile, ['users' => [], 'mata_kuliah' => [], 'komplain' => [], 'pengumuman' => []]);
+    $sia['users'] = array_values($incoming);
+    writeJsonFile($siaFile, $sia);
+    echo json_encode(['status' => 'ok', 'count' => count($sia['users']), 'users' => $sia['users']], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 // ==================== DEFAULT: ASDOS DB GET / POST ====================
 if ($method === 'GET') {
-    echo json_encode(readJsonFile($dataFile, ['meta' => [], 'students' => [], 'logs' => []]), JSON_UNESCAPED_UNICODE);
+    echo json_encode(readJsonFile($dataFile, ['version' => 0, 'seeded' => false, 'students' => [], 'dosen' => [], 'classes' => [], 'swot' => [], 'logs' => []]), JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 if ($method === 'POST' || $method === 'PUT') {
     $decoded = json_decode(file_get_contents('php://input'), true);
-    if (!is_array($decoded) || !isset($decoded['students']) || !isset($decoded['logs'])) {
+    if (!is_array($decoded)) {
         http_response_code(400);
         echo json_encode(['error' => 'Format database AsdosHub tidak valid.']);
         exit;
     }
     writeJsonFile($dataFile, $decoded);
-    $synced = syncStudentsToSia($decoded['students'], $siaFile);
-    echo json_encode([
-        'message' => "Database AsdosHub disimpan & $synced akun mahasiswa tersinkron ke SIA!",
-        'synced_sia_accounts' => $synced,
-        'status' => 'ok',
-    ], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['status' => 'ok', 'message' => 'Database AsdosHub disimpan permanen.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
