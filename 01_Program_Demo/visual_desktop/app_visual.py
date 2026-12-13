@@ -148,7 +148,7 @@ class SiaDesktopApp(tk.Tk):
         self.title("Mini SIA Operator BAAK UMC — Demo Platform Visual (Python Tkinter)")
         self.geometry("1160x700")
         self.minsize(980, 620)
-        self.configure(bg="#F1F5F9")
+        self.configure(bg="#FEF2F2")
 
         self.repo = SiaRepository()
         self.sia = {}
@@ -162,31 +162,31 @@ class SiaDesktopApp(tk.Tk):
         style = ttk.Style(self)
         style.theme_use("clam")
         style.configure("Treeview", rowheight=28, font=("Segoe UI", 9), background="#FFFFFF", fieldbackground="#FFFFFF")
-        style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#1E3A8A", foreground="#FFFFFF")
-        style.map("Treeview", background=[("selected", "#DBEAFE")], foreground=[("selected", "#0F172A")])
+        style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#991B1B", foreground="#FFFFFF")
+        style.map("Treeview", background=[("selected", "#FEE2E2")], foreground=[("selected", "#450A0A")])
 
     def _build_ui(self):
         # Header ala UMC
-        header = tk.Frame(self, bg="#0F172A", height=74, padx=20)
+        header = tk.Frame(self, bg="#7F1D1D", height=74, padx=20)
         header.pack(fill="x")
         header.pack_propagate(False)
         tk.Frame(self, bg="#F59E0B", height=3).pack(fill="x")
 
-        title_wrap = tk.Frame(header, bg="#0F172A")
+        title_wrap = tk.Frame(header, bg="#7F1D1D")
         title_wrap.pack(side="left", pady=12)
         tk.Label(
             title_wrap,
             text="SIA Operator BAAK / Dosen UMC — Platform Visual (Desktop)",
             font=("Segoe UI", 14, "bold"),
             fg="#FFFFFF",
-            bg="#0F172A",
+            bg="#7F1D1D",
         ).pack(anchor="w")
         self.lbl_mhs = tk.Label(
             title_wrap,
             text="Mahasiswa: Adin Nugraha (230511007) — S1 Teknik Informatika UMC",
             font=("Segoe UI", 8.5),
-            fg="#CBD5E1",
-            bg="#0F172A",
+            fg="#FECACA",
+            bg="#7F1D1D",
         )
         self.lbl_mhs.pack(anchor="w")
 
@@ -202,7 +202,7 @@ class SiaDesktopApp(tk.Tk):
         self.lbl_mode.pack(side="right", pady=20)
 
         # KPI Cards
-        kpi_frame = tk.Frame(self, bg="#F1F5F9", padx=20, pady=12)
+        kpi_frame = tk.Frame(self, bg="#FEF2F2", padx=20, pady=12)
         kpi_frame.pack(fill="x")
         self.kpi_vars = {
             "ipk": tk.StringVar(value="0.00"),
@@ -211,9 +211,9 @@ class SiaDesktopApp(tk.Tk):
             "acc": tk.StringVar(value="0/0"),
         }
         for label, key, color in [
-            ("IPK Kumulatif (Otomatis)", "ipk", "#1D4ED8"),
-            ("Mata Kuliah Diambil", "mk", "#6D28D9"),
-            ("Total SKS Semester", "sks", "#0D9488"),
+            ("IPK Kumulatif (Otomatis)", "ipk", "#B91C1C"),
+            ("Mata Kuliah Diambil", "mk", "#991B1B"),
+            ("Total SKS Semester", "sks", "#DC2626"),
             ("KRS Disetujui (ACC)", "acc", "#16A34A"),
         ]:
             card = tk.Frame(kpi_frame, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
@@ -223,7 +223,7 @@ class SiaDesktopApp(tk.Tk):
             tk.Label(card, textvariable=self.kpi_vars[key], bg="#FFFFFF", fg="#0F172A", font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=12, pady=(0, 8))
 
         # Main Paned Area
-        main = tk.Frame(self, bg="#F1F5F9", padx=20, pady=4)
+        main = tk.Frame(self, bg="#FEF2F2", padx=20, pady=4)
         main.pack(fill="both", expand=True)
 
         # Left Form Operator BAAK/Dosen
@@ -231,7 +231,7 @@ class SiaDesktopApp(tk.Tk):
         form.pack(side="left", fill="y", padx=(0, 14))
         form.pack_propagate(False)
 
-        tk.Label(form, text="Panel Input Nilai & ACC KRS", font=("Segoe UI", 11, "bold"), bg="#FFFFFF", fg="#1E3A8A").pack(anchor="w", pady=(0, 8))
+        tk.Label(form, text="Panel Input Nilai & ACC KRS", font=("Segoe UI", 11, "bold"), bg="#FFFFFF", fg="#991B1B").pack(anchor="w", pady=(0, 8))
 
         self.v_kode = tk.StringVar()
         self.v_nama = tk.StringVar()
@@ -251,7 +251,7 @@ class SiaDesktopApp(tk.Tk):
 
         r1 = tk.Frame(form, bg="#FFFFFF")
         r1.pack(fill="x", pady=(10, 6))
-        tk.Button(r1, text="Simpan / Input Nilai", bg="#1D4ED8", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.save_mk).pack(side="left", expand=True, fill="x", padx=(0, 4))
+        tk.Button(r1, text="Simpan / Input Nilai", bg="#B91C1C", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.save_mk).pack(side="left", expand=True, fill="x", padx=(0, 4))
         tk.Button(r1, text="Reset", bg="#E2E8F0", fg="#0F172A", font=("Segoe UI", 9), relief="flat", pady=7, command=self.clear_form).pack(side="right", padx=(4, 0))
 
         r2 = tk.Frame(form, bg="#FFFFFF")
@@ -259,7 +259,7 @@ class SiaDesktopApp(tk.Tk):
         tk.Button(r2, text="1-Klik ACC KRS", bg="#16A34A", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", pady=6, command=self.quick_acc).pack(side="left", expand=True, fill="x", padx=(0, 4))
         tk.Button(r2, text="Hapus MK", bg="#FEE2E2", fg="#B91C1C", font=("Segoe UI", 9, "bold"), relief="flat", pady=6, command=self.delete_selected).pack(side="right", expand=True, fill="x", padx=(4, 0))
 
-        tk.Button(form, text="Export Transkrip KHS (Excel CSV)", bg="#0F172A", fg="#FBBF24", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.export_csv).pack(fill="x", pady=(4, 0))
+        tk.Button(form, text="Export Transkrip KHS (Excel CSV)", bg="#7F1D1D", fg="#FBBF24", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.export_csv).pack(fill="x", pady=(4, 0))
 
         # Right Table Panel
         right = tk.Frame(main, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1, padx=14, pady=12)

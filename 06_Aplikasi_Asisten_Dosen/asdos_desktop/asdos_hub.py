@@ -176,7 +176,7 @@ def generate_a4_docx_report(data, output_path):
         banner.rows[0].cells[0],
         "LAPORAN PELAKSANAAN ASISTENSI PRAKTIKUM (AUTO-GENERATED)\nPEMROGRAMAN BERBASIS PLATFORM (WEB, MOBILE & VISUAL)",
         bold=True,
-        bg="1E3A8A",
+        bg="991B1B",
         fg=RGBColor(255, 255, 255),
         center=True,
         width_cm=15.7,
@@ -204,7 +204,7 @@ def generate_a4_docx_report(data, output_path):
     r1 = h1.add_run("1. Rekapitulasi Presensi & Nilai Praktikum Mahasiswa")
     r1.bold = True
     r1.font.size = Pt(11.5)
-    r1.font.color.rgb = RGBColor(30, 58, 138)
+    r1.font.color.rgb = RGBColor(153, 27, 27)
 
     headers = ["No", "NIM", "Nama Mahasiswa", "Kelas", "Hadir", "Web", "Mob.", "Vis.", "Proy.", "Akhir", "Grade"]
     widths = [0.8, 2.0, 3.8, 1.4, 1.2, 1.0, 1.0, 1.0, 1.1, 1.2, 1.2]
@@ -246,7 +246,7 @@ def generate_a4_docx_report(data, output_path):
     r2 = h2.add_run("2. Berita Acara & Kendala Teknis Praktikum")
     r2.bold = True
     r2.font.size = Pt(11.5)
-    r2.font.color.rgb = RGBColor(30, 58, 138)
+    r2.font.color.rgb = RGBColor(153, 27, 27)
 
     lheaders = ["Pert.", "Tanggal", "Platform", "Materi & Kehadiran", "Kendala & Tindak Lanjut"]
     lwidths = [1.1, 2.0, 1.8, 4.8, 6.0]
@@ -302,7 +302,7 @@ class AsdosHubApp(tk.Tk):
         self.title("AsdosHub PBP Desktop — Portal Operasional Asisten Dosen")
         self.geometry("1160x720")
         self.minsize(1000, 640)
-        self.configure(bg="#F1F5F9")
+        self.configure(bg="#FEF2F2")
 
         self.repo = AsdosRepository()
         self.data = self.repo.load()
@@ -315,20 +315,21 @@ class AsdosHubApp(tk.Tk):
         style = ttk.Style(self)
         style.theme_use("clam")
         style.configure("Treeview", rowheight=26, font=("Segoe UI", 9))
-        style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#1E3A8A", foreground="#FFFFFF")
+        style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#991B1B", foreground="#FFFFFF")
         style.configure("TNotebook.Tab", padding=[14, 8], font=("Segoe UI", 9, "bold"))
 
     def _build_ui(self):
-        header = tk.Frame(self, bg="#0F172A", height=68, padx=20)
+        header = tk.Frame(self, bg="#7F1D1D", height=68, padx=20)
         header.pack(fill="x")
         header.pack_propagate(False)
+        tk.Frame(self, bg="#F59E0B", height=3).pack(fill="x")
 
         tk.Label(
             header,
-            text="AsdosHub PBP — Aplikasi Operasional Asisten Dosen (Adin Nugraha)",
+            text="AsdosHub PBP UMC — Aplikasi Operasional Asisten Dosen (Adin Nugraha)",
             font=("Segoe UI", 14, "bold"),
             fg="#FFFFFF",
-            bg="#0F172A",
+            bg="#7F1D1D",
         ).pack(side="left", pady=16)
 
         self.lbl_mode = tk.Label(
@@ -348,9 +349,9 @@ class AsdosHubApp(tk.Tk):
         self.summary_var = tk.StringVar(value="Memuat statistik...")
         tk.Label(bar, textvariable=self.summary_var, bg="#E2E8F0", fg="#0F172A", font=("Segoe UI", 9, "bold")).pack(side="left")
 
-        tk.Button(bar, text="Generate Laporan Word A4 (.docx)", bg="#1D4ED8", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=5, command=self.export_docx).pack(side="right", padx=(6, 0))
+        tk.Button(bar, text="Generate Laporan Word A4 (.docx)", bg="#B91C1C", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=5, command=self.export_docx).pack(side="right", padx=(6, 0))
         tk.Button(bar, text="Export Excel (.csv)", bg="#15803D", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=5, command=self.export_csv).pack(side="right", padx=(6, 0))
-        tk.Button(bar, text="Sinkronkan Cloud", bg="#0F172A", fg="#FFFFFF", font=("Segoe UI", 9), relief="flat", padx=12, pady=5, command=self.sync_from_cloud).pack(side="right")
+        tk.Button(bar, text="Sinkronkan Cloud", bg="#7F1D1D", fg="#FBBF24", font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=5, command=self.sync_from_cloud).pack(side="right")
 
         nb = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=16, pady=12)
@@ -386,7 +387,7 @@ class AsdosHubApp(tk.Tk):
         tk.Label(left, text="Kelas:", bg="#FFFFFF", font=("Segoe UI", 8.5, "bold")).pack(anchor="w", pady=(4, 1))
         ttk.Combobox(left, textvariable=self.v_kelas, values=["Kelas A", "Kelas B", "Kelas C"], state="readonly").pack(fill="x", pady=(0, 10))
 
-        tk.Button(left, text="Tambah Mahasiswa", bg="#1D4ED8", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.add_student).pack(fill="x", pady=(0, 6))
+        tk.Button(left, text="Tambah Mahasiswa", bg="#B91C1C", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.add_student).pack(fill="x", pady=(0, 6))
         tk.Button(left, text="Hapus Terpilih", bg="#FEE2E2", fg="#B91C1C", font=("Segoe UI", 9, "bold"), relief="flat", pady=6, command=self.delete_student).pack(fill="x")
 
         # Quick attendance updater
@@ -416,7 +417,7 @@ class AsdosHubApp(tk.Tk):
         box = tk.Frame(self.tab_rub, bg="#FFFFFF", padx=22, pady=18, highlightbackground="#CBD5E1", highlightthickness=1)
         box.pack(fill="both", expand=True, pady=8)
 
-        tk.Label(box, text="Kalkulator Rubrik Penilaian Praktikum (40% / 25% / 20% / 15%)", font=("Segoe UI", 12, "bold"), bg="#FFFFFF", fg="#1E3A8A").pack(anchor="w", pady=(0, 12))
+        tk.Label(box, text="Kalkulator Rubrik Penilaian Praktikum (40% / 25% / 20% / 15%)", font=("Segoe UI", 12, "bold"), bg="#FFFFFF", fg="#991B1B").pack(anchor="w", pady=(0, 12))
 
         top_sel = tk.Frame(box, bg="#FFFFFF")
         top_sel.pack(fill="x", pady=(0, 14))
@@ -446,9 +447,9 @@ class AsdosHubApp(tk.Tk):
             tk.Scale(row, from_=0, to=100, orient="horizontal", variable=var, length=380, bg="#FFFFFF", highlightthickness=0, command=lambda _v: self.update_rubric_score()).pack(side="left", padx=10)
 
         self.v_rub_result = tk.StringVar(value="Skor Rubrik: 83.0")
-        tk.Label(box, textvariable=self.v_rub_result, font=("Segoe UI", 16, "bold"), fg="#1D4ED8", bg="#EFF6FF", padx=16, pady=10).pack(anchor="w", pady=16)
+        tk.Label(box, textvariable=self.v_rub_result, font=("Segoe UI", 16, "bold"), fg="#991B1B", bg="#FEF2F2", padx=16, pady=10).pack(anchor="w", pady=16)
 
-        tk.Button(box, text="Terapkan & Simpan Nilai ke Mahasiswa", bg="#1D4ED8", fg="#FFFFFF", font=("Segoe UI", 10, "bold"), relief="flat", padx=18, pady=9, command=self.apply_rubric).pack(anchor="w")
+        tk.Button(box, text="Terapkan & Simpan Nilai ke Mahasiswa", bg="#B91C1C", fg="#FFFFFF", font=("Segoe UI", 10, "bold"), relief="flat", padx=18, pady=9, command=self.apply_rubric).pack(anchor="w")
 
     def _build_logs_tab(self):
         left = tk.Frame(self.tab_log, bg="#FFFFFF", width=330, padx=14, pady=14, highlightbackground="#CBD5E1", highlightthickness=1)
@@ -477,7 +478,7 @@ class AsdosHubApp(tk.Tk):
 
         tk.Label(left, text="Platform:", bg="#FFFFFF", font=("Segoe UI", 8.5, "bold")).pack(anchor="w", pady=(3, 1))
         ttk.Combobox(left, textvariable=self.vl_plat, values=["Web", "Mobile", "Visual", "Integrasi"], state="readonly").pack(fill="x", pady=(0, 10))
-        tk.Button(left, text="Simpan Berita Acara", bg="#1D4ED8", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.add_log).pack(fill="x")
+        tk.Button(left, text="Simpan Berita Acara", bg="#B91C1C", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), relief="flat", pady=7, command=self.add_log).pack(fill="x")
 
         right = tk.Frame(self.tab_log, bg="#FFFFFF", padx=12, pady=12, highlightbackground="#CBD5E1", highlightthickness=1)
         right.pack(side="right", fill="both", expand=True, pady=8)

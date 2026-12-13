@@ -11,10 +11,10 @@ class CampusTaskApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'CampusTask Mobile — PBP',
+      title: 'SIA Mobile UMC — PBP',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB91C1C)),
         useMaterial3: true,
       ),
       home: const HomeScreen(),
