@@ -3,36 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini SIA UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
-  <link rel="stylesheet" href="style.css?v=umc2" />
+  <title>SIA Akademik UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
+  <link rel="stylesheet" href="style.css?v=umc3" />
 </head>
 <body>
-  <!-- ==================== HALAMAN LOGIN MULTI-ROLE ==================== -->
+  <!-- ==================== HALAMAN LOGIN & REGISTER MULTI-ROLE ==================== -->
   <section id="loginScreen" class="login-screen">
     <div class="login-shell">
       <div class="login-hero">
         <div class="umc-crest">UMC</div>
-        <h1>Mini SIA Akademik UMC</h1>
+        <h1>SIA Akademik &amp; E-Class UMC</h1>
         <p>Demo Multi-Role Pemrograman Berbasis Platform (Web, Mobile &amp; Visual) — Universitas Muhammadiyah Cirebon</p>
         <div class="role-preview-grid">
           <div class="rp-card rp-mhs" onclick="quickLogin('230511007', 'mhs123')">
             <span class="rp-badge">1. MAHASISWA</span>
             <strong>Adin Nugraha</strong>
-            <small>KRS Online, KHS/IPK, Jadwal &amp; Ajukan Komplain</small>
+            <small>Dashboard Semester, E-Class, Buat KRS, KHS/IPK &amp; Komplain</small>
             <div class="rp-cred"><code>230511007</code> / <code>mhs123</code></div>
             <span class="rp-cta">Masuk sebagai Mahasiswa &rarr;</span>
           </div>
           <div class="rp-card rp-dosen" onclick="quickLogin('dosen.pbp', 'dosen123')">
             <span class="rp-badge">2. DOSEN</span>
             <strong>Dosen Pengampu PBP</strong>
-            <small>ACC Final KRS, Input Nilai KHS &amp; ACC Komplain</small>
+            <small>Validasi &amp; ACC Final KRS, Input Nilai KHS &amp; ACC Komplain</small>
             <div class="rp-cred"><code>dosen.pbp</code> / <code>dosen123</code></div>
             <span class="rp-cta">Masuk sebagai Dosen &rarr;</span>
           </div>
           <div class="rp-card rp-asdos" onclick="quickLogin('asdos.adin', 'asdos123')">
             <span class="rp-badge">3. ASDOS (OPERATOR)</span>
             <strong>Adin Nugraha (Asdos)</strong>
-            <small>Verifikasi KRS &amp; Dual-ACC Komplain (Mhs &harr; Dosen)</small>
+            <small>Verifikasi KRS, Dual-ACC Komplain &amp; Daftarkan Akun Baru</small>
             <div class="rp-cred"><code>asdos.adin</code> / <code>asdos123</code></div>
             <span class="rp-cta">Masuk sebagai Asdos &rarr;</span>
           </div>
@@ -47,7 +47,7 @@
 
         <div id="authLoginPanel">
           <h2>Masuk ke Portal SIA</h2>
-          <p class="muted">Pilih kartu demo di kiri untuk masuk 1-klik, atau ketik akun Anda (termasuk akun baru hasil Register / dibuat Asdos):</p>
+          <p class="muted">Pilih kartu demo di kiri untuk masuk 1-klik, atau ketik akun Anda:</p>
           <form id="loginForm">
             <div class="form-group">
               <label for="loginUser">Username / NIM</label>
@@ -94,7 +94,6 @@
               </div>
             </div>
             <div id="regError" class="error-box hidden"></div>
-            <div id="regSuccess" class="success-box hidden"></div>
             <button type="submit" class="btn btn-primary full">Daftar &amp; Masuk Sekarang</button>
           </form>
         </div>
@@ -107,318 +106,80 @@
     </div>
   </section>
 
-  <!-- ==================== APP SHELL (SETELAH LOGIN) ==================== -->
-  <div id="appShell" class="hidden">
-    <header id="appTopbar" class="topbar">
-      <div class="brand">
-        <div class="logo-badge">UMC</div>
+  <!-- ==================== MODERN SIDEBAR + CRIMSON BACKDROP SHELL ==================== -->
+  <div id="appShell" class="app-layout hidden">
+    <!-- SIDEBAR PUTIH KIRI -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">UMC</div>
         <div>
-          <h1><span id="portalTitle">Portal SIA</span> <span id="portalRoleBadge" class="tag">ROLE</span></h1>
-          <p id="portalSubtitle" class="subtitle">Universitas Muhammadiyah Cirebon — Pemrograman Berbasis Platform</p>
+          <strong class="sb-brand-title">SIA PBP</strong>
+          <small class="sb-brand-sub">E-Class &amp; Akademik</small>
         </div>
       </div>
-      <div class="topbar-actions">
-        <span id="loggedUserChip" class="user-chip">-</span>
-        <a href="/asdos/" id="linkAsdos" class="btn btn-outline">AsdosHub PBP</a>
-        <a href="/mobile-preview.html" id="linkMobile" class="btn btn-outline" target="_blank">SIA Mobile</a>
-        <button id="btnRefresh" class="btn btn-gold">Sinkronkan</button>
-        <button id="btnLogout" class="btn btn-logout">Keluar / Ganti Role</button>
+
+      <div class="sb-profile">
+        <div id="sbAvatar" class="sb-avatar">AN</div>
+        <div id="sbName" class="sb-name">ADIN NUGRAHA</div>
+        <div id="sbUsername" class="sb-nim">230511007</div>
+        <span id="sbRolePill" class="sb-role-pill">Mahasiswa</span>
       </div>
-    </header>
 
-    <main class="container">
-      <!-- ==================== 1. PORTAL MAHASISWA ==================== -->
-      <div id="view-mahasiswa" class="role-view hidden">
-        <section class="student-banner">
-          <div class="stu-left">
-            <div class="avatar-circle">AN</div>
-            <div>
-              <span class="status-chip">Mahasiswa Aktif &bull; Semester <span id="mhsSem">7</span></span>
-              <h2 id="mhsNama">Adin Nugraha</h2>
-              <p><strong id="mhsNim">230511007</strong> &bull; <span id="mhsProdi">S1 Teknik Informatika</span> &bull; Universitas Muhammadiyah Cirebon</p>
-            </div>
+      <nav id="sbNav" class="sb-nav" aria-label="Menu Portal"></nav>
+
+      <div class="sb-footer">
+        <button id="btnLogout" class="sb-logout" type="button">
+          <span>&#x21AA;</span> Keluar / Ganti Role
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN KANAN -->
+    <div class="main-area">
+      <!-- TOPBAR MERAH UMC + BACKDROP MELENGKUNG -->
+      <div class="crimson-hero">
+        <header class="top-strip">
+          <div class="ts-left">
+            <button id="btnToggleSb" class="icon-toggle" type="button" title="Tampilkan/Sembunyikan Sidebar">&#9776;</button>
+            <span class="ta-info">TA : <strong>2026/2027 Ganjil</strong> &bull; <span id="liveClock">-</span></span>
           </div>
-          <div class="ipk-box">
-            <span>IPK Kumulatif</span>
-            <strong id="mhsIpk">0.00</strong>
+          <div class="ts-right">
+            <a href="/asdos/" id="linkAsdos" class="top-pill">AsdosHub PBP</a>
+            <a href="/mobile-preview.html" id="linkMobile" class="top-pill" target="_blank">SIA Mobile</a>
+            <button id="btnRefresh" class="top-pill pill-gold" type="button">Sinkronkan</button>
           </div>
-        </section>
-
-        <section class="stats-grid">
-          <article class="stat-card accent-blue"><span class="stat-label">Mata Kuliah Diambil</span><strong id="mhsStatMk" class="stat-value">0</strong></article>
-          <article class="stat-card accent-purple"><span class="stat-label">Total SKS Semester</span><strong id="mhsStatSks" class="stat-value">0</strong></article>
-          <article class="stat-card accent-green"><span class="stat-label">KRS Disetujui Final</span><strong id="mhsStatAcc" class="stat-value">0</strong></article>
-          <article class="stat-card accent-amber"><span class="stat-label">Tiket Komplain Aktif</span><strong id="mhsStatKomp" class="stat-value">0</strong></article>
-        </section>
-
-        <div class="sia-tabs" data-group="mhs">
-          <button class="sia-tab active" data-target="mhs-krs">1. Pengisian KRS</button>
-          <button class="sia-tab" data-target="mhs-khs">2. KHS &amp; Transkrip</button>
-          <button class="sia-tab" data-target="mhs-komplain">3. Ajukan Komplain / Perbaikan</button>
-          <button class="sia-tab" data-target="mhs-jadwal">4. Jadwal &amp; Pengumuman</button>
+        </header>
+        <div class="hero-page-head">
+          <h1 id="pageHeading">Dashboard</h1>
+          <p id="pageSubheading">Ringkasan Akademik &amp; Aktivitas Perkuliahan Semester 7</p>
         </div>
-
-        <section id="mhs-krs" class="sia-panel active">
-          <div class="layout-grid">
-            <div class="card">
-              <h2>Ambil Mata Kuliah Baru (KRS)</h2>
-              <form id="mhsKrsForm">
-                <div class="form-row">
-                  <div class="form-group"><label>Kode MK</label><input type="text" id="mKode" placeholder="TIF706" required /></div>
-                  <div class="form-group"><label>SKS</label><select id="mSks"><option value="2">2 SKS</option><option value="3" selected>3 SKS</option><option value="4">4 SKS</option></select></div>
-                </div>
-                <div class="form-group"><label>Nama Mata Kuliah</label><input type="text" id="mNama" placeholder="Cloud Computing & DevOps" required /></div>
-                <div class="form-group"><label>Dosen Pengampu</label><input type="text" id="mDosen" placeholder="Nama Dosen, M.Kom." required /></div>
-                <div class="form-group"><label>Jadwal &amp; Ruang</label><input type="text" id="mJadwal" placeholder="Kamis, 13:00 - 15:30 • Lab TI-2" required /></div>
-                <button type="submit" class="btn btn-primary full">Ajukan Mata Kuliah ke KRS</button>
-              </form>
-              <div class="api-info">
-                <strong>Alur Persetujuan KRS:</strong><br />
-                1) Mahasiswa mengajukan MK &rarr; 2) Diverifikasi oleh <strong>Asdos (Operator)</strong> &rarr; 3) Disetujui final oleh <strong>Dosen Wali</strong>.
-              </div>
-            </div>
-            <div class="card">
-              <h2>Daftar KRS Saya (Read-Only Persetujuan)</h2>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Kode</th><th>Mata Kuliah &amp; Jadwal</th><th>SKS</th><th>Status &amp; Persetujuan</th><th>Aksi</th></tr></thead>
-                  <tbody id="mhsKrsBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="mhs-khs" class="sia-panel">
-          <div class="card">
-            <div class="list-header">
-              <h2>Kartu Hasil Studi (KHS) — Semester 7</h2>
-              <span class="badge badge-acc">IPK Otomatis: <strong id="mhsKhsIpk">0.00</strong></span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Nilai Angka</th><th>Grade</th><th>Bobot</th><th>Mutu</th></tr></thead>
-                <tbody id="mhsKhsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section id="mhs-komplain" class="sia-panel">
-          <div class="layout-grid">
-            <div class="card">
-              <h2>Ajukan Komplain / Perbaikan</h2>
-              <form id="mhsKomplainForm">
-                <div class="form-row">
-                  <div class="form-group"><label>Kode Mata Kuliah</label><input type="text" id="mkKompKode" placeholder="TIF703" required /></div>
-                  <div class="form-group">
-                    <label>Kategori</label>
-                    <select id="mkKompKat">
-                      <option value="Perbaikan Nilai Praktikum">Perbaikan Nilai Praktikum</option>
-                      <option value="Perbaikan KRS / Jadwal">Perbaikan KRS / Jadwal</option>
-                      <option value="Komplain Presensi">Komplain Presensi</option>
-                      <option value="Lainnya">Lainnya</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="form-group"><label>Detail Komplain / Permintaan Perbaikan</label><textarea id="mkKompDesc" rows="4" placeholder="Jelaskan kendala atau bukti perbaikan (misal link commit GitHub / nilai praktikum)..." required></textarea></div>
-                <button type="submit" class="btn btn-primary full">Kirim ke Asdos &amp; Dosen</button>
-              </form>
-              <div class="api-info">Tiket akan diverifikasi oleh <strong>Asdos (Operator)</strong> lalu disetujui final oleh <strong>Dosen</strong> (Dual-ACC).</div>
-            </div>
-            <div class="card">
-              <h2>Status Tiket Komplain &amp; Perbaikan Saya</h2>
-              <div id="mhsKomplainList" class="stack-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <section id="mhs-jadwal" class="sia-panel">
-          <div class="two-col">
-            <div class="card"><h2>Jadwal Perkuliahan</h2><div id="mhsJadwalList" class="stack-list"></div></div>
-            <div class="card"><h2>Pengumuman Akademik</h2><div id="mhsPengumumanList" class="stack-list"></div></div>
-          </div>
-        </section>
       </div>
 
-      <!-- ==================== 2. PORTAL DOSEN ==================== -->
-      <div id="view-dosen" class="role-view hidden">
-        <section class="role-banner banner-dosen">
-          <div>
-            <span class="status-chip" style="background:#e9d5ff;color:#581c87;">Portal Dosen Wali &amp; Pengampu</span>
-            <h2>Validasi KRS, Penilaian KHS &amp; ACC Final Perbaikan</h2>
-            <p>Dosen memberikan persetujuan final KRS mahasiswa, menginput/merevisi nilai KHS, serta menyetujui tiket komplain yang telah diverifikasi Asdos.</p>
-          </div>
-        </section>
+      <!-- KONTEN DINAMIS OVERLAPPING -->
+      <main id="mainContent" class="content-wrap"></main>
 
-        <section class="stats-grid">
-          <article class="stat-card accent-purple"><span class="stat-label">Total MK Mahasiswa</span><strong id="dosStatMk" class="stat-value">0</strong></article>
-          <article class="stat-card accent-green"><span class="stat-label">KRS ACC Dosen</span><strong id="dosStatAcc" class="stat-value">0</strong></article>
-          <article class="stat-card accent-blue"><span class="stat-label">IPK Mahasiswa Saat Ini</span><strong id="dosStatIpk" class="stat-value">0.00</strong></article>
-          <article class="stat-card accent-amber"><span class="stat-label">Komplain Menunggu ACC</span><strong id="dosStatKomp" class="stat-value">0</strong></article>
-        </section>
+      <footer class="app-footer">
+        Copyright &copy; 2026 <strong>SIA Akademik PBP — Universitas Muhammadiyah Cirebon</strong> &bull; Disusun oleh Adin Nugraha (Semester 7)
+      </footer>
+    </div>
+  </div>
 
-        <div class="sia-tabs" data-group="dosen">
-          <button class="sia-tab active" data-target="dos-krs">1. ACC KRS Mahasiswa</button>
-          <button class="sia-tab" data-target="dos-nilai">2. Input &amp; Revisi Nilai KHS</button>
-          <button class="sia-tab" data-target="dos-komplain">3. ACC Komplain &amp; Perbaikan</button>
-        </div>
-
-        <section id="dos-krs" class="sia-panel active">
-          <div class="card">
-            <h2>Validasi &amp; ACC Final KRS — Adin Nugraha (230511007)</h2>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Verifikasi Asdos</th><th>Status Final KRS</th><th>Aksi Dosen</th></tr></thead>
-                <tbody id="dosKrsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section id="dos-nilai" class="sia-panel">
-          <div class="card">
-            <h2>Input &amp; Revisi Nilai KHS (Otomatis Hitung Ulang IPK)</h2>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Grade Saat Ini</th><th>Nilai Angka Baru (0–100)</th><th>Simpan</th></tr></thead>
-                <tbody id="dosNilaiBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section id="dos-komplain" class="sia-panel">
-          <div class="layout-grid">
-            <div class="card">
-              <h2>Kirim Catatan Perbaikan ke Asdos / Mahasiswa</h2>
-              <form id="dosKomplainForm">
-                <div class="form-row">
-                  <div class="form-group"><label>Kode MK</label><input type="text" id="dosKompKode" placeholder="TIF701" required /></div>
-                  <div class="form-group"><label>Kategori</label><select id="dosKompKat"><option value="Instruksi Perbaikan Nilai">Instruksi Perbaikan Nilai</option><option value="Revisi Materi / Modul">Revisi Materi / Modul</option><option value="Klarifikasi KRS">Klarifikasi KRS</option></select></div>
-                </div>
-                <div class="form-group"><label>Instruksi / Catatan Dosen</label><textarea id="dosKompDesc" rows="3" placeholder="Misal: Mohon Asdos verifikasi ulang nilai proyek akhir TIF701..." required></textarea></div>
-                <button type="submit" class="btn btn-primary full">Kirim ke Antrean Verifikasi Asdos</button>
-              </form>
-            </div>
-            <div class="card">
-              <h2>Daftar Tiket Komplain &amp; Perbaikan (Dual-ACC)</h2>
-              <div id="dosKomplainList" class="stack-list"></div>
-            </div>
-          </div>
-        </section>
+  <!-- MODAL CETAK KARTU UTS / UAS -->
+  <div id="examModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="examModalTitle">Kartu Ujian Mahasiswa</h3>
+        <button type="button" class="modal-close" onclick="closeExamModal()">&times;</button>
       </div>
-
-      <!-- ==================== 3. PORTAL ASDOS (OPERATOR) ==================== -->
-      <div id="view-asdos" class="role-view hidden">
-        <section class="role-banner banner-asdos">
-          <div>
-            <span class="status-chip" style="background:#bbf7d0;color:#064e3b;">Portal Asdos (Operator &amp; Verifikator Dua Arah)</span>
-            <h2>Verifikasi KRS &amp; Pusat ACC Komplain / Perbaikan (Mahasiswa &harr; Dosen)</h2>
-            <p>Asdos berperan sebagai operator verifikator: mengecek kelengkapan praktikum/KRS mahasiswa, memverifikasi &amp; memberi ACC perbaikan dari kedua belah pihak (Mahasiswa &amp; Dosen).</p>
-          </div>
-        </section>
-
-        <section class="stats-grid">
-          <article class="stat-card accent-teal"><span class="stat-label">Total MK Terdaftar</span><strong id="asdStatMk" class="stat-value">0</strong></article>
-          <article class="stat-card accent-green"><span class="stat-label">Sudah Diverifikasi Asdos</span><strong id="asdStatVerif" class="stat-value">0</strong></article>
-          <article class="stat-card accent-amber"><span class="stat-label">Komplain Perlu Verifikasi</span><strong id="asdStatKomp" class="stat-value">0</strong></article>
-          <article class="stat-card accent-blue"><span class="stat-label">Total Tiket Komplain</span><strong id="asdStatTotalKomp" class="stat-value">0</strong></article>
-        </section>
-
-        <div class="sia-tabs" data-group="asdos">
-          <button class="sia-tab active" data-target="asd-komplain">1. Verifikasi &amp; ACC Komplain</button>
-          <button class="sia-tab" data-target="asd-krs">2. Verifikasi KRS Mahasiswa</button>
-          <button class="sia-tab" data-target="asd-users">3. Kelola &amp; Daftarkan Akun</button>
-        </div>
-
-        <section id="asd-komplain" class="sia-panel active">
-          <div class="card">
-            <div class="list-header">
-              <h2>Antrean Komplain &amp; Permintaan Perbaikan (Mahasiswa &harr; Dosen)</h2>
-              <span class="hint-text">Tiket selesai jika <strong>ACC Asdos ✓</strong> DAN <strong>ACC Dosen ✓</strong></span>
-            </div>
-            <div id="asdKomplainList" class="stack-list"></div>
-          </div>
-        </section>
-
-        <section id="asd-krs" class="sia-panel">
-          <div class="card">
-            <h2>Verifikasi Tahap 1 KRS Mahasiswa (Operator Asdos)</h2>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Kode</th><th>Mata Kuliah &amp; Jadwal</th><th>SKS</th><th>Verifikasi Asdos</th><th>ACC Dosen</th><th>Status</th><th>Aksi Asdos (Operator)</th></tr></thead>
-                <tbody id="asdKrsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section id="asd-users" class="sia-panel">
-          <div class="layout-grid">
-            <div class="card">
-              <h2>Daftarkan Akun Baru (Operator Asdos)</h2>
-              <form id="asdosCreateUserForm">
-                <div class="form-row">
-                  <div class="form-group">
-                    <label>Peran (Role)</label>
-                    <select id="auRole">
-                      <option value="mahasiswa">Mahasiswa</option>
-                      <option value="dosen">Dosen</option>
-                      <option value="asdos">Asdos (Operator)</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label>NIM / Username</label>
-                    <input type="text" id="auUser" placeholder="230511020" required />
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label>Nama Lengkap</label>
-                  <input type="text" id="auNama" placeholder="Nama lengkap mahasiswa/dosen..." required />
-                </div>
-                <div class="form-row">
-                  <div class="form-group">
-                    <label>Prodi / Unit</label>
-                    <input type="text" id="auProdi" value="S1 Teknik Informatika" required />
-                  </div>
-                  <div class="form-group">
-                    <label>Semester</label>
-                    <input type="number" id="auSem" value="7" min="0" max="14" />
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label>Password Awal (min 4 karakter)</label>
-                  <input type="text" id="auPass" value="umc123" minlength="4" required />
-                </div>
-                <button type="submit" class="btn btn-primary full">Buat Akun Sekarang</button>
-              </form>
-              <div class="api-info">Akun yang dibuat di sini langsung bisa dipakai login di <strong>SIA Web</strong> maupun <strong>SIA Mobile</strong>!</div>
-            </div>
-
-            <div class="card">
-              <div class="list-header">
-                <h2>Daftar Seluruh Akun Terdaftar</h2>
-                <span class="hint-text">Total Akun: <strong id="asdUserCount">0</strong></span>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Username / NIM</th><th>Nama &amp; Prodi</th><th>Role</th><th>Sumber Daftar</th><th>Aksi</th></tr></thead>
-                  <tbody id="asdUsersBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
+      <div id="examModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button type="button" class="btn btn-ghost" onclick="closeExamModal()">Tutup</button>
       </div>
-    </main>
-
-    <footer class="footer">
-      <strong>Mini SIA UMC Multi-Role</strong> (Mahasiswa &bull; Dosen &bull; Asdos/Operator) — Disusun oleh <strong>Adin Nugraha</strong> (Semester 7 &bull; adin.nugraha31@gmail.com)
-    </footer>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=umc2"></script>
+  <script src="app.js?v=umc3"></script>
 </body>
 </html>
