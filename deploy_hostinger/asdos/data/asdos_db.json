@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "mata_kuliah": "Pemrograman Berbasis Platform (Web, Mobile & Visual)",
+    "asisten_dosen": "Adin Nugraha (Semester 7)",
+    "email": "adin.nugraha31@gmail.com",
+    "dosen_pengampu": "[Nama Dosen Pengampu]",
+    "semester": "2026/2027",
+    "total_pertemuan_target": 14
+  },
+  "students": [
+    {
+      "id": 1,
+      "nim": "230101001",
+      "nama": "Alya Putri Rahmawati",
+      "kelas": "Kelas A",
+      "github": "alyaputri-dev",
+      "presensi": { "1": "H", "2": "H", "3": "H", "4": "H", "5": "H", "6": "H" },
+      "nilai": { "web": 92, "mobile": 88, "visual": 90, "proyek": 91 },
+      "catatan": "Aktif membantu rekan satu kelompok saat debugging API."
+    },
+    {
+      "id": 2,
+      "nim": "230101002",
+      "nama": "Bagas Pratama Wijaya",
+      "kelas": "Kelas A",
+      "github": "bagaspratama",
+      "presensi": { "1": "H", "2": "H", "3": "I", "4": "H", "5": "H", "6": "H" },
+      "nilai": { "web": 84, "mobile": 80, "visual": 85, "proyek": 83 },
+      "catatan": "Struktur kode rapi, perlu tingkatkan dokumentasi README."
+    },
+    {
+      "id": 3,
+      "nim": "230101003",
+      "nama": "Citra Dewi Lestari",
+      "kelas": "Kelas A",
+      "github": "citradewi-id",
+      "presensi": { "1": "H", "2": "H", "3": "H", "4": "S", "5": "H", "6": "H" },
+      "nilai": { "web": 88, "mobile": 91, "visual": 86, "proyek": 89 },
+      "catatan": "UI/UX Flutter Material 3 sangat baik dan responsif."
+    },
+    {
+      "id": 4,
+      "nim": "230101004",
+      "nama": "Dimas Saputra",
+      "kelas": "Kelas A",
+      "github": "dimassaputra04",
+      "presensi": { "1": "H", "2": "A", "3": "H", "4": "H", "5": "A", "6": "H" },
+      "nilai": { "web": 66, "mobile": 62, "visual": 68, "proyek": 65 },
+      "catatan": "Perlu bimbingan klinik: kendala instalasi Flutter & async Fetch."
+    },
+    {
+      "id": 5,
+      "nim": "230101005",
+      "nama": "Eka Nurul Hidayah",
+      "kelas": "Kelas B",
+      "github": "ekanurulh",
+      "presensi": { "1": "H", "2": "H", "3": "H", "4": "H", "5": "H", "6": "H" },
+      "nilai": { "web": 86, "mobile": 82, "visual": 89, "proyek": 87 },
+      "catatan": "Aplikasi Desktop Tkinter & fitur Export CSV berjalan mulus."
+    },
+    {
+      "id": 6,
+      "nim": "230101006",
+      "nama": "Fajar Ramadhan",
+      "kelas": "Kelas B",
+      "github": "fajar-ramadhan",
+      "presensi": { "1": "H", "2": "H", "3": "H", "4": "I", "5": "H", "6": "H" },
+      "nilai": { "web": 74, "mobile": 71, "visual": 76, "proyek": 75 },
+      "catatan": "Progres stabil, disarankan latihan tambahan validasi form."
+    }
+  ],
+  "logs": [
+    {
+      "id": 1,
+      "pertemuan": 1,
+      "tanggal": "2026-09-11",
+      "platform": "Web",
+      "materi": "Setup Environment, Git/GitHub & Konsep Multi-Platform",
+      "hadir": "6/6",
+      "kendala": "Sebagian mahasiswa belum mengatur Git user.name & user.email.",
+      "tindak_lanjut": "Dipandu konfigurasi bersama dan diberikan cheat sheet Git."
+    },
+    {
+      "id": 2,
+      "pertemuan": 2,
+      "tanggal": "2026-09-18",
+      "platform": "Web",
+      "materi": "HTML5 Semantik, CSS Flexbox/Grid & Responsive UI",
+      "hadir": "5/6",
+      "kendala": "Layout kartu bertumpuk pada ukuran layar mobile.",
+      "tindak_lanjut": "Demo media query & Chrome DevTools Device Toolbar."
+    },
+    {
+      "id": 3,
+      "pertemuan": 4,
+      "tanggal": "2026-10-02",
+      "platform": "Web",
+      "materi": "Membangun REST API CRUD (Node.js/PHP) & Fetch API",
+      "hadir": "5/6",
+      "kendala": "Error CORS saat mengakses endpoint dari port berbeda.",
+      "tindak_lanjut": "Penjelasan header Access-Control-Allow-Origin + starter template."
+    },
+    {
+      "id": 4,
+      "pertemuan": 6,
+      "tanggal": "2026-10-16",
+      "platform": "Mobile",
+      "materi": "Fundamental Dart, Widget Tree & Flutter Material 3",
+      "hadir": "6/6",
+      "kendala": "Android Emulator berat di laptop mahasiswa RAM 4–8 GB.",
+      "tindak_lanjut": "Dialihkan ke flutter run -d chrome & USB Debugging HP fisik."
+    }
+  ]
+}
