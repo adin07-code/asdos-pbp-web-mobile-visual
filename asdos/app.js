@@ -97,10 +97,10 @@ function renderDashboard() {
   // Bar chart per platform
   const avgOf = (key) => (total ? (students.reduce((s, x) => s + Number(x.nilai[key] || 0), 0) / total).toFixed(1) : 0);
   const bars = [
-    { label: 'Platform Web', val: avgOf('web'), color: '#2563eb' },
-    { label: 'Platform Mobile (Flutter)', val: avgOf('mobile'), color: '#7c3aed' },
-    { label: 'Platform Visual (Desktop)', val: avgOf('visual'), color: '#0d9488' },
-    { label: 'Proyek Akhir Terintegrasi', val: avgOf('proyek'), color: '#16a34a' },
+    { label: 'Platform Web', val: avgOf('web'), color: '#b91c1c' },
+    { label: 'Platform Mobile (Flutter)', val: avgOf('mobile'), color: '#dc2626' },
+    { label: 'Platform Visual (Desktop)', val: avgOf('visual'), color: '#9f1239' },
+    { label: 'Proyek Akhir Terintegrasi', val: avgOf('proyek'), color: '#d97706' },
   ];
   $('platformBars').innerHTML = bars
     .map(
