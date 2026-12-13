@@ -1,4 +1,6 @@
 const API_LOGIN = '/api/login';
+const API_REGISTER = '/api/register';
+const API_USERS = '/api/users';
 const API_SIA = '/api/sia';
 const API_KRS = '/api/krs';
 const API_KOMPLAIN = '/api/komplain';
@@ -164,10 +166,12 @@ function renderCurrentRole() {
   const ipkStr = Number(r.ipk || 0).toFixed(2);
 
   if (currentUser.role === 'mahasiswa') {
-    $('mhsNama').textContent = m.nama || 'Adin Nugraha';
-    $('mhsNim').textContent = m.nim || '230511007';
-    $('mhsProdi').textContent = m.prodi || 'S1 Teknik Informatika';
-    $('mhsSem').textContent = m.semester || 7;
+    $('mhsNama').textContent = currentUser.nama || m.nama || 'Adin Nugraha';
+    $('mhsNim').textContent = currentUser.username || m.nim || '230511007';
+    $('mhsProdi').textContent = currentUser.prodi || m.prodi || 'S1 Teknik Informatika';
+    $('mhsSem').textContent = currentUser.semester || m.semester || 7;
+    const initials = (currentUser.nama || 'AN').split(' ').slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
+    document.querySelector('#view-mahasiswa .avatar-circle').textContent = initials || 'AN';
     $('mhsIpk').textContent = ipkStr;
     $('mhsKhsIpk').textContent = ipkStr;
     $('mhsStatMk').textContent = r.total_mk || 0;
@@ -273,6 +277,24 @@ function renderCurrentRole() {
             </div>
           </td>
         </tr>`).join('');
+
+    const users = siaState.users || [];
+    $('asdUserCount').textContent = users.length;
+    $('asdUsersBody').innerHTML = users
+      .map((u) => {
+        const rBadge = u.role === 'dosen' ? 'badge-grade' : u.role === 'asdos' ? 'badge-verif' : 'badge-acc';
+        const delBtn = [1, 2, 3].includes(u.id)
+          ? '<span style="font-size:0.74rem;color:#94a3b8;">Akun Demo</span>'
+          : `<button class="btn btn-danger btn-sm" onclick="deleteUserAccount(${u.id}, '${escapeHtml(u.username)}')">Hapus</button>`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(u.username)}</strong></td>
+            <td><strong>${escapeHtml(u.nama)}</strong><br/><small style="color:#64748b;">${escapeHtml(u.prodi)}</small></td>
+            <td><span class="badge ${rBadge}">${escapeHtml(u.role.toUpperCase())}</span></td>
+            <td><small>${escapeHtml(u.dibuat_oleh)}</small></td>
+            <td>${delBtn}</td>
+          </tr>`;
+      }).join('');
   }
 }
 
@@ -341,7 +363,92 @@ window.actTicket = async (id, actor, approve) => {
   fetchSia();
 };
 
+window.deleteUserAccount = async (id, uname) => {
+  if (!confirm(`Hapus akun "${uname}" dari sistem SIA?`)) return;
+  const res = await fetch(`${API_USERS}/${id}`, { method: 'DELETE' });
+  const json = await res.json();
+  showToast(json.message || json.error || 'Selesai');
+  fetchSia();
+};
+
 // ==================== EVENTS ====================
+$('authTabLogin').addEventListener('click', () => {
+  $('authTabLogin').classList.add('active');
+  $('authTabReg').classList.remove('active');
+  $('authLoginPanel').classList.remove('hidden');
+  $('authRegPanel').classList.add('hidden');
+});
+
+$('authTabReg').addEventListener('click', () => {
+  $('authTabReg').classList.add('active');
+  $('authTabLogin').classList.remove('active');
+  $('authRegPanel').classList.remove('hidden');
+  $('authLoginPanel').classList.add('hidden');
+});
+
+$('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('regError').classList.add('hidden');
+  $('regSuccess').classList.add('hidden');
+  const payload = {
+    role: $('regRole').value,
+    username: $('regUser').value.trim(),
+    nama: $('regNama').value.trim(),
+    prodi: $('regProdi').value.trim(),
+    password: $('regPass').value,
+  };
+  try {
+    const res = await fetch(API_REGISTER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      $('regError').textContent = json.error || 'Registrasi gagal.';
+      $('regError').classList.remove('hidden');
+      return;
+    }
+    $('registerForm').reset();
+    currentUser = json.user;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    enterPortal();
+    showToast(`Akun ${currentUser.username} berhasil didaftarkan & masuk otomatis!`);
+  } catch {
+    $('regError').textContent = 'Gagal terhubung ke server.';
+    $('regError').classList.remove('hidden');
+  }
+});
+
+$('asdosCreateUserForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    role: $('auRole').value,
+    username: $('auUser').value.trim(),
+    nama: $('auNama').value.trim(),
+    prodi: $('auProdi').value.trim(),
+    semester: Number($('auSem').value || 7),
+    password: $('auPass').value,
+    dibuat_oleh: `Asdos (${currentUser.nama})`,
+  };
+  const res = await fetch(API_USERS, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    showToast(json.error || 'Gagal membuat akun.');
+    return;
+  }
+  $('asdosCreateUserForm').reset();
+  $('auProdi').value = 'S1 Teknik Informatika';
+  $('auSem').value = '7';
+  $('auPass').value = 'umc123';
+  showToast(`Akun ${payload.username} berhasil dibuat oleh Asdos!`);
+  fetchSia();
+});
+
 $('loginForm').addEventListener('submit', (e) => {
   e.preventDefault();
   performLogin($('loginUser').value.trim(), $('loginPass').value);

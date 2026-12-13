@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIA Mobile UMC — Simulasi Live Flutter (PBP)</title>
+  <title>SIA Mobile UMC — Login, Register, KTM, KRS, KHS &amp; Komplain</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -18,179 +18,561 @@
       flex-wrap: wrap;
       color: #f8fafc;
     }
-    .info-box { max-width: 380px; }
+    .info-box { max-width: 390px; }
     .info-box h1 { font-size: 1.55rem; margin-bottom: 10px; }
-    .info-box p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px; }
+    .info-box p { color: #fecaca; font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px; }
     .chip {
       display: inline-block; padding: 4px 12px; border-radius: 999px;
       background: rgba(245, 158, 11, 0.2); border: 1px solid #fbbf24;
       color: #fde68a; font-size: 0.76rem; font-weight: 700; margin-bottom: 12px;
     }
+    .back-link {
+      display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 8px;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; text-decoration: none; font-size: 0.84rem; font-weight: 600;
+    }
+
+    /* PHONE FRAME */
     .phone-frame {
-      width: 365px; height: 710px; background: #0f172a;
-      border-radius: 40px; padding: 14px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
-      border: 3px solid #334155; display: flex; flex-direction: column;
+      width: 375px; height: 740px; background: #1c1012;
+      border-radius: 42px; padding: 13px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      border: 3px solid #7f1d1d; display: flex; flex-direction: column;
     }
     .phone-screen {
-      flex: 1; background: #f8fafc; border-radius: 28px;
-      overflow: hidden; display: flex; flex-direction: column; color: #0f172a;
+      flex: 1; background: #fef2f2; border-radius: 30px;
+      overflow: hidden; display: flex; flex-direction: column; color: #1f1215;
+      position: relative;
     }
+    .hidden { display: none !important; }
+
+    /* AUTH SCREEN INSIDE PHONE */
+    .m-auth {
+      flex: 1; overflow-y: auto; padding: 20px 18px;
+      background: linear-gradient(180deg, #7f1d1d 0%, #991b1b 38%, #fef2f2 38%, #fef2f2 100%);
+    }
+    .m-auth-head { text-align: center; color: #fff; margin-bottom: 16px; }
+    .m-crest {
+      width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 8px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #450a0a;
+      font-weight: 900; display: grid; place-items: center; font-size: 1rem;
+    }
+    .m-auth-head h2 { font-size: 1.15rem; }
+    .m-auth-head p { font-size: 0.74rem; color: #fecaca; }
+    .m-auth-card {
+      background: #fff; border-radius: 18px; padding: 16px;
+      box-shadow: 0 10px 25px rgba(127, 29, 29, 0.14); border: 1px solid #f1d5d5;
+    }
+    .m-auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: #fef2f2; padding: 4px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .m-auth-tab {
+      border: none; background: transparent; padding: 7px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 700; color: #7f1d1d; cursor: pointer;
+    }
+    .m-auth-tab.active { background: #b91c1c; color: #fff; }
+    .m-field { margin-bottom: 9px; }
+    .m-field label { display: block; font-size: 0.72rem; font-weight: 700; color: #6b5558; margin-bottom: 3px; }
+    .m-field input, .m-field select, .m-field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #e5c5c5; border-radius: 8px;
+      font-size: 0.82rem; font-family: inherit;
+    }
+    .m-btn {
+      width: 100%; padding: 9px; border: none; border-radius: 10px;
+      background: #b91c1c; color: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .m-btn-sm { padding: 5px 9px; font-size: 0.72rem; border-radius: 7px; width: auto; }
+    .m-btn-acc { background: #16a34a; color: #fff; }
+    .m-btn-verif { background: #0d9488; color: #fff; }
+    .m-btn-out { background: #fee2e2; color: #b91c1c; }
+    .m-err { background: #fee2e2; color: #b91c1c; padding: 6px 8px; border-radius: 7px; font-size: 0.74rem; margin-bottom: 8px; }
+    .quick-roles { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1d5d5; }
+    .quick-roles small { display: block; font-size: 0.7rem; color: #6b5558; margin-bottom: 6px; text-align: center; }
+    .qr-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .qr-btn {
+      border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+      padding: 6px 4px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* MAIN APP INSIDE PHONE */
+    .m-app { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .app-bar {
-      background: linear-gradient(135deg, #7f1d1d, #dc2626);
-      color: #fff; padding: 18px 16px 14px;
+      background: linear-gradient(135deg, #7f1d1d, #b91c1c);
+      color: #fff; padding: 14px 14px 12px;
       display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #f59e0b;
     }
-    .app-bar h2 { font-size: 1rem; }
-    .app-bar small { font-size: 0.7rem; color: #dbeafe; display: block; }
+    .app-bar h2 { font-size: 0.96rem; }
+    .app-bar small { font-size: 0.68rem; color: #fde68a; display: block; }
+    .ab-btns { display: flex; gap: 6px; }
+    .ab-btn {
+      background: rgba(255,255,255,0.18); border: none; color: #fff;
+      padding: 5px 9px; border-radius: 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .ab-btn.logout { background: #f59e0b; color: #450a0a; }
+
+    .m-body { flex: 1; overflow-y: auto; padding: 12px; }
     .ktm-card {
-      margin: 12px; padding: 14px; border-radius: 16px;
+      padding: 14px; border-radius: 16px; margin-bottom: 12px;
       background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%);
       color: #fff; border-bottom: 3px solid #f59e0b;
     }
-    .ktm-top { display: flex; justify-content: space-between; font-size: 0.7rem; color: #fde68a; font-weight: 700; }
-    .ktm-name { font-size: 1rem; font-weight: 800; margin: 6px 0 2px; }
-    .ktm-sub { font-size: 0.75rem; color: #cbd5e1; }
-    .ktm-stats { display: flex; gap: 10px; margin-top: 10px; }
+    .ktm-top { display: flex; justify-content: space-between; font-size: 0.66rem; color: #fde68a; font-weight: 800; }
+    .ktm-name { font-size: 1rem; font-weight: 800; margin: 5px 0 2px; }
+    .ktm-sub { font-size: 0.73rem; color: #fecaca; }
+    .ktm-stats { display: flex; gap: 8px; margin-top: 10px; }
     .ktm-stat {
       flex: 1; background: rgba(255,255,255,0.12); border-radius: 10px;
-      padding: 6px 8px; text-align: center;
+      padding: 6px; text-align: center;
     }
-    .ktm-stat span { display: block; font-size: 0.65rem; color: #cbd5e1; }
-    .ktm-stat strong { font-size: 1rem; color: #fff; }
-    .tabs { display: flex; background: #e2e8f0; margin: 0 12px 8px; padding: 4px; border-radius: 10px; gap: 4px; }
-    .tab {
-      flex: 1; border: none; background: transparent; padding: 7px 4px;
-      border-radius: 8px; font-size: 0.75rem; font-weight: 700; color: #475569; cursor: pointer;
+    .ktm-stat span { display: block; font-size: 0.64rem; color: #fecaca; }
+    .ktm-stat strong { font-size: 0.96rem; color: #fff; }
+
+    .sub-tabs { display: flex; background: #fee2e2; padding: 3px; border-radius: 9px; gap: 3px; margin-bottom: 10px; }
+    .sub-tab {
+      flex: 1; border: none; background: transparent; padding: 6px; border-radius: 7px;
+      font-size: 0.72rem; font-weight: 700; color: #7f1d1d; cursor: pointer;
     }
-    .tab.active { background: #991b1b; color: #fff; }
-    .mobile-list {
-      flex: 1; overflow-y: auto; padding: 4px 12px 14px;
-      display: flex; flex-direction: column; gap: 9px;
-    }
+    .sub-tab.active { background: #991b1b; color: #fff; }
+
     .m-card {
-      background: #fff; border-radius: 12px; padding: 11px 12px;
-      border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      background: #fff; border-radius: 12px; padding: 11px; margin-bottom: 9px;
+      border: 1px solid #f1d5d5; box-shadow: 0 2px 6px rgba(127, 29, 29, 0.05);
     }
-    .m-title { font-size: 0.84rem; font-weight: 700; margin-bottom: 3px; }
-    .m-sub { font-size: 0.73rem; color: #64748b; }
-    .m-meta {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 7px; font-size: 0.72rem;
-    }
-    .pill { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.68rem; }
+    .m-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 3px; }
+    .m-sub { font-size: 0.72rem; color: #6b5558; }
+    .m-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; gap: 6px; flex-wrap: wrap; font-size: 0.7rem; }
+    .pill { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.66rem; }
     .pill-acc { background: #dcfce7; color: #15803d; }
+    .pill-verif { background: #ccfbf1; color: #0f766e; }
     .pill-wait { background: #fef3c7; color: #b45309; }
     .pill-grade { background: #fee2e2; color: #991b1b; }
+
+    /* BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      background: #fff; border-top: 1px solid #f1d5d5;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px;
+    }
+    .bnav-btn {
+      border: none; background: transparent; padding: 5px 2px;
+      font-size: 0.68rem; font-weight: 700; color: #6b5558; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .bnav-btn.active { color: #b91c1c; }
+    .bnav-ico { font-size: 1rem; }
+
+    .m-toast {
+      position: absolute; bottom: 64px; left: 14px; right: 14px;
+      background: #1f1215; color: #fff; text-align: center;
+      padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; z-index: 50;
+    }
   </style>
 </head>
 <body>
   <div class="info-box">
-    <span class="chip">Platform Mobile — SIA Mahasiswa UMC (Flutter)</span>
-    <h1>Simulasi Live SIA Mobile</h1>
+    <span class="chip">Platform Mobile — SIA Mobile UMC (Merah UMC)</span>
+    <h1>Aplikasi SIA Mobile Lengkap</h1>
     <p>
-      Inilah wujud output <strong>Platform Mobile</strong> dari studi kasus <strong>Mini SIA Mahasiswa UMC</strong>: Kartu Tanda Mahasiswa (KTM) digital, cek IPK/SKS, KRS, KHS, dan Jadwal Kuliah langsung dari layar HP.
+      Dilengkapi alur otentikasi penuh seperti aplikasi SIA kampus sungguhan: <strong>Login Multi-Role</strong> (Mahasiswa, Dosen, Asdos), <strong>Register Akun Mandiri</strong>, <strong>Logout</strong>, serta <strong>Bottom Navigation</strong> (Beranda/KTM, KRS &amp; KHS, Komplain, dan Profil Akun).
     </p>
     <p>
-      Tersinkron langsung ke REST API yang sama dengan <strong>SIA Web</strong> dan <strong>SIA Desktop Operator (Python Tkinter)</strong>!
+      Akun yang Anda daftarkan lewat <strong>Register HP</strong> atau dari <strong>Portal Asdos Web</strong> langsung bisa dipakai login bolak-balik antara Web dan Mobile!
     </p>
+    <a href="./" id="backWebLink" class="back-link">&larr; Kembali ke Portal Web SIA</a>
   </div>
 
   <div class="phone-frame">
     <div class="phone-screen">
-      <div class="app-bar">
-        <div>
+      <!-- ==================== 1. MOBILE LOGIN / REGISTER SCREEN ==================== -->
+      <div id="mAuthScreen" class="m-auth">
+        <div class="m-auth-head">
+          <div class="m-crest">UMC</div>
           <h2>SIA Mobile UMC</h2>
-          <small>Flutter Material 3 &bull; Live API</small>
+          <p>Sistem Informasi Akademik Mahasiswa</p>
         </div>
-        <button onclick="loadSia()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:.74rem;font-weight:700;">Sync</button>
+
+        <div class="m-auth-card">
+          <div class="m-auth-tabs">
+            <button id="mTabLogin" class="m-auth-tab active" onclick="toggleAuthTab('login')">Masuk</button>
+            <button id="mTabReg" class="m-auth-tab" onclick="toggleAuthTab('reg')">Daftar Akun</button>
+          </div>
+
+          <form id="mLoginForm">
+            <div class="m-field">
+              <label>NIM / Username</label>
+              <input id="mlUser" placeholder="230511007 / dosen.pbp / asdos.adin" required />
+            </div>
+            <div class="m-field">
+              <label>Password</label>
+              <input id="mlPass" type="password" placeholder="Masukkan password..." required />
+            </div>
+            <div id="mlErr" class="m-err hidden"></div>
+            <button type="submit" class="m-btn">Masuk SIA Mobile</button>
+
+            <div class="quick-roles">
+              <small>Login Demo 1-Klik:</small>
+              <div class="qr-row">
+                <button type="button" class="qr-btn" onclick="mQuickLogin('230511007','mhs123')">Mahasiswa</button>
+                <button type="button" class="qr-btn" onclick="mQuickLogin('dosen.pbp','dosen123')">Dosen</button>
+                <button type="button" class="qr-btn" onclick="mQuickLogin('asdos.adin','asdos123')">Asdos</button>
+              </div>
+            </div>
+          </form>
+
+          <form id="mRegForm" class="hidden">
+            <div class="m-field">
+              <label>Daftar Sebagai</label>
+              <select id="mrRole">
+                <option value="mahasiswa">Mahasiswa</option>
+                <option value="dosen">Dosen</option>
+              </select>
+            </div>
+            <div class="m-field">
+              <label>NIM / Username Baru</label>
+              <input id="mrUser" placeholder="Misal: 230511088" required />
+            </div>
+            <div class="m-field">
+              <label>Nama Lengkap</label>
+              <input id="mrNama" placeholder="Nama lengkap..." required />
+            </div>
+            <div class="m-field">
+              <label>Program Studi / Unit</label>
+              <input id="mrProdi" value="S1 Teknik Informatika" required />
+            </div>
+            <div class="m-field">
+              <label>Password (min 4 karakter)</label>
+              <input id="mrPass" type="password" minlength="4" placeholder="Buat password..." required />
+            </div>
+            <div id="mrErr" class="m-err hidden"></div>
+            <button type="submit" class="m-btn">Daftar &amp; Masuk</button>
+          </form>
+        </div>
       </div>
 
-      <div class="ktm-card">
-        <div class="ktm-top">
-          <span>KARTU MAHASISWA DIGITAL</span>
-          <span>UMC</span>
+      <!-- ==================== 2. MOBILE MAIN APP (LOGGED IN) ==================== -->
+      <div id="mAppScreen" class="m-app hidden">
+        <div class="app-bar">
+          <div>
+            <h2>SIA Mobile UMC</h2>
+            <small id="mRoleSubtitle">Portal Mahasiswa</small>
+          </div>
+          <div class="ab-btns">
+            <button class="ab-btn" onclick="loadSia(true)">Sync</button>
+            <button class="ab-btn logout" onclick="doLogout()">Logout</button>
+          </div>
         </div>
-        <div id="mNama" class="ktm-name">Adin Nugraha</div>
-        <div id="mNim" class="ktm-sub">230511007 &bull; S1 Teknik Informatika</div>
-        <div class="ktm-stats">
-          <div class="ktm-stat"><span>IPK</span><strong id="mIpk">0.00</strong></div>
-          <div class="ktm-stat"><span>SKS</span><strong id="mSks">0</strong></div>
-          <div class="ktm-stat"><span>MK ACC</span><strong id="mAcc">0</strong></div>
-        </div>
+
+        <div id="mBody" class="m-body"></div>
+
+        <nav class="bottom-nav">
+          <button class="bnav-btn active" data-nav="home" onclick="setNav('home', this)">
+            <span class="bnav-ico">🏠</span><span>Beranda</span>
+          </button>
+          <button class="bnav-btn" data-nav="akademik" onclick="setNav('akademik', this)">
+            <span class="bnav-ico">📚</span><span>KRS/KHS</span>
+          </button>
+          <button class="bnav-btn" data-nav="komplain" onclick="setNav('komplain', this)">
+            <span class="bnav-ico">💬</span><span>Komplain</span>
+          </button>
+          <button class="bnav-btn" data-nav="akun" onclick="setNav('akun', this)">
+            <span class="bnav-ico">👤</span><span>Akun</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('khs', this)">KHS &amp; Nilai</button>
-        <button class="tab" onclick="switchTab('krs', this)">Status KRS</button>
-        <button class="tab" onclick="switchTab('jadwal', this)">Jadwal</button>
-      </div>
-
-      <div id="mList" class="mobile-list"></div>
+      <div id="mToast" class="m-toast hidden"></div>
     </div>
   </div>
 
   <script>
+    const API_LOGIN = 'api/login';
+    const API_REGISTER = 'api/register';
+    const API_SIA = 'api/sia';
+    const API_KRS = 'api/krs';
+    const API_KOMPLAIN = 'api/komplain';
+    const M_SESSION = 'sia_mobile_session_v1';
+
+    let user = null;
     let sia = null;
-    let currentTab = 'khs';
+    let activeNav = 'home';
+    let subTab = 'khs';
 
-    async function loadSia() {
-      const res = await fetch('api/sia');
+    function toast(msg) {
+      const el = document.getElementById('mToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__mt);
+      window.__mt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function toggleAuthTab(mode) {
+      document.getElementById('mTabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('mTabReg').classList.toggle('active', mode === 'reg');
+      document.getElementById('mLoginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('mRegForm').classList.toggle('hidden', mode !== 'reg');
+    }
+
+    async function doLogin(username, password) {
+      const err = document.getElementById('mlErr');
+      err.classList.add('hidden');
+      const res = await fetch(API_LOGIN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        err.textContent = json.error || 'Login gagal.';
+        err.classList.remove('hidden');
+        return;
+      }
+      user = json.user;
+      sessionStorage.setItem(M_SESSION, JSON.stringify(user));
+      showApp();
+      toast(`Login berhasil: ${user.nama}`);
+    }
+
+    window.mQuickLogin = (u, p) => doLogin(u, p);
+
+    window.doLogout = () => {
+      user = null;
+      sessionStorage.removeItem(M_SESSION);
+      document.getElementById('mAppScreen').classList.add('hidden');
+      document.getElementById('mAuthScreen').classList.remove('hidden');
+      document.getElementById('mLoginForm').reset();
+      toast('Anda telah logout dari SIA Mobile.');
+    };
+
+    function showApp() {
+      document.getElementById('mAuthScreen').classList.add('hidden');
+      document.getElementById('mAppScreen').classList.remove('hidden');
+      document.getElementById('mRoleSubtitle').textContent = `${user.role.toUpperCase()} • ${user.username}`;
+      loadSia(false);
+    }
+
+    async function loadSia(notify) {
+      const res = await fetch(API_SIA);
       sia = await res.json();
-      const m = sia.mahasiswa || {};
+      renderBody();
+      if (notify) toast('Data SIA tersinkron!');
+    }
+
+    window.setNav = (nav, btn) => {
+      activeNav = nav;
+      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderBody();
+    };
+
+    window.setSubTab = (t) => {
+      subTab = t;
+      renderBody();
+    };
+
+    window.mActionKrs = async (id, role) => {
+      const body = role === 'asdos' ? { verifikasi_asdos: true } : { acc_dosen: true };
+      await fetch(`${API_KRS}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      toast(role === 'asdos' ? 'KRS diverifikasi Asdos!' : 'KRS disetujui Dosen!');
+      loadSia(false);
+    };
+
+    window.mActionTicket = async (id, role) => {
+      const body = role === 'asdos'
+        ? { acc_asdos: true, catatan_asdos: 'Diverifikasi dari SIA Mobile (Asdos).' }
+        : { acc_dosen: true, catatan_dosen: 'Disetujui dari SIA Mobile (Dosen).' };
+      await fetch(`${API_KOMPLAIN}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      toast(`Tiket #${id} di-ACC (${role.toUpperCase()})!`);
+      loadSia(false);
+    };
+
+    window.mSubmitKomplain = async (e) => {
+      e.preventDefault();
+      const kode = document.getElementById('mkKodeM').value.trim();
+      const desc = document.getElementById('mkDescM').value.trim();
+      if (!desc) return;
+      await fetch(API_KOMPLAIN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pengaju: `${user.role.toUpperCase()} (${user.nama})`,
+          kode_mk: kode || 'UMUM',
+          kategori: 'Pengajuan via SIA Mobile',
+          deskripsi: desc,
+        }),
+      });
+      toast('Komplain/perbaikan terkirim!');
+      loadSia(false);
+    };
+
+    function renderBody() {
+      if (!sia || !user) return;
       const r = sia.ringkasan || {};
-      document.getElementById('mNama').textContent = m.nama || 'Adin Nugraha';
-      document.getElementById('mNim').textContent = `${m.nim || ''} • ${m.prodi || ''}`;
-      document.getElementById('mIpk').textContent = Number(r.ipk || 0).toFixed(2);
-      document.getElementById('mSks').textContent = r.total_sks || 0;
-      document.getElementById('mAcc').textContent = `${r.disetujui || 0}/${r.total_mk || 0}`;
-      render();
-    }
+      const mkList = sia.mata_kuliah || [];
+      const kompList = sia.komplain || [];
+      const peng = sia.pengumuman || [];
+      const body = document.getElementById('mBody');
 
-    function switchTab(t, btn) {
-      currentTab = t;
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render();
-    }
+      if (activeNav === 'home') {
+        const cardTitle = user.role === 'dosen' ? 'KARTU DOSEN DIGITAL' : user.role === 'asdos' ? 'KARTU ASDOS / OPERATOR' : 'KARTU MAHASISWA DIGITAL';
+        body.innerHTML = `
+          <div class="ktm-card">
+            <div class="ktm-top"><span>${cardTitle}</span><span>UMC</span></div>
+            <div class="ktm-name">${esc(user.nama)}</div>
+            <div class="ktm-sub">${esc(user.username)} &bull; ${esc(user.prodi)}</div>
+            <div class="ktm-stats">
+              <div class="ktm-stat"><span>IPK</span><strong>${Number(r.ipk || 0).toFixed(2)}</strong></div>
+              <div class="ktm-stat"><span>SKS</span><strong>${r.total_sks || 0}</strong></div>
+              <div class="ktm-stat"><span>MK ACC</span><strong>${r.disetujui || 0}/${r.total_mk || 0}</strong></div>
+            </div>
+          </div>
+          <div class="m-title" style="margin:6px 2px 8px;color:#991b1b;">Pengumuman Akademik</div>
+          ${peng.map(p => `
+            <div class="m-card">
+              <div class="m-title">${esc(p.judul)}</div>
+              <div class="m-sub">${esc(p.tanggal)}</div>
+              <p style="font-size:.74rem;margin-top:4px;color:#334155;">${esc(p.isi)}</p>
+            </div>`).join('')}
+        `;
+      } else if (activeNav === 'akademik') {
+        const cards = mkList.map(mk => {
+          if (subTab === 'khs') {
+            return `
+              <div class="m-card">
+                <div class="m-title">${esc(mk.kode)} — ${esc(mk.nama)}</div>
+                <div class="m-sub">${mk.sks} SKS &bull; Bobot ${Number(mk.bobot).toFixed(1)}</div>
+                <div class="m-meta">
+                  <span class="pill pill-grade">Nilai: ${mk.nilai_angka} (${esc(mk.nilai_huruf)})</span>
+                  <span>Mutu: <strong>${(mk.sks * mk.bobot).toFixed(1)}</strong></span>
+                </div>
+              </div>`;
+          }
+          if (subTab === 'krs') {
+            const pCls = mk.status_krs === 'Disetujui' ? 'pill-acc' : mk.status_krs === 'Diverifikasi Asdos' ? 'pill-verif' : 'pill-wait';
+            const actBtn = user.role === 'asdos'
+              ? `<button class="m-btn m-btn-sm m-btn-verif" onclick="mActionKrs(${mk.id},'asdos')">Verif Asdos</button>`
+              : user.role === 'dosen'
+              ? `<button class="m-btn m-btn-sm m-btn-acc" onclick="mActionKrs(${mk.id},'dosen')">ACC Dosen</button>`
+              : `<span>${mk.sks} SKS</span>`;
+            return `
+              <div class="m-card">
+                <div class="m-title">${esc(mk.kode)} — ${esc(mk.nama)}</div>
+                <div class="m-sub">${esc(mk.disetujui_oleh)}</div>
+                <div class="m-meta">
+                  <span class="pill ${pCls}">${esc(mk.status_krs)}</span>
+                  ${actBtn}
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="m-card">
+              <div class="m-title">${esc(mk.nama)}</div>
+              <div class="m-sub">${esc(mk.jadwal)}</div>
+              <div class="m-meta"><span class="pill pill-grade">${esc(mk.kode)}</span><span>${esc(mk.dosen)}</span></div>
+            </div>`;
+        }).join('');
 
-    function render() {
-      const list = (sia && sia.mata_kuliah) || [];
-      const box = document.getElementById('mList');
-      if (currentTab === 'khs') {
-        box.innerHTML = list.map(mk => `
+        body.innerHTML = `
+          <div class="sub-tabs">
+            <button class="sub-tab ${subTab==='khs'?'active':''}" onclick="setSubTab('khs')">KHS &amp; Nilai</button>
+            <button class="sub-tab ${subTab==='krs'?'active':''}" onclick="setSubTab('krs')">Status KRS</button>
+            <button class="sub-tab ${subTab==='jadwal'?'active':''}" onclick="setSubTab('jadwal')">Jadwal</button>
+          </div>
+          ${cards}
+        `;
+      } else if (activeNav === 'komplain') {
+        const formHtml = `
           <div class="m-card">
-            <div class="m-title">${mk.kode} — ${mk.nama}</div>
-            <div class="m-sub">${mk.sks} SKS &bull; Bobot ${Number(mk.bobot).toFixed(1)}</div>
-            <div class="m-meta">
-              <span class="pill pill-grade">Nilai: ${mk.nilai_angka} (${mk.nilai_huruf})</span>
-              <span>Mutu: <strong>${(mk.sks * mk.bobot).toFixed(1)}</strong></span>
-            </div>
-          </div>`).join('');
-      } else if (currentTab === 'krs') {
-        box.innerHTML = list.map(mk => `
-          <div class="m-card">
-            <div class="m-title">${mk.kode} — ${mk.nama}</div>
-            <div class="m-sub">${mk.dosen}</div>
-            <div class="m-meta">
-              <span class="pill ${mk.status_krs === 'Disetujui' ? 'pill-acc' : 'pill-wait'}">${mk.status_krs}</span>
-              <span><strong>${mk.sks} SKS</strong></span>
-            </div>
-          </div>`).join('');
+            <div class="m-title">Ajukan Komplain / Perbaikan</div>
+            <form onsubmit="mSubmitKomplain(event)" style="margin-top:6px;">
+              <div class="m-field"><input id="mkKodeM" placeholder="Kode MK (mis. TIF703)" required /></div>
+              <div class="m-field"><textarea id="mkDescM" rows="2" placeholder="Jelaskan kendala atau perbaikan..." required></textarea></div>
+              <button type="submit" class="m-btn">Kirim Tiket</button>
+            </form>
+          </div>`;
+        const listHtml = kompList.map(t => {
+          const btn = user.role === 'asdos'
+            ? `<button class="m-btn m-btn-sm m-btn-verif" onclick="mActionTicket(${t.id},'asdos')">Verif Asdos</button>`
+            : user.role === 'dosen'
+            ? `<button class="m-btn m-btn-sm m-btn-acc" onclick="mActionTicket(${t.id},'dosen')">ACC Dosen</button>`
+            : '';
+          return `
+            <div class="m-card">
+              <div class="m-title">#${t.id} [${esc(t.kode_mk)}] ${esc(t.kategori)}</div>
+              <div class="m-sub">${esc(t.deskripsi)}</div>
+              <div class="m-meta">
+                <span class="pill ${t.status.startsWith('Selesai')?'pill-acc':'pill-wait'}">${esc(t.status)}</span>
+                ${btn}
+              </div>
+            </div>`;
+        }).join('');
+        body.innerHTML = formHtml + listHtml;
       } else {
-        box.innerHTML = list.map(mk => `
+        body.innerHTML = `
           <div class="m-card">
-            <div class="m-title">${mk.nama}</div>
-            <div class="m-sub">${mk.jadwal}</div>
-            <div class="m-meta">
-              <span class="pill pill-grade">${mk.kode}</span>
-              <span>${mk.dosen}</span>
+            <div class="m-title" style="color:#991b1b;">Profil Akun SIA Mobile</div>
+            <div style="font-size:.8rem;margin-top:8px;line-height:1.8;">
+              <div><strong>Nama:</strong> ${esc(user.nama)}</div>
+              <div><strong>NIM / Username:</strong> ${esc(user.username)}</div>
+              <div><strong>Peran (Role):</strong> ${esc(user.role.toUpperCase())}</div>
+              <div><strong>Prodi / Unit:</strong> ${esc(user.prodi)}</div>
+              <div><strong>Sumber Akun:</strong> ${esc(user.dibuat_oleh)}</div>
             </div>
-          </div>`).join('');
+          </div>
+          <button class="m-btn" style="background:#7f1d1d;" onclick="doLogout()">Keluar / Logout dari Akun</button>
+        `;
       }
     }
 
-    loadSia();
+    document.getElementById('mLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      doLogin(document.getElementById('mlUser').value.trim(), document.getElementById('mlPass').value);
+    });
+
+    document.getElementById('mRegForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('mrErr');
+      err.classList.add('hidden');
+      const res = await fetch(API_REGISTER, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          role: document.getElementById('mrRole').value,
+          username: document.getElementById('mrUser').value.trim(),
+          nama: document.getElementById('mrNama').value.trim(),
+          prodi: document.getElementById('mrProdi').value.trim(),
+          password: document.getElementById('mrPass').value,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        err.textContent = json.error || 'Registrasi gagal.';
+        err.classList.remove('hidden');
+        return;
+      }
+      user = json.user;
+      sessionStorage.setItem(M_SESSION, JSON.stringify(user));
+      document.getElementById('mRegForm').reset();
+      showApp();
+      toast(`Akun ${user.username} terdaftar & masuk!`);
+    });
+
+    const saved = sessionStorage.getItem(M_SESSION);
+    if (saved) {
+      try { user = JSON.parse(saved); showApp(); } catch {}
+    }
   </script>
 </body>
 </html>

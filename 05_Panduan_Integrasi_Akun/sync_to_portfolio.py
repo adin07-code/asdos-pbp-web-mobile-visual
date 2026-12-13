@@ -33,12 +33,21 @@ def sync_hostinger_utf8():
         elif fn == "app.js":
             text = (
                 text.replace("const API_LOGIN = '/api/login';", "const API_LOGIN = 'api/login';")
+                .replace("const API_REGISTER = '/api/register';", "const API_REGISTER = 'api/register';")
+                .replace("const API_USERS = '/api/users';", "const API_USERS = 'api/users';")
                 .replace("const API_SIA = '/api/sia';", "const API_SIA = 'api/sia';")
                 .replace("const API_KRS = '/api/krs';", "const API_KRS = 'api/krs';")
                 .replace("const API_KOMPLAIN = '/api/komplain';", "const API_KOMPLAIN = 'api/komplain';")
             )
         elif fn == "mobile-preview.html":
-            text = text.replace("fetch('/api/sia')", "fetch('api/sia')")
+            text = (
+                text.replace("const API_LOGIN = '/api/login';", "const API_LOGIN = 'api/login';")
+                .replace("const API_REGISTER = '/api/register';", "const API_REGISTER = 'api/register';")
+                .replace("const API_SIA = '/api/sia';", "const API_SIA = 'api/sia';")
+                .replace("const API_KRS = '/api/krs';", "const API_KRS = 'api/krs';")
+                .replace("const API_KOMPLAIN = '/api/komplain';", "const API_KOMPLAIN = 'api/komplain';")
+                .replace('href="/"', 'href="./"')
+            )
         with open(os.path.join(DST_HOSTINGER, fn), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 

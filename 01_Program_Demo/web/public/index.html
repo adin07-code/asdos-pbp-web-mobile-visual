@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mini SIA UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
-  <link rel="stylesheet" href="style.css?v=umc1" />
+  <link rel="stylesheet" href="style.css?v=umc2" />
 </head>
 <body>
   <!-- ==================== HALAMAN LOGIN MULTI-ROLE ==================== -->
@@ -40,22 +40,67 @@
       </div>
 
       <div class="login-form-box">
-        <h2>Masuk ke Portal SIA</h2>
-        <p class="muted">Pilih kartu akun demo di atas untuk masuk 1-klik, atau ketik username &amp; password di bawah ini:</p>
-        <form id="loginForm">
-          <div class="form-group">
-            <label for="loginUser">Username / NIM</label>
-            <input type="text" id="loginUser" placeholder="230511007 / dosen.pbp / asdos.adin" required />
-          </div>
-          <div class="form-group">
-            <label for="loginPass">Password</label>
-            <input type="password" id="loginPass" placeholder="mhs123 / dosen123 / asdos123" required />
-          </div>
-          <div id="loginError" class="error-box hidden"></div>
-          <button type="submit" class="btn btn-primary full">Masuk ke Portal</button>
-        </form>
+        <div class="auth-tabs">
+          <button type="button" id="authTabLogin" class="auth-tab active">Masuk (Login)</button>
+          <button type="button" id="authTabReg" class="auth-tab">Daftar Akun Baru</button>
+        </div>
+
+        <div id="authLoginPanel">
+          <h2>Masuk ke Portal SIA</h2>
+          <p class="muted">Pilih kartu demo di kiri untuk masuk 1-klik, atau ketik akun Anda (termasuk akun baru hasil Register / dibuat Asdos):</p>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginUser">Username / NIM</label>
+              <input type="text" id="loginUser" placeholder="230511007 / dosen.pbp / asdos.adin" required />
+            </div>
+            <div class="form-group">
+              <label for="loginPass">Password</label>
+              <input type="password" id="loginPass" placeholder="mhs123 / dosen123 / asdos123" required />
+            </div>
+            <div id="loginError" class="error-box hidden"></div>
+            <button type="submit" class="btn btn-primary full">Masuk ke Portal</button>
+          </form>
+        </div>
+
+        <div id="authRegPanel" class="hidden">
+          <h2>Registrasi Akun Mandiri</h2>
+          <p class="muted">Daftar akun baru Mahasiswa/Dosen — langsung aktif di <strong>Web</strong> &amp; <strong>SIA Mobile</strong>!</p>
+          <form id="registerForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="regRole">Daftar Sebagai</label>
+                <select id="regRole">
+                  <option value="mahasiswa">Mahasiswa</option>
+                  <option value="dosen">Dosen</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="regUser">NIM / Username</label>
+                <input type="text" id="regUser" placeholder="Misal: 230511099" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="regNama">Nama Lengkap</label>
+              <input type="text" id="regNama" placeholder="Nama lengkap Anda..." required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="regProdi">Prodi / Unit</label>
+                <input type="text" id="regProdi" value="S1 Teknik Informatika" required />
+              </div>
+              <div class="form-group">
+                <label for="regPass">Password (min 4)</label>
+                <input type="password" id="regPass" placeholder="Buat password..." minlength="4" required />
+              </div>
+            </div>
+            <div id="regError" class="error-box hidden"></div>
+            <div id="regSuccess" class="success-box hidden"></div>
+            <button type="submit" class="btn btn-primary full">Daftar &amp; Masuk Sekarang</button>
+          </form>
+        </div>
+
         <div class="login-extra-links">
-          <a href="/mobile-preview.html" id="loginLinkMobile" target="_blank">Buka SIA Mobile (Flutter Preview) &nearr;</a>
+          <a href="/mobile-preview.html" id="loginLinkMobile" target="_blank">Buka SIA Mobile (Login &amp; Register HP) &nearr;</a>
           <a href="/asdos/" id="loginLinkAsdos">Buka Portal AsdosHub PBP &nearr;</a>
         </div>
       </div>
@@ -282,8 +327,9 @@
         </section>
 
         <div class="sia-tabs" data-group="asdos">
-          <button class="sia-tab active" data-target="asd-komplain">1. Verifikasi &amp; ACC Komplain / Perbaikan</button>
-          <button class="sia-tab" data-target="asd-krs">2. Verifikasi KRS &amp; Operator MK</button>
+          <button class="sia-tab active" data-target="asd-komplain">1. Verifikasi &amp; ACC Komplain</button>
+          <button class="sia-tab" data-target="asd-krs">2. Verifikasi KRS Mahasiswa</button>
+          <button class="sia-tab" data-target="asd-users">3. Kelola &amp; Daftarkan Akun</button>
         </div>
 
         <section id="asd-komplain" class="sia-panel active">
@@ -307,6 +353,63 @@
             </div>
           </div>
         </section>
+
+        <section id="asd-users" class="sia-panel">
+          <div class="layout-grid">
+            <div class="card">
+              <h2>Daftarkan Akun Baru (Operator Asdos)</h2>
+              <form id="asdosCreateUserForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Peran (Role)</label>
+                    <select id="auRole">
+                      <option value="mahasiswa">Mahasiswa</option>
+                      <option value="dosen">Dosen</option>
+                      <option value="asdos">Asdos (Operator)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>NIM / Username</label>
+                    <input type="text" id="auUser" placeholder="230511020" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Nama Lengkap</label>
+                  <input type="text" id="auNama" placeholder="Nama lengkap mahasiswa/dosen..." required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Prodi / Unit</label>
+                    <input type="text" id="auProdi" value="S1 Teknik Informatika" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Semester</label>
+                    <input type="number" id="auSem" value="7" min="0" max="14" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Password Awal (min 4 karakter)</label>
+                  <input type="text" id="auPass" value="umc123" minlength="4" required />
+                </div>
+                <button type="submit" class="btn btn-primary full">Buat Akun Sekarang</button>
+              </form>
+              <div class="api-info">Akun yang dibuat di sini langsung bisa dipakai login di <strong>SIA Web</strong> maupun <strong>SIA Mobile</strong>!</div>
+            </div>
+
+            <div class="card">
+              <div class="list-header">
+                <h2>Daftar Seluruh Akun Terdaftar</h2>
+                <span class="hint-text">Total Akun: <strong id="asdUserCount">0</strong></span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Username / NIM</th><th>Nama &amp; Prodi</th><th>Role</th><th>Sumber Daftar</th><th>Aksi</th></tr></thead>
+                  <tbody id="asdUsersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
 
@@ -316,6 +419,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=umc1"></script>
+  <script src="app.js?v=umc2"></script>
 </body>
 </html>

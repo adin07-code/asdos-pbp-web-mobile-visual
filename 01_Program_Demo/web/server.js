@@ -1,9 +1,9 @@
 /**
- * Mini SIA Mahasiswa UMC — Multi-Role REST API & Static Web Server (Node.js Zero-Dependency)
- * Mendukung 3 Peran Terpisah: Mahasiswa, Dosen, dan Asdos (Operator)
- * + Alur Dual-Verification KRS & Tiket Komplain/Perbaikan (ACC Asdos + ACC Dosen)
- *
- * Jalankan: node server.js  ->  http://localhost:3000
+ * Mini SIA Akademik UMC — Multi-Role REST API & Static Web Server (Node.js Zero-Dependency)
+ * Mendukung:
+ * - Login & Register Mandiri (Mahasiswa / Dosen) + Manajemen Akun dari Portal Asdos (Operator)
+ * - 3 Portal Terpisah: Mahasiswa, Dosen, Asdos (Operator)
+ * - Alur Dual-Verification KRS & Tiket Komplain/Perbaikan (ACC Asdos + ACC Dosen)
  */
 
 const http = require('http');
@@ -23,11 +23,30 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
 };
 
-const DEMO_ACCOUNTS = [
-  { username: '230511007', password: 'mhs123', role: 'mahasiswa', nama: 'Adin Nugraha', label: 'Mahasiswa (S1 Teknik Informatika)' },
-  { username: 'dosen.pbp', password: 'dosen123', role: 'dosen', nama: 'Dosen Pengampu PBP, M.Kom.', label: 'Dosen Wali & Pengampu' },
-  { username: 'asdos.adin', password: 'asdos123', role: 'asdos', nama: 'Adin Nugraha (Asdos)', label: 'Asisten Dosen / Operator' },
+const DEFAULT_USERS = [
+  { id: 1, username: '230511007', password: 'mhs123', role: 'mahasiswa', nama: 'Adin Nugraha', prodi: 'S1 Teknik Informatika', semester: 7, dibuat_oleh: 'Sistem (Demo)' },
+  { id: 2, username: 'dosen.pbp', password: 'dosen123', role: 'dosen', nama: 'Dosen Pengampu PBP, M.Kom.', prodi: 'Teknik Informatika UMC', semester: 0, dibuat_oleh: 'Sistem (Demo)' },
+  { id: 3, username: 'asdos.adin', password: 'asdos123', role: 'asdos', nama: 'Adin Nugraha (Asdos)', prodi: 'Operator Praktikum PBP', semester: 7, dibuat_oleh: 'Sistem (Demo)' },
 ];
+
+function roleLabel(role) {
+  if (role === 'dosen') return 'Dosen Wali & Pengampu';
+  if (role === 'asdos') return 'Asisten Dosen / Operator';
+  return 'Mahasiswa UMC';
+}
+
+function publicUser(u) {
+  return {
+    id: u.id,
+    username: u.username,
+    role: u.role,
+    nama: u.nama,
+    prodi: u.prodi || 'S1 Teknik Informatika',
+    semester: u.semester || 7,
+    dibuat_oleh: u.dibuat_oleh || 'Mandiri',
+    label: roleLabel(u.role),
+  };
+}
 
 function gradeFromScore(score) {
   const s = Number(score) || 0;
@@ -42,9 +61,7 @@ function gradeFromScore(score) {
 }
 
 function computeKrsStatus(mk) {
-  if (mk.status_krs === 'Ditolak') {
-    return { status_krs: 'Ditolak', disetujui_oleh: mk.disetujui_oleh || 'Ditolak' };
-  }
+  if (mk.status_krs === 'Ditolak') return { status_krs: 'Ditolak', disetujui_oleh: mk.disetujui_oleh || 'Ditolak' };
   const va = Boolean(mk.verifikasi_asdos);
   const ad = Boolean(mk.acc_dosen);
   if (va && ad) return { status_krs: 'Disetujui', disetujui_oleh: 'Asdos ✓ • Dosen Wali ✓' };
@@ -66,10 +83,11 @@ function computeTicketStatus(t) {
 function readSia() {
   try {
     const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
+    d.users = Array.isArray(d.users) && d.users.length ? d.users : [...DEFAULT_USERS];
     d.komplain = d.komplain || [];
     return d;
   } catch {
-    return { mahasiswa: {}, mata_kuliah: [], komplain: [], pengumuman: [] };
+    return { users: [...DEFAULT_USERS], mahasiswa: {}, mata_kuliah: [], komplain: [], pengumuman: [] };
   }
 }
 
@@ -81,12 +99,21 @@ function writeSia(data) {
 function computeSummary(data) {
   const list = data.mata_kuliah || [];
   const komplain = data.komplain || [];
+  const users = data.users || [];
   const totalSks = list.reduce((sum, mk) => sum + (Number(mk.sks) || 0), 0);
   const totalBobot = list.reduce((sum, mk) => sum + (Number(mk.sks) || 0) * (Number(mk.bobot) || 0), 0);
   const ipk = totalSks > 0 ? +(totalBobot / totalSks).toFixed(2) : 0.0;
   const disetujui = list.filter((mk) => mk.status_krs === 'Disetujui').length;
   const pendingKomplain = komplain.filter((k) => !(k.acc_asdos && k.acc_dosen) && k.status !== 'Ditolak').length;
-  return { total_mk: list.length, total_sks: totalSks, disetujui, ipk, total_komplain: komplain.length, pending_komplain: pendingKomplain };
+  return {
+    total_mk: list.length,
+    total_sks: totalSks,
+    disetujui,
+    ipk,
+    total_komplain: komplain.length,
+    pending_komplain: pendingKomplain,
+    total_users: users.length,
+  };
 }
 
 function sendJSON(res, statusCode, payload) {
@@ -136,32 +163,91 @@ const server = http.createServer(async (req, res) => {
     return sendJSON(res, 200, { status: 'ok', service: 'Mini SIA UMC Multi-Role API (Node.js)', timestamp: new Date().toISOString() });
   }
 
-  // POST /api/login -> Autentikasi 3 Role (Mahasiswa, Dosen, Asdos)
+  // ==================== AUTH: LOGIN & REGISTER ====================
   if (pathname === '/api/login' && req.method === 'POST') {
     try {
       const body = await parseBody(req);
-      const user = DEMO_ACCOUNTS.find(
-        (a) => a.username.toLowerCase() === String(body.username || '').trim().toLowerCase() && a.password === String(body.password || '')
-      );
-      if (!user) {
-        return sendJSON(res, 401, { error: 'Username atau password salah. Gunakan akun demo Mahasiswa, Dosen, atau Asdos.' });
-      }
-      return sendJSON(res, 200, {
-        message: `Login berhasil sebagai ${user.label}`,
-        user: { username: user.username, role: user.role, nama: user.nama, label: user.label },
-      });
+      const data = readSia();
+      const u = String(body.username || '').trim().toLowerCase();
+      const p = String(body.password || '');
+      const user = data.users.find((a) => a.username.toLowerCase() === u && a.password === p);
+      if (!user) return sendJSON(res, 401, { error: 'Username/NIM atau password salah.' });
+      return sendJSON(res, 200, { message: `Login berhasil sebagai ${roleLabel(user.role)}`, user: publicUser(user) });
     } catch (e) {
       return sendJSON(res, 400, { error: e.message });
     }
   }
 
-  // GET /api/sia
-  if (pathname === '/api/sia' && req.method === 'GET') {
-    const data = readSia();
-    return sendJSON(res, 200, { ...data, ringkasan: computeSummary(data) });
+  if ((pathname === '/api/register' || pathname === '/api/users') && req.method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      const username = String(body.username || '').trim();
+      const password = String(body.password || '').trim();
+      const nama = String(body.nama || '').trim();
+      if (!username || !password || !nama) {
+        return sendJSON(res, 400, { error: 'NIM/Username, Nama Lengkap, dan Password wajib diisi.' });
+      }
+      if (password.length < 4) {
+        return sendJSON(res, 400, { error: 'Password minimal 4 karakter.' });
+      }
+      const data = readSia();
+      if (data.users.some((a) => a.username.toLowerCase() === username.toLowerCase())) {
+        return sendJSON(res, 409, { error: `Username/NIM "${username}" sudah terdaftar.` });
+      }
+      const allowedRoles = pathname === '/api/users' ? ['mahasiswa', 'dosen', 'asdos'] : ['mahasiswa', 'dosen'];
+      const role = allowedRoles.includes(body.role) ? body.role : 'mahasiswa';
+      const nextId = data.users.length ? Math.max(...data.users.map((x) => x.id)) + 1 : 1;
+      const newUser = {
+        id: nextId,
+        username,
+        password,
+        role,
+        nama,
+        prodi: String(body.prodi || 'S1 Teknik Informatika').trim(),
+        semester: Number(body.semester || (role === 'mahasiswa' ? 7 : 0)),
+        dibuat_oleh: pathname === '/api/users' ? (body.dibuat_oleh || 'Portal Asdos (Operator)') : 'Daftar Mandiri',
+      };
+      data.users.push(newUser);
+      writeSia(data);
+      return sendJSON(res, 201, { message: `Akun ${username} berhasil didaftarkan!`, user: publicUser(newUser) });
+    } catch (e) {
+      return sendJSON(res, 400, { error: e.message });
+    }
   }
 
-  // /api/krs
+  if (pathname === '/api/users' && req.method === 'GET') {
+    const data = readSia();
+    return sendJSON(res, 200, { data: data.users.map(publicUser) });
+  }
+
+  const userMatch = pathname.match(/^\/api\/users\/(\d+)$/);
+  if (userMatch && req.method === 'DELETE') {
+    const id = parseInt(userMatch[1], 10);
+    if ([1, 2, 3].includes(id)) {
+      return sendJSON(res, 400, { error: 'Akun demo utama (ID 1–3) tidak dapat dihapus.' });
+    }
+    const data = readSia();
+    const idx = data.users.findIndex((u) => u.id === id);
+    if (idx === -1) return sendJSON(res, 404, { error: 'Akun tidak ditemukan.' });
+    const removed = data.users.splice(idx, 1)[0];
+    writeSia(data);
+    return sendJSON(res, 200, { message: `Akun ${removed.username} dihapus.`, user: publicUser(removed) });
+  }
+
+  // ==================== SIA DATA ====================
+  if (pathname === '/api/sia' && req.method === 'GET') {
+    const data = readSia();
+    return sendJSON(res, 200, {
+      mahasiswa: data.mahasiswa,
+      mata_kuliah: data.mata_kuliah,
+      komplain: data.komplain,
+      pengumuman: data.pengumuman,
+      users: data.users.map(publicUser),
+      ringkasan: computeSummary(data),
+    });
+  }
+
+  // ==================== KRS / KHS ====================
   if (pathname === '/api/krs' && req.method === 'GET') {
     const data = readSia();
     return sendJSON(res, 200, { ringkasan: computeSummary(data), data: data.mata_kuliah || [] });
@@ -239,7 +325,6 @@ const server = http.createServer(async (req, res) => {
         cur.status_krs = '';
         Object.assign(cur, computeKrsStatus(cur));
       }
-
       list[idx] = cur;
       data.mata_kuliah = list;
       writeSia(data);
@@ -254,7 +339,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // ==================== TIKET KOMPLAIN & PERBAIKAN (DUAL-ACC ASDOS & DOSEN) ====================
+  // ==================== TIKET KOMPLAIN ====================
   if (pathname === '/api/komplain' && req.method === 'GET') {
     const data = readSia();
     return sendJSON(res, 200, { data: data.komplain || [] });
@@ -263,14 +348,14 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/komplain' && req.method === 'POST') {
     try {
       const body = await parseBody(req);
-      if (!body.deskripsi) return sendJSON(res, 400, { error: 'Deskripsi komplain/perbaikan wajib diisi.' });
+      if (!body.deskripsi) return sendJSON(res, 400, { error: 'Deskripsi komplain wajib diisi.' });
       const data = readSia();
       const list = data.komplain || [];
       const nextId = list.length ? Math.max(...list.map((k) => k.id)) + 1 : 1;
       const ticket = {
         id: nextId,
         tanggal: new Date().toISOString().slice(0, 10),
-        pengaju: String(body.pengaju || 'Mahasiswa (Adin Nugraha)').trim(),
+        pengaju: String(body.pengaju || 'Mahasiswa').trim(),
         kode_mk: String(body.kode_mk || 'UMUM').trim().toUpperCase(),
         kategori: String(body.kategori || 'Perbaikan Nilai / KRS').trim(),
         deskripsi: String(body.deskripsi).trim(),
@@ -284,7 +369,7 @@ const server = http.createServer(async (req, res) => {
       list.unshift(ticket);
       data.komplain = list;
       writeSia(data);
-      return sendJSON(res, 201, { message: 'Tiket komplain/perbaikan berhasil diajukan', data: ticket });
+      return sendJSON(res, 201, { message: 'Tiket komplain diajukan', data: ticket });
     } catch (e) {
       return sendJSON(res, 400, { error: e.message });
     }

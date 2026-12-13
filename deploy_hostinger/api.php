@@ -1,7 +1,7 @@
 <?php
 /**
- * Mini SIA Mahasiswa UMC — Multi-Role REST API (Hostinger Shared Hosting PHP 8.x)
- * Peran: Mahasiswa, Dosen, Asdos (Operator) + Dual-Verification KRS & Komplain/Perbaikan
+ * Mini SIA Akademik UMC — Multi-Role REST API (Hostinger Shared Hosting PHP 8.x)
+ * Fitur: Login, Register Mandiri, Kelola/Daftarkan Akun dari Portal Asdos, KRS 2-Tahap, KHS & Komplain Dual-ACC
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -18,11 +18,30 @@ $dataDir = __DIR__ . '/data';
 $dataFile = $dataDir . '/sia_data.json';
 if (!is_dir($dataDir)) mkdir($dataDir, 0755, true);
 
-$DEMO_ACCOUNTS = [
-    ['username' => '230511007', 'password' => 'mhs123', 'role' => 'mahasiswa', 'nama' => 'Adin Nugraha', 'label' => 'Mahasiswa (S1 Teknik Informatika)'],
-    ['username' => 'dosen.pbp', 'password' => 'dosen123', 'role' => 'dosen', 'nama' => 'Dosen Pengampu PBP, M.Kom.', 'label' => 'Dosen Wali & Pengampu'],
-    ['username' => 'asdos.adin', 'password' => 'asdos123', 'role' => 'asdos', 'nama' => 'Adin Nugraha (Asdos)', 'label' => 'Asisten Dosen / Operator'],
+$DEFAULT_USERS = [
+    ['id' => 1, 'username' => '230511007', 'password' => 'mhs123', 'role' => 'mahasiswa', 'nama' => 'Adin Nugraha', 'prodi' => 'S1 Teknik Informatika', 'semester' => 7, 'dibuat_oleh' => 'Sistem (Demo)'],
+    ['id' => 2, 'username' => 'dosen.pbp', 'password' => 'dosen123', 'role' => 'dosen', 'nama' => 'Dosen Pengampu PBP, M.Kom.', 'prodi' => 'Teknik Informatika UMC', 'semester' => 0, 'dibuat_oleh' => 'Sistem (Demo)'],
+    ['id' => 3, 'username' => 'asdos.adin', 'password' => 'asdos123', 'role' => 'asdos', 'nama' => 'Adin Nugraha (Asdos)', 'prodi' => 'Operator Praktikum PBP', 'semester' => 7, 'dibuat_oleh' => 'Sistem (Demo)'],
 ];
+
+function roleLabel(string $role): string {
+    if ($role === 'dosen') return 'Dosen Wali & Pengampu';
+    if ($role === 'asdos') return 'Asisten Dosen / Operator';
+    return 'Mahasiswa UMC';
+}
+
+function publicUser(array $u): array {
+    return [
+        'id' => (int)($u['id'] ?? 0),
+        'username' => (string)($u['username'] ?? ''),
+        'role' => (string)($u['role'] ?? 'mahasiswa'),
+        'nama' => (string)($u['nama'] ?? ''),
+        'prodi' => (string)($u['prodi'] ?? 'S1 Teknik Informatika'),
+        'semester' => (int)($u['semester'] ?? 7),
+        'dibuat_oleh' => (string)($u['dibuat_oleh'] ?? 'Mandiri'),
+        'label' => roleLabel((string)($u['role'] ?? 'mahasiswa')),
+    ];
+}
 
 function gradeFromScore(int $score): array {
     $s = max(0, min(100, $score));
@@ -37,9 +56,7 @@ function gradeFromScore(int $score): array {
 }
 
 function computeKrsStatus(array $mk): array {
-    if (($mk['status_krs'] ?? '') === 'Ditolak') {
-        return ['status_krs' => 'Ditolak', 'disetujui_oleh' => $mk['disetujui_oleh'] ?? 'Ditolak'];
-    }
+    if (($mk['status_krs'] ?? '') === 'Ditolak') return ['status_krs' => 'Ditolak', 'disetujui_oleh' => $mk['disetujui_oleh'] ?? 'Ditolak'];
     $va = !empty($mk['verifikasi_asdos']);
     $ad = !empty($mk['acc_dosen']);
     if ($va && $ad) return ['status_krs' => 'Disetujui', 'disetujui_oleh' => 'Asdos ✓ • Dosen Wali ✓'];
@@ -61,6 +78,7 @@ function computeTicketStatus(array $t): string {
 function computeSummary(array $data): array {
     $list = $data['mata_kuliah'] ?? [];
     $komp = $data['komplain'] ?? [];
+    $users = $data['users'] ?? [];
     $totalSks = 0; $totalMutu = 0.0; $acc = 0;
     foreach ($list as $mk) {
         $sks = (int)($mk['sks'] ?? 0);
@@ -71,9 +89,7 @@ function computeSummary(array $data): array {
     }
     $pendingK = 0;
     foreach ($komp as $k) {
-        if (!( !empty($k['acc_asdos']) && !empty($k['acc_dosen']) ) && ($k['status'] ?? '') !== 'Ditolak') {
-            $pendingK++;
-        }
+        if (!(!empty($k['acc_asdos']) && !empty($k['acc_dosen'])) && ($k['status'] ?? '') !== 'Ditolak') $pendingK++;
     }
     return [
         'total_mk' => count($list),
@@ -82,13 +98,15 @@ function computeSummary(array $data): array {
         'ipk' => $totalSks > 0 ? round($totalMutu / $totalSks, 2) : 0.0,
         'total_komplain' => count($komp),
         'pending_komplain' => $pendingK,
+        'total_users' => count($users),
     ];
 }
 
-function readSia(string $file): array {
-    if (!file_exists($file)) return ['mahasiswa' => [], 'mata_kuliah' => [], 'komplain' => [], 'pengumuman' => []];
+function readSia(string $file, array $defaultUsers): array {
+    if (!file_exists($file)) return ['users' => $defaultUsers, 'mahasiswa' => [], 'mata_kuliah' => [], 'komplain' => [], 'pengumuman' => []];
     $d = json_decode(file_get_contents($file), true);
-    if (!is_array($d)) $d = ['mahasiswa' => [], 'mata_kuliah' => [], 'komplain' => [], 'pengumuman' => []];
+    if (!is_array($d)) $d = [];
+    if (empty($d['users']) || !is_array($d['users'])) $d['users'] = $defaultUsers;
     if (!isset($d['komplain'])) $d['komplain'] = [];
     return $d;
 }
@@ -110,30 +128,95 @@ if ($route === 'health' && $method === 'GET') {
     sendJson(200, ['status' => 'ok', 'service' => 'Mini SIA UMC Multi-Role API (Hostinger PHP)', 'timestamp' => gmdate('c')]);
 }
 
+// ==================== AUTH: LOGIN, REGISTER & KELOLA USER ====================
 if ($route === 'login' && $method === 'POST') {
     $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $data = readSia($dataFile, $DEFAULT_USERS);
     $u = strtolower(trim((string)($body['username'] ?? '')));
     $p = (string)($body['password'] ?? '');
-    foreach ($DEMO_ACCOUNTS as $acc) {
-        if (strtolower($acc['username']) === $u && $acc['password'] === $p) {
-            sendJson(200, [
-                'message' => 'Login berhasil sebagai ' . $acc['label'],
-                'user' => ['username' => $acc['username'], 'role' => $acc['role'], 'nama' => $acc['nama'], 'label' => $acc['label']],
-            ]);
+    foreach ($data['users'] as $acc) {
+        if (strtolower((string)$acc['username']) === $u && (string)$acc['password'] === $p) {
+            sendJson(200, ['message' => 'Login berhasil sebagai ' . roleLabel($acc['role']), 'user' => publicUser($acc)]);
         }
     }
-    sendJson(401, ['error' => 'Username atau password salah. Gunakan akun demo Mahasiswa, Dosen, atau Asdos.']);
+    sendJson(401, ['error' => 'Username/NIM atau password salah.']);
 }
 
+if (($route === 'register' || $route === 'users') && $method === 'POST') {
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $username = trim((string)($body['username'] ?? ''));
+    $password = trim((string)($body['password'] ?? ''));
+    $nama = trim((string)($body['nama'] ?? ''));
+    if ($username === '' || $password === '' || $nama === '') {
+        sendJson(400, ['error' => 'NIM/Username, Nama Lengkap, dan Password wajib diisi.']);
+    }
+    if (strlen($password) < 4) {
+        sendJson(400, ['error' => 'Password minimal 4 karakter.']);
+    }
+    $data = readSia($dataFile, $DEFAULT_USERS);
+    foreach ($data['users'] as $ex) {
+        if (strtolower((string)$ex['username']) === strtolower($username)) {
+            sendJson(409, ['error' => "Username/NIM \"$username\" sudah terdaftar."]);
+        }
+    }
+    $allowedRoles = ($route === 'users') ? ['mahasiswa', 'dosen', 'asdos'] : ['mahasiswa', 'dosen'];
+    $role = in_array($body['role'] ?? '', $allowedRoles, true) ? $body['role'] : 'mahasiswa';
+    $maxId = 0;
+    foreach ($data['users'] as $ex) if ((int)($ex['id'] ?? 0) > $maxId) $maxId = (int)$ex['id'];
+
+    $newUser = [
+        'id' => $maxId + 1,
+        'username' => $username,
+        'password' => $password,
+        'role' => $role,
+        'nama' => $nama,
+        'prodi' => trim((string)($body['prodi'] ?? 'S1 Teknik Informatika')),
+        'semester' => (int)($body['semester'] ?? ($role === 'mahasiswa' ? 7 : 0)),
+        'dibuat_oleh' => ($route === 'users') ? trim((string)($body['dibuat_oleh'] ?? 'Portal Asdos (Operator)')) : 'Daftar Mandiri',
+    ];
+    $data['users'][] = $newUser;
+    writeSia($dataFile, $data);
+    sendJson(201, ['message' => "Akun $username berhasil didaftarkan!", 'user' => publicUser($newUser)]);
+}
+
+if ($route === 'users' && $method === 'GET') {
+    $data = readSia($dataFile, $DEFAULT_USERS);
+    sendJson(200, ['data' => array_map('publicUser', $data['users'])]);
+}
+
+if (preg_match('#^users/(\d+)$#', $route, $m) && $method === 'DELETE') {
+    $id = (int)$m[1];
+    if (in_array($id, [1, 2, 3], true)) {
+        sendJson(400, ['error' => 'Akun demo utama (ID 1–3) tidak dapat dihapus.']);
+    }
+    $data = readSia($dataFile, $DEFAULT_USERS);
+    $found = -1;
+    foreach ($data['users'] as $idx => $u) if ((int)($u['id'] ?? 0) === $id) { $found = $idx; break; }
+    if ($found === -1) sendJson(404, ['error' => 'Akun tidak ditemukan.']);
+    $removed = $data['users'][$found];
+    array_splice($data['users'], $found, 1);
+    $data['users'] = array_values($data['users']);
+    writeSia($dataFile, $data);
+    sendJson(200, ['message' => 'Akun ' . $removed['username'] . ' dihapus.', 'user' => publicUser($removed)]);
+}
+
+// ==================== SIA DATA ====================
 if (($route === 'sia' || $route === '') && $method === 'GET') {
-    $data = readSia($dataFile);
-    $data['ringkasan'] = computeSummary($data);
-    sendJson(200, $data);
+    $data = readSia($dataFile, $DEFAULT_USERS);
+    sendJson(200, [
+        'mahasiswa' => $data['mahasiswa'] ?? [],
+        'mata_kuliah' => $data['mata_kuliah'] ?? [],
+        'komplain' => $data['komplain'] ?? [],
+        'pengumuman' => $data['pengumuman'] ?? [],
+        'users' => array_map('publicUser', $data['users']),
+        'ringkasan' => computeSummary($data),
+    ]);
 }
 
+// ==================== KRS / KHS ====================
 if ($route === 'krs') {
     if ($method === 'GET') {
-        $data = readSia($dataFile);
+        $data = readSia($dataFile, $DEFAULT_USERS);
         sendJson(200, ['ringkasan' => computeSummary($data), 'data' => $data['mata_kuliah'] ?? []]);
     }
     if ($method === 'POST') {
@@ -141,7 +224,7 @@ if ($route === 'krs') {
         if (!is_array($body) || empty(trim($body['kode'] ?? '')) || empty(trim($body['nama'] ?? ''))) {
             sendJson(400, ['error' => 'Field "kode" dan "nama" wajib diisi.']);
         }
-        $data = readSia($dataFile);
+        $data = readSia($dataFile, $DEFAULT_USERS);
         $list = $data['mata_kuliah'] ?? [];
         $maxId = 0;
         foreach ($list as $m) if (($m['id'] ?? 0) > $maxId) $maxId = (int)$m['id'];
@@ -172,7 +255,7 @@ if ($route === 'krs') {
 
 if (preg_match('#^krs/(\d+)$#', $route, $m)) {
     $id = (int)$m[1];
-    $data = readSia($dataFile);
+    $data = readSia($dataFile, $DEFAULT_USERS);
     $list = $data['mata_kuliah'] ?? [];
     $found = -1;
     foreach ($list as $idx => $mk) if ((int)($mk['id'] ?? 0) === $id) { $found = $idx; break; }
@@ -224,24 +307,25 @@ if (preg_match('#^krs/(\d+)$#', $route, $m)) {
     }
 }
 
+// ==================== TIKET KOMPLAIN ====================
 if ($route === 'komplain') {
     if ($method === 'GET') {
-        $data = readSia($dataFile);
+        $data = readSia($dataFile, $DEFAULT_USERS);
         sendJson(200, ['data' => $data['komplain'] ?? []]);
     }
     if ($method === 'POST') {
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body) || empty(trim($body['deskripsi'] ?? ''))) {
-            sendJson(400, ['error' => 'Deskripsi komplain/perbaikan wajib diisi.']);
+            sendJson(400, ['error' => 'Deskripsi komplain wajib diisi.']);
         }
-        $data = readSia($dataFile);
+        $data = readSia($dataFile, $DEFAULT_USERS);
         $list = $data['komplain'] ?? [];
         $maxId = 0;
         foreach ($list as $k) if (($k['id'] ?? 0) > $maxId) $maxId = (int)$k['id'];
         $ticket = [
             'id' => $maxId + 1,
             'tanggal' => date('Y-m-d'),
-            'pengaju' => trim($body['pengaju'] ?? 'Mahasiswa (Adin Nugraha)'),
+            'pengaju' => trim($body['pengaju'] ?? 'Mahasiswa'),
             'kode_mk' => strtoupper(trim($body['kode_mk'] ?? 'UMUM')),
             'kategori' => trim($body['kategori'] ?? 'Perbaikan Nilai / KRS'),
             'deskripsi' => trim($body['deskripsi']),
@@ -255,13 +339,13 @@ if ($route === 'komplain') {
         array_unshift($list, $ticket);
         $data['komplain'] = $list;
         writeSia($dataFile, $data);
-        sendJson(201, ['message' => 'Tiket komplain berhasil diajukan', 'data' => $ticket]);
+        sendJson(201, ['message' => 'Tiket komplain diajukan', 'data' => $ticket]);
     }
 }
 
 if (preg_match('#^komplain/(\d+)$#', $route, $m)) {
     $id = (int)$m[1];
-    $data = readSia($dataFile);
+    $data = readSia($dataFile, $DEFAULT_USERS);
     $list = $data['komplain'] ?? [];
     $found = -1;
     foreach ($list as $idx => $k) if ((int)($k['id'] ?? 0) === $id) { $found = $idx; break; }

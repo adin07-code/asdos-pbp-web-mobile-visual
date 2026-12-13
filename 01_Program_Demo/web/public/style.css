@@ -94,6 +94,19 @@ body {
   background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
   border-radius: 8px; padding: 8px 11px; font-size: 0.82rem; margin-bottom: 12px;
 }
+.success-box {
+  background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;
+  border-radius: 8px; padding: 8px 11px; font-size: 0.82rem; margin-bottom: 12px;
+}
+.auth-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: #fef2f2; padding: 4px; border-radius: 10px; margin-bottom: 16px;
+}
+.auth-tab {
+  border: none; background: transparent; padding: 8px; border-radius: 8px;
+  font-weight: 700; font-size: 0.84rem; color: #7f1d1d; cursor: pointer;
+}
+.auth-tab.active { background: #b91c1c; color: #ffffff; }
 .login-extra-links {
   margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
   display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;

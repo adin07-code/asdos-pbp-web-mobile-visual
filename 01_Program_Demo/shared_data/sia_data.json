@@ -1,4 +1,36 @@
 {
+  "users": [
+    {
+      "id": 1,
+      "username": "230511007",
+      "password": "mhs123",
+      "role": "mahasiswa",
+      "nama": "Adin Nugraha",
+      "prodi": "S1 Teknik Informatika",
+      "semester": 7,
+      "dibuat_oleh": "Sistem (Demo)"
+    },
+    {
+      "id": 2,
+      "username": "dosen.pbp",
+      "password": "dosen123",
+      "role": "dosen",
+      "nama": "Dosen Pengampu PBP, M.Kom.",
+      "prodi": "Teknik Informatika UMC",
+      "semester": 0,
+      "dibuat_oleh": "Sistem (Demo)"
+    },
+    {
+      "id": 3,
+      "username": "asdos.adin",
+      "password": "asdos123",
+      "role": "asdos",
+      "nama": "Adin Nugraha (Asdos)",
+      "prodi": "Operator Praktikum PBP",
+      "semester": 7,
+      "dibuat_oleh": "Sistem (Demo)"
+    }
+  ],
   "mahasiswa": {
     "nim": "230511007",
     "nama": "Adin Nugraha",
@@ -131,8 +163,8 @@
     {
       "id": 2,
       "tanggal": "2026-12-12",
-      "judul": "Sinkronisasi SIA Web, Mobile Flutter & Desktop BAAK",
-      "isi": "Seluruh peran (Mahasiswa, Dosen, dan Asdos/Operator) terhubung real-time melalui 1 REST API."
+      "judul": "Registrasi Akun Mandiri & Pendaftaran via Operator Asdos",
+      "isi": "Mahasiswa/Dosen dapat mendaftar akun mandiri di halaman Login Web/Mobile, atau didaftarkan langsung melalui Portal Asdos (Operator)."
     }
   ]
 }
