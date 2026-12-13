@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# Lindungi folder data JSON agar tidak diakses langsung oleh publik
+RewriteRule ^data/ - [F,L]
+
+# Arahkan seluruh request /api/* ke api.php?route=*
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/(.*)$ api.php?route=$1 [QSA,L]
