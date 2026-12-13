@@ -26,85 +26,48 @@ body {
 }
 .hidden { display: none !important; }
 
-/* ==================== LOGIN SCREEN ==================== */
+/* ==================== LOGIN SCREEN (CLEAN CENTERED) ==================== */
 .login-screen {
   min-height: 100vh;
-  background: linear-gradient(135deg, #450a0a 0%, #8b0000 55%, #b91c1c 100%);
+  background: linear-gradient(145deg, #450a0a 0%, #8b0000 52%, #b91c1c 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 18px;
+  padding: 24px 16px;
 }
-.login-shell {
-  max-width: 1060px; width: 100%;
-  display: grid; grid-template-columns: 1.25fr 0.85fr;
-  gap: 24px; align-items: center;
+.login-single {
+  width: 100%;
+  max-width: 430px;
 }
-@media (max-width: 900px) {
-  .login-screen { align-items: flex-start; padding: 18px 14px 28px; }
-  .login-shell { display: flex; flex-direction: column; gap: 16px; }
-  .login-form-box { order: 1; padding: 20px 18px; }
-  .login-hero { order: 2; }
-  .umc-crest { width: 44px; height: 44px; font-size: 0.9rem; margin-bottom: 8px; }
-  .login-hero h1 { font-size: 1.3rem; }
-  .login-hero > p { font-size: 0.8rem; margin-bottom: 12px; }
-  .rp-card { padding: 10px 13px; }
-  .rp-card strong { font-size: 0.92rem; }
-  .rp-card small { font-size: 0.75rem; margin-bottom: 4px; }
+.login-brand-head {
+  text-align: center;
+  color: #ffffff;
+  margin-bottom: 18px;
 }
-@media (max-width: 480px) {
-  .form-row { grid-template-columns: 1fr !important; }
-  .pill-tabs-row { grid-template-columns: 1fr !important; }
-}
-
-.login-hero { color: #fff; }
 .umc-crest {
-  width: 56px; height: 56px; border-radius: 14px;
+  width: 58px; height: 58px; border-radius: 16px;
   background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  color: #450a0a; font-weight: 900; font-size: 1.05rem;
-  display: grid; place-items: center; margin-bottom: 12px;
+  color: #450a0a; font-weight: 900; font-size: 1.08rem;
+  display: grid; place-items: center; margin: 0 auto 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
 }
-.login-hero h1 { font-size: 1.9rem; margin-bottom: 6px; }
-.login-hero > p { color: #fecaca; font-size: 0.92rem; margin-bottom: 18px; }
-
-.role-preview-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
-.rp-card {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-left: 5px solid #fbbf24;
-  border-radius: 12px; padding: 13px 16px; cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease;
-}
-.rp-card:hover { transform: translateX(4px); background: rgba(255, 255, 255, 0.17); }
-.rp-card.rp-dosen { border-left-color: #fda4af; }
-.rp-card.rp-asdos { border-left-color: #34d399; }
-.rp-badge {
-  display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.4px;
-  background: rgba(251, 191, 36, 0.25); color: #fef3c7; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px;
-}
-.rp-dosen .rp-badge { background: rgba(253, 164, 175, 0.25); color: #ffe4e6; }
-.rp-asdos .rp-badge { background: rgba(52, 211, 153, 0.25); color: #d1fae5; }
-.rp-card strong { display: block; font-size: 1rem; color: #fff; }
-.rp-card small { display: block; font-size: 0.8rem; color: #fecaca; margin-bottom: 6px; }
-.rp-cred { font-size: 0.78rem; color: #fde68a; margin-bottom: 4px; }
-.rp-cred code { background: rgba(69, 10, 10, 0.55); padding: 1px 6px; border-radius: 4px; }
-.rp-cta { font-size: 0.78rem; font-weight: 700; color: #fde68a; }
-.rp-dosen .rp-cta { color: #fecdd3; }
-.rp-asdos .rp-cta { color: #6ee7b7; }
+.login-brand-head h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 3px; }
+.login-brand-head p { font-size: 0.85rem; color: #fecaca; }
 
 .login-form-box {
-  background: #ffffff; border-radius: 16px; padding: 26px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 24px 22px;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.34);
 }
-.login-form-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
 .muted { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
 .auth-tabs {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  background: #fef2f2; padding: 4px; border-radius: 10px; margin-bottom: 16px;
+  background: #fef2f2; padding: 4px; border-radius: 10px; margin-bottom: 18px;
 }
 .auth-tab {
-  border: none; background: transparent; padding: 8px; border-radius: 8px;
-  font-weight: 700; font-size: 0.84rem; color: #7f1d1d; cursor: pointer;
+  border: none; background: transparent; padding: 9px; border-radius: 8px;
+  font-weight: 700; font-size: 0.85rem; color: #7f1d1d; cursor: pointer;
 }
 .auth-tab.active { background: var(--umc-red); color: #fff; }
 .error-box {
@@ -113,9 +76,17 @@ body {
 }
 .login-extra-links {
   margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;
+  text-align: center; font-size: 0.83rem;
 }
 .login-extra-links a { color: var(--umc-red); font-weight: 600; text-decoration: none; }
+.login-copy {
+  text-align: center; margin-top: 16px; font-size: 0.76rem; color: rgba(254, 202, 202, 0.82);
+}
+@media (max-width: 480px) {
+  .login-form-box { padding: 20px 16px; }
+  .form-row { grid-template-columns: 1fr !important; }
+  .pill-tabs-row { grid-template-columns: 1fr !important; }
+}
 
 /* ==================== SIDEBAR + CRIMSON HERO LAYOUT ==================== */
 .app-layout {
