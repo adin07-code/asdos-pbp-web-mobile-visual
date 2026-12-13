@@ -41,7 +41,7 @@ export function generateSeedDataset() {
   const rand = mulberry32(20261213);
 
   const dosen = [
-    { id: 1, nip: '198405122015041001', nama: 'Dr. H. Ahmad Fauzi, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Arsitektur Web & Cloud', tgl_lahir: '12051984', email: 'ahmad.fauzi@umc.ac.id' },
+    { id: 1, nip: '0404067905', nama: 'Dr. Sugiyanto, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Pemrograman Berbasis Platform (Web, Mobile & Visual)', tgl_lahir: '04061979', email: 'sugiyanto@umc.ac.id' },
     { id: 2, nip: '198709212016032002', nama: 'Siti Rahmawati, M.T.', prodi: 'S1 Teknik Informatika', bidang: 'Mobile Flutter & UI/UX', tgl_lahir: '21091987', email: 'siti.rahmawati@umc.ac.id' },
     { id: 3, nip: '198911032018011003', nama: 'Budi Santoso, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Pemrograman Visual & Desktop', tgl_lahir: '03111989', email: 'budi.santoso@umc.ac.id' },
     { id: 4, nip: '199004172019031004', nama: 'Dedi Kurniawan, M.Cs.', prodi: 'S1 Teknik Informatika', bidang: 'REST API & Database', tgl_lahir: '17041990', email: 'dedi.kurniawan@umc.ac.id' },
@@ -64,7 +64,7 @@ export function generateSeedDataset() {
 
   // 1. Akun Asdos / Operator (termasuk Sistem Demo — SEMUA BISA DIHAPUS di Admin Master!)
   const asdosSeeds = [
-    { username: 'asdos.adin', nama: 'Adin Nugraha (Asdos)', prodi: 'Operator Praktikum PBP', tgl_lahir: '17082004', dibuat_oleh: 'Sistem (Demo)' },
+    { username: 'asdos.adin', nama: 'Adin Nugraha (Asdos)', prodi: 'S1 Teknik Informatika · NIM 230511143', tgl_lahir: '17082004', dibuat_oleh: 'Sistem (Demo)' },
     { username: 'admin.master', nama: 'Admin Master Lab TI UMC', prodi: 'Laboratorium Informatika', tgl_lahir: '01012000', dibuat_oleh: 'Sistem (Demo)' },
     { username: 'asdos.farah', nama: 'Farah Amalia (Asdos)', prodi: 'Asisten Praktikum Mobile', tgl_lahir: '22032004', dibuat_oleh: 'Admin Master' },
   ];

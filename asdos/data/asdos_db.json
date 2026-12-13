@@ -14,8 +14,8 @@
       "kelas": "Kelas A",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198405122015041001",
-      "dosenNama": "Dr. H. Ahmad Fauzi, M.Kom.",
+      "dosenNip": "0404067905",
+      "dosenNama": "Dr. Sugiyanto, M.Kom.",
       "jadwal": "Senin, 08:00 • Lab TI 1"
     },
     {
@@ -74,8 +74,8 @@
       "kelas": "Kelas B",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198405122015041001",
-      "dosenNama": "Dr. H. Ahmad Fauzi, M.Kom.",
+      "dosenNip": "0404067905",
+      "dosenNama": "Dr. Sugiyanto, M.Kom.",
       "jadwal": "Selasa, 10:00 • Lab TI 2"
     },
     {
@@ -134,8 +134,8 @@
       "kelas": "Kelas C",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198405122015041001",
-      "dosenNama": "Dr. H. Ahmad Fauzi, M.Kom.",
+      "dosenNip": "0404067905",
+      "dosenNama": "Dr. Sugiyanto, M.Kom.",
       "jadwal": "Rabu, 13:00 • Lab TI 3"
     },
     {
@@ -162,12 +162,12 @@
   "dosen": [
     {
       "id": 1,
-      "nip": "198405122015041001",
-      "nama": "Dr. H. Ahmad Fauzi, M.Kom.",
+      "nip": "0404067905",
+      "nama": "Dr. Sugiyanto, M.Kom.",
       "prodi": "S1 Teknik Informatika",
-      "bidang": "Arsitektur Web & Cloud",
-      "tgl_lahir": "12051984",
-      "email": "ahmad.fauzi@umc.ac.id"
+      "bidang": "Pemrograman Berbasis Platform (Web, Mobile & Visual)",
+      "tgl_lahir": "04061979",
+      "email": "sugiyanto@umc.ac.id"
     },
     {
       "id": 2,
