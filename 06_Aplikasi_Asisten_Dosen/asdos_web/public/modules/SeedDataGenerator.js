@@ -3,7 +3,7 @@
  * Generator deterministik berskala realistis:
  * - 3 Angkatan (2024, 2025, 2026) x 5 Kelas (A, B, C, D, E) = 15 Kelas
  * - 34–44 mahasiswa per kelas (~575 mahasiswa, berada di rentang 450–750)
- * - NIM prefix angkatan (24..., 25..., 26...), NIP 18 digit untuk Dosen, Password = Tanggal Lahir (DDMMYYYY)
+ * - NIM prefix angkatan (24..., 25..., 26...), NIDN 10 digit untuk Dosen, Password = Tanggal Lahir (DDMMYYYY)
  * - SWOT global mencakup 5 cakupan entitas
  */
 
@@ -42,11 +42,11 @@ export function generateSeedDataset() {
 
   const dosen = [
     { id: 1, nip: '0404067905', nama: 'Dr. Sugiyanto, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Pemrograman Berbasis Platform (Web, Mobile & Visual)', tgl_lahir: '04061979', email: 'sugiyanto@umc.ac.id' },
-    { id: 2, nip: '198709212016032002', nama: 'Siti Rahmawati, M.T.', prodi: 'S1 Teknik Informatika', bidang: 'Mobile Flutter & UI/UX', tgl_lahir: '21091987', email: 'siti.rahmawati@umc.ac.id' },
-    { id: 3, nip: '198911032018011003', nama: 'Budi Santoso, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Pemrograman Visual & Desktop', tgl_lahir: '03111989', email: 'budi.santoso@umc.ac.id' },
-    { id: 4, nip: '199004172019031004', nama: 'Dedi Kurniawan, M.Cs.', prodi: 'S1 Teknik Informatika', bidang: 'REST API & Database', tgl_lahir: '17041990', email: 'dedi.kurniawan@umc.ac.id' },
-    { id: 5, nip: '199108292020022005', nama: 'Nadia Putri Lestari, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Software Engineering & Testing', tgl_lahir: '29081991', email: 'nadia.lestari@umc.ac.id' },
-    { id: 6, nip: '199202142021041006', nama: 'Rizki Pratama, M.T.', prodi: 'S1 Teknik Informatika', bidang: 'Cross-Platform & DevOps', tgl_lahir: '14021992', email: 'rizki.pratama@umc.ac.id' },
+    { id: 2, nip: '0421098702', nama: 'Siti Rahmawati, M.T.', prodi: 'S1 Teknik Informatika', bidang: 'Mobile Flutter & UI/UX', tgl_lahir: '21091987', email: 'siti.rahmawati@umc.ac.id' },
+    { id: 3, nip: '0403118903', nama: 'Budi Santoso, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Pemrograman Visual & Desktop', tgl_lahir: '03111989', email: 'budi.santoso@umc.ac.id' },
+    { id: 4, nip: '0417049004', nama: 'Dedi Kurniawan, M.Cs.', prodi: 'S1 Teknik Informatika', bidang: 'REST API & Database', tgl_lahir: '17041990', email: 'dedi.kurniawan@umc.ac.id' },
+    { id: 5, nip: '0429089105', nama: 'Nadia Putri Lestari, M.Kom.', prodi: 'S1 Teknik Informatika', bidang: 'Software Engineering & Testing', tgl_lahir: '29081991', email: 'nadia.lestari@umc.ac.id' },
+    { id: 6, nip: '0414029206', nama: 'Rizki Pratama, M.T.', prodi: 'S1 Teknik Informatika', bidang: 'Cross-Platform & DevOps', tgl_lahir: '14021992', email: 'rizki.pratama@umc.ac.id' },
   ];
 
   // 15 Kelas (3 Angkatan x 5 Kelas) dengan kapasitas 30–50 dan jumlah realistis 34–44 mahasiswa
@@ -84,7 +84,7 @@ export function generateSeedDataset() {
     });
   }
 
-  // 2. Akun Dosen (NIP sebagai username + Tanggal Lahir DDMMYYYY sebagai password)
+  // 2. Akun Dosen (NIDN sebagai username + Tanggal Lahir DDMMYYYY sebagai password)
   dosen.forEach((d, idx) => {
     accounts.push({
       id: accId++,

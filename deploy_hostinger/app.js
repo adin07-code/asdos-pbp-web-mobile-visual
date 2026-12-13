@@ -974,7 +974,7 @@ function validateRegIdentity() {
     }
   } else if (role === 'dosen') {
     if (!/^\d{8,}$/.test(val)) {
-      errEl.textContent = 'NIP Dosen harus berupa angka (minimal 8 digit).';
+      errEl.textContent = 'NIDN Dosen harus berupa angka (minimal 8 digit).';
       errEl.classList.remove('hidden');
       return false;
     }
@@ -984,8 +984,8 @@ function validateRegIdentity() {
 
 $('regRole')?.addEventListener('change', () => {
   const isDosen = $('regRole').value === 'dosen';
-  if ($('regUserLabel')) $('regUserLabel').textContent = isDosen ? 'NIP Dosen (Angka)' : 'NIM (Prefix 24 / 25 / 26)';
-  $('regUser').placeholder = isDosen ? 'Contoh: 198805122019031009' : 'Contoh: 2505111099';
+  if ($('regUserLabel')) $('regUserLabel').textContent = isDosen ? 'NIDN Dosen (Angka)' : 'NIM (Prefix 24 / 25 / 26)';
+  $('regUser').placeholder = isDosen ? 'Contoh: 0412058809' : 'Contoh: 2505111099';
   validateRegIdentity();
 });
 $('regUser')?.addEventListener('input', validateRegIdentity);
@@ -995,7 +995,7 @@ $('loginForm').addEventListener('submit', (e) => {
   const u = $('loginUser').value.trim();
   const p = $('loginPass').value.trim();
   if (!u || !p) {
-    $('loginError').textContent = 'NIM / NIP / Username dan Password (Tanggal Lahir DDMMYYYY) wajib diisi.';
+    $('loginError').textContent = 'NIM / NIDN / Username dan Password (Tanggal Lahir DDMMYYYY) wajib diisi.';
     $('loginError').classList.remove('hidden');
     return;
   }
@@ -1009,7 +1009,7 @@ $('registerForm').addEventListener('submit', async (e) => {
   const u = $('regUser').value.trim();
   const p = $('regPass').value.trim();
   if (!u || !$('regNama').value.trim() || p.length < 4) {
-    $('regError').textContent = 'Identitas (NIM/NIP), Nama Lengkap, dan Password Tanggal Lahir (min 4 karakter) wajib diisi.';
+    $('regError').textContent = 'Identitas (NIM/NIDN), Nama Lengkap, dan Password Tanggal Lahir (min 4 karakter) wajib diisi.';
     $('regError').classList.remove('hidden');
     return;
   }

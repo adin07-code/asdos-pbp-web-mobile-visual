@@ -77,7 +77,7 @@ export function renderAdminMasterAccountTable({ accounts, filters, selectedIds, 
     <div class="admin-stats-strip">
       <div class="mini-stat"><span>Total Akun</span><strong class="tabular">${accounts.length}</strong></div>
       <div class="mini-stat"><span>Mahasiswa (NIM)</span><strong class="tabular">${mhsCount}</strong></div>
-      <div class="mini-stat"><span>Dosen (NIP)</span><strong class="tabular">${dosCount}</strong></div>
+      <div class="mini-stat"><span>Dosen (NIDN)</span><strong class="tabular">${dosCount}</strong></div>
       <div class="mini-stat"><span>Asdos / Operator</span><strong class="tabular">${asdCount}</strong></div>
       <div class="mini-stat"><span>Hasil Filter</span><strong class="tabular">${sorted.length}</strong></div>
     </div>
@@ -85,7 +85,7 @@ export function renderAdminMasterAccountTable({ accounts, filters, selectedIds, 
     <div class="card">
       <div class="table-toolbar">
         <div class="toolbar-left">
-          <input type="search" id="amSearch" class="search-input" placeholder="Cari NIM, NIP, Username, Nama, Sumber..." value="${escapeHtml(filters.search || '')}" />
+          <input type="search" id="amSearch" class="search-input" placeholder="Cari NIM, NIDN, Username, Nama, Sumber..." value="${escapeHtml(filters.search || '')}" />
           <select id="amFilterRole" class="select-sm">
             <option value="Semua" ${filters.role === 'Semua' ? 'selected' : ''}>Semua Role</option>
             <option value="mahasiswa" ${filters.role === 'mahasiswa' ? 'selected' : ''}>Mahasiswa</option>
@@ -133,7 +133,7 @@ export function renderAdminMasterAccountTable({ accounts, filters, selectedIds, 
           <thead>
             <tr>
               <th style="width:36px;"><input type="checkbox" id="amCheckAll" ${allOnPageSelected ? 'checked' : ''} aria-label="Pilih semua baris halaman ini" /></th>
-              <th class="sortable" data-sort="username">NIM / NIP / USERNAME ${sortIcon('username')}</th>
+              <th class="sortable" data-sort="username">NIM / NIDN / USERNAME ${sortIcon('username')}</th>
               <th class="sortable" data-sort="nama">NAMA &amp; PRODI ${sortIcon('nama')}</th>
               <th class="sortable" data-sort="role">ROLE ${sortIcon('role')}</th>
               <th>PASSWORD (TGL LAHIR)</th>

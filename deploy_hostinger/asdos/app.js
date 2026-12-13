@@ -240,7 +240,7 @@ const NAV_ITEMS = [
   { id: 'classes', ico: '🏫', label: 'Kelas & Angkatan', sub: 'Navigasi 3 Angkatan (2024, 2025, 2026) · 5 Kelas per Angkatan' },
   { id: 'grading', ico: '🧮', label: 'Penilaian & Rubrik', sub: 'Bobot Persentase Fleksibel & Konversi Skala Mutu Baku A–E' },
   { id: 'students', ico: '🎓', label: 'Data Mahasiswa', sub: 'Direktori Lengkap Mahasiswa Praktikum (Prefix NIM 24/25/26)' },
-  { id: 'dosen', ico: '👨‍🏫', label: 'Data Dosen', sub: 'Daftar Dosen Pengampu Berbasis NIP & Distribusi Beban Kelas' },
+  { id: 'dosen', ico: '👨‍🏫', label: 'Data Dosen', sub: 'Daftar Dosen Pengampu Berbasis NIDN & Distribusi Beban Kelas' },
   { id: 'admin', ico: '🔐', label: 'Admin Master', sub: 'Kontrol Penuh Seluruh Akun SIA (Full CRUD Tanpa Terkecuali)' },
   { id: 'swot', ico: '🧭', label: 'Analisis SWOT', sub: 'Evaluasi Strategis Global Lintas Entitas Data' },
 ];
@@ -327,7 +327,7 @@ function renderClassesView() {
               <span>${escapeHtml(kelas)}</span>
               <span class="muted-sm">(${list.length} mahasiswa)</span>
             </h3>
-            <p class="card-sub">Dosen Pengampu: <strong>${escapeHtml(clsMeta.dosenNama || '-')}</strong> (<span class="mono-sm">NIP ${escapeHtml(clsMeta.dosenNip || '-')}</span>) &bull; ${escapeHtml(clsMeta.jadwal || '')}</p>
+            <p class="card-sub">Dosen Pengampu: <strong>${escapeHtml(clsMeta.dosenNama || '-')}</strong> (<span class="mono-sm">NIDN ${escapeHtml(clsMeta.dosenNip || '-')}</span>) &bull; ${escapeHtml(clsMeta.jadwal || '')}</p>
           </div>
           <div class="toolbar-right">
             <input type="search" id="clsDetailSearch" class="search-input" placeholder="Cari NIM atau Nama..." value="${escapeHtml(ui.classDetailSearch)}" />
@@ -738,8 +738,8 @@ function renderDosenView() {
     <div class="card">
       <div class="card-header-row">
         <div>
-          <h3 class="card-title">Daftar Dosen Pengampu (Identitas NIP)</h3>
-          <p class="card-sub">Kelola data dosen, NIP, bidang keahlian, dan jadwal kelas praktikum</p>
+          <h3 class="card-title">Daftar Dosen Pengampu (Identitas NIDN)</h3>
+          <p class="card-sub">Kelola data dosen, NIDN, bidang keahlian, dan jadwal kelas praktikum</p>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="btnAddDosen">+ Tambah Dosen</button>
       </div>
@@ -747,7 +747,7 @@ function renderDosenView() {
       <div class="table-wrap desktop-table">
         <table class="data-table">
           <thead>
-            <tr><th>No</th><th>NIP</th><th>Nama Lengkap &amp; Gelar</th><th>Bidang Keahlian</th><th>Kelas Diampu</th><th>Total Mhs</th><th>Aksi</th></tr>
+            <tr><th>No</th><th>NIDN</th><th>Nama Lengkap &amp; Gelar</th><th>Bidang Keahlian</th><th>Kelas Diampu</th><th>Total Mhs</th><th>Aksi</th></tr>
           </thead>
           <tbody>
             ${
@@ -784,7 +784,7 @@ function renderDosenView() {
             const myCls = db.classes.filter((c) => c.dosenNip === d.nip);
             return `<div class="m-card">
               <div class="m-card-head">
-                <div><div class="mono-id">NIP ${escapeHtml(d.nip)}</div><strong>${escapeHtml(d.nama)}</strong></div>
+                <div><div class="mono-id">NIDN ${escapeHtml(d.nip)}</div><strong>${escapeHtml(d.nama)}</strong></div>
                 <span class="badge badge-role-dosen">${myCls.length} Kelas</span>
               </div>
               <div class="m-card-meta"><span>${escapeHtml(d.bidang || '-')}</span></div>
@@ -1143,7 +1143,7 @@ async function handleDrawerSave(kind, mode, data) {
         await persistAllAccountsToApi();
       }
     }
-    await persistDb(`Data dosen NIP ${nip} tersimpan.`);
+    await persistDb(`Data dosen NIDN ${nip} tersimpan.`);
     closeDrawer();
     renderShellContent();
     return;
@@ -1416,11 +1416,11 @@ function bindCurrentViewEvents() {
       openConfirmModal(
         {
           title: 'Hapus Data & Akun Dosen?',
-          message: 'Data dosen dan akun SIA berbasis NIP terkait akan dihapus permanen.',
+          message: 'Data dosen dan akun SIA berbasis NIDN terkait akan dihapus permanen.',
           isSelfWarning: isSelf,
           details: [
             { label: 'Nama Dosen', value: d.nama },
-            { label: 'NIP', value: d.nip },
+            { label: 'NIDN', value: d.nip },
             { label: 'Role', value: 'DOSEN' },
           ],
         },
@@ -1568,7 +1568,7 @@ function bindCurrentViewEvents() {
             isSelfWarning: isSelf,
             details: [
               { label: 'Nama', value: u.nama },
-              { label: 'NIM / NIP / Username', value: u.username },
+              { label: 'NIM / NIDN / Username', value: u.username },
               { label: 'Role', value: String(u.role || '').toUpperCase() },
               { label: 'Sumber', value: u.dibuat_oleh || 'Admin Master' },
             ],

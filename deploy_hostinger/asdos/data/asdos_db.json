@@ -24,7 +24,7 @@
       "kelas": "Kelas B",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198709212016032002",
+      "dosenNip": "0421098702",
       "dosenNama": "Siti Rahmawati, M.T.",
       "jadwal": "Selasa, 10:00 • Lab TI 2"
     },
@@ -34,7 +34,7 @@
       "kelas": "Kelas C",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198911032018011003",
+      "dosenNip": "0403118903",
       "dosenNama": "Budi Santoso, M.Kom.",
       "jadwal": "Rabu, 13:00 • Lab TI 3"
     },
@@ -44,7 +44,7 @@
       "kelas": "Kelas D",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "199004172019031004",
+      "dosenNip": "0417049004",
       "dosenNama": "Dedi Kurniawan, M.Cs.",
       "jadwal": "Kamis, 15:00 • Lab TI 1"
     },
@@ -54,7 +54,7 @@
       "kelas": "Kelas E",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "199108292020022005",
+      "dosenNip": "0429089105",
       "dosenNama": "Nadia Putri Lestari, M.Kom.",
       "jadwal": "Jumat, 08:00 • Lab TI 2"
     },
@@ -64,7 +64,7 @@
       "kelas": "Kelas A",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "199202142021041006",
+      "dosenNip": "0414029206",
       "dosenNama": "Rizki Pratama, M.T.",
       "jadwal": "Senin, 08:00 • Lab TI 1"
     },
@@ -84,7 +84,7 @@
       "kelas": "Kelas C",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198709212016032002",
+      "dosenNip": "0421098702",
       "dosenNama": "Siti Rahmawati, M.T.",
       "jadwal": "Rabu, 13:00 • Lab TI 3"
     },
@@ -94,7 +94,7 @@
       "kelas": "Kelas D",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198911032018011003",
+      "dosenNip": "0403118903",
       "dosenNama": "Budi Santoso, M.Kom.",
       "jadwal": "Kamis, 15:00 • Lab TI 1"
     },
@@ -104,7 +104,7 @@
       "kelas": "Kelas E",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "199004172019031004",
+      "dosenNip": "0417049004",
       "dosenNama": "Dedi Kurniawan, M.Cs.",
       "jadwal": "Jumat, 08:00 • Lab TI 2"
     },
@@ -114,7 +114,7 @@
       "kelas": "Kelas A",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "199108292020022005",
+      "dosenNip": "0429089105",
       "dosenNama": "Nadia Putri Lestari, M.Kom.",
       "jadwal": "Senin, 08:00 • Lab TI 1"
     },
@@ -124,7 +124,7 @@
       "kelas": "Kelas B",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "199202142021041006",
+      "dosenNip": "0414029206",
       "dosenNama": "Rizki Pratama, M.T.",
       "jadwal": "Selasa, 10:00 • Lab TI 2"
     },
@@ -144,7 +144,7 @@
       "kelas": "Kelas D",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198709212016032002",
+      "dosenNip": "0421098702",
       "dosenNama": "Siti Rahmawati, M.T.",
       "jadwal": "Kamis, 15:00 • Lab TI 1"
     },
@@ -154,7 +154,7 @@
       "kelas": "Kelas E",
       "kapasitasMin": 30,
       "kapasitasMax": 50,
-      "dosenNip": "198911032018011003",
+      "dosenNip": "0403118903",
       "dosenNama": "Budi Santoso, M.Kom.",
       "jadwal": "Jumat, 08:00 • Lab TI 2"
     }
@@ -171,7 +171,7 @@
     },
     {
       "id": 2,
-      "nip": "198709212016032002",
+      "nip": "0421098702",
       "nama": "Siti Rahmawati, M.T.",
       "prodi": "S1 Teknik Informatika",
       "bidang": "Mobile Flutter & UI/UX",
@@ -180,7 +180,7 @@
     },
     {
       "id": 3,
-      "nip": "198911032018011003",
+      "nip": "0403118903",
       "nama": "Budi Santoso, M.Kom.",
       "prodi": "S1 Teknik Informatika",
       "bidang": "Pemrograman Visual & Desktop",
@@ -189,7 +189,7 @@
     },
     {
       "id": 4,
-      "nip": "199004172019031004",
+      "nip": "0417049004",
       "nama": "Dedi Kurniawan, M.Cs.",
       "prodi": "S1 Teknik Informatika",
       "bidang": "REST API & Database",
@@ -198,7 +198,7 @@
     },
     {
       "id": 5,
-      "nip": "199108292020022005",
+      "nip": "0429089105",
       "nama": "Nadia Putri Lestari, M.Kom.",
       "prodi": "S1 Teknik Informatika",
       "bidang": "Software Engineering & Testing",
@@ -207,7 +207,7 @@
     },
     {
       "id": 6,
-      "nip": "199202142021041006",
+      "nip": "0414029206",
       "nama": "Rizki Pratama, M.T.",
       "prodi": "S1 Teknik Informatika",
       "bidang": "Cross-Platform & DevOps",

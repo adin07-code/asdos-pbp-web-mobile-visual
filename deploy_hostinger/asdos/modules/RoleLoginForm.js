@@ -2,7 +2,7 @@
  * RoleLoginForm.js
  * Halaman Login Standar SIA:
  * - Mahasiswa: NIM prefix 24/25/26 + Password Tanggal Lahir (DDMMYYYY)
- * - Dosen: NIP (hanya angka) + Password Tanggal Lahir (DDMMYYYY)
+ * - Dosen: NIDN (hanya angka) + Password Tanggal Lahir (DDMMYYYY)
  * - Asdos / Operator: Username + Password Tanggal Lahir (DDMMYYYY)
  * Dilengkapi Show/Hide Password, validasi inline real-time, & pesan error spesifik.
  */
@@ -16,9 +16,9 @@ export function renderRoleLoginForm(selectedRole = 'asdos') {
       numericOnly: false,
     },
     dosen: {
-      idLabel: 'NIP Dosen (Hanya Angka)',
-      idPlaceholder: 'Contoh: 198405122015041001',
-      idHint: 'Masukkan 18 digit NIP Dosen Pengampu (khusus angka).',
+      idLabel: 'NIDN Dosen (Hanya Angka)',
+      idPlaceholder: 'Contoh: 0404067905',
+      idHint: 'Masukkan 10 digit NIDN Dosen Pengampu (khusus angka).',
       numericOnly: true,
     },
     mahasiswa: {
@@ -43,7 +43,7 @@ export function renderRoleLoginForm(selectedRole = 'asdos') {
 
         <div class="role-seg" role="tablist" aria-label="Pilih Peran Login">
           <button type="button" class="role-seg-btn ${selectedRole === 'asdos' ? 'active' : ''}" data-login-role="asdos">Asdos / Operator</button>
-          <button type="button" class="role-seg-btn ${selectedRole === 'dosen' ? 'active' : ''}" data-login-role="dosen">Dosen (NIP)</button>
+          <button type="button" class="role-seg-btn ${selectedRole === 'dosen' ? 'active' : ''}" data-login-role="dosen">Dosen (NIDN)</button>
           <button type="button" class="role-seg-btn ${selectedRole === 'mahasiswa' ? 'active' : ''}" data-login-role="mahasiswa">Mahasiswa (NIM)</button>
         </div>
 
@@ -146,13 +146,13 @@ export function bindRoleLoginEvents(root, getRole, setRole, onSubmitLogin) {
       idHint.innerHTML = `Terdeteksi otomatis: <strong style="color:#059669;">Mahasiswa Angkatan ${ang}</strong>`;
     } else if (role === 'dosen') {
       if (!/^\d+$/.test(val)) {
-        idErr.textContent = 'NIP Dosen hanya boleh berisi angka.';
+        idErr.textContent = 'NIDN Dosen hanya boleh berisi angka.';
         idErr.classList.remove('hidden');
         idInp.classList.add('is-invalid');
         return false;
       }
       if (val.length < 8) {
-        idErr.textContent = 'NIP Dosen minimal 8 digit angka.';
+        idErr.textContent = 'NIDN Dosen minimal 8 digit angka.';
         idErr.classList.remove('hidden');
         idInp.classList.add('is-invalid');
         return false;

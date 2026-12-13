@@ -4,7 +4,7 @@
  * 1. Grouped Bar Chart: Distribusi 15 Kelas (5 kelas x 3 angkatan 2024, 2025, 2026)
  * 2. Bar + Donut Chart: Sebaran Nilai Mutu A–E (Sangat Baik s/d Gagal) dinamis ikut bobot
  * 3. Donut Chart: Komposisi Akun (Mahasiswa, Dosen, Asdos) & Proporsi Angkatan
- * 4. Horizontal Bar Chart: Beban Mengajar Dosen (Jumlah Kelas & Total Mahasiswa, berbasis NIP)
+ * 4. Horizontal Bar Chart: Beban Mengajar Dosen (Jumlah Kelas & Total Mahasiswa, berbasis NIDN)
  * 5. SWOT Radar / Bar Chart: Ringkasan bobot & poin 4 kuadran SWOT
  */
 
@@ -253,7 +253,7 @@ export function renderCompositionDonuts(accounts, students) {
   `;
 }
 
-/** 4. Horizontal Bar Chart Beban Mengajar Dosen (NIP) */
+/** 4. Horizontal Bar Chart Beban Mengajar Dosen (NIDN) */
 export function renderDosenWorkloadChart(dosen, classes, students) {
   const rows = dosen
     .map((d) => {
@@ -269,7 +269,7 @@ export function renderDosenWorkloadChart(dosen, classes, students) {
     <div class="card chart-card">
       <div class="chart-head">
         <div>
-          <h3 class="card-title">Beban Mengajar Dosen (Berbasis NIP)</h3>
+          <h3 class="card-title">Beban Mengajar Dosen (Berbasis NIDN)</h3>
           <p class="card-sub">Total kelas &amp; mahasiswa praktikum yang diampu tiap dosen</p>
         </div>
       </div>
@@ -281,11 +281,11 @@ export function renderDosenWorkloadChart(dosen, classes, students) {
                 .map((r) => {
                   const pct = Math.round((r.stuCount / maxStu) * 100);
                   return `
-                    <div class="hbar-row" data-tip="${escapeHtml(r.nama)} (NIP ${r.nip}): ${r.classCount} kelas · ${r.stuCount} mahasiswa">
+                    <div class="hbar-row" data-tip="${escapeHtml(r.nama)} (NIDN ${r.nip}): ${r.classCount} kelas · ${r.stuCount} mahasiswa">
                       <div class="hbar-meta">
                         <div>
                           <strong>${escapeHtml(r.nama)}</strong>
-                          <span class="mono-nip">NIP ${escapeHtml(r.nip)}</span>
+                          <span class="mono-nip">NIDN ${escapeHtml(r.nip)}</span>
                         </div>
                         <span class="tabular hbar-num"><strong>${r.stuCount}</strong> mhs · ${r.classCount} kelas</span>
                       </div>

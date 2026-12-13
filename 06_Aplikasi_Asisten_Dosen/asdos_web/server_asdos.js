@@ -88,7 +88,7 @@ const server = http.createServer(async (req, res) => {
         const expectedRole = String(body.role || '').trim();
         const sia = readJson(SIA_FILE, { users: [] });
         const acc = (sia.users || []).find((x) => String(x.username || '').trim().toLowerCase() === u);
-        if (!acc) return sendJSON(res, 404, { error: 'NIM / NIP / Username tidak terdaftar di database SIA.' });
+        if (!acc) return sendJSON(res, 404, { error: 'NIM / NIDN / Username tidak terdaftar di database SIA.' });
         if (expectedRole && acc.role !== expectedRole) {
           return sendJSON(res, 403, { error: `Akun ditemukan, tetapi terdaftar sebagai "${String(acc.role).toUpperCase()}", bukan "${expectedRole.toUpperCase()}".` });
         }
@@ -123,7 +123,7 @@ const server = http.createServer(async (req, res) => {
         const editId = Number(body.id || 0);
 
         if (!username || !nama || password.length < 4) {
-          return sendJSON(res, 400, { error: 'NIM/NIP/Username, Nama Lengkap, dan Password (min 4 karakter / DDMMYYYY) wajib diisi.' });
+          return sendJSON(res, 400, { error: 'NIM/NIDN/Username, Nama Lengkap, dan Password (min 4 karakter / DDMMYYYY) wajib diisi.' });
         }
 
         let saved;
@@ -131,7 +131,7 @@ const server = http.createServer(async (req, res) => {
           const idx = users.findIndex((x) => Number(x.id) === editId);
           if (idx === -1) return sendJSON(res, 404, { error: 'Akun tidak ditemukan.' });
           if (users.some((x, i) => i !== idx && String(x.username || '').toLowerCase() === username.toLowerCase())) {
-            return sendJSON(res, 409, { error: `NIM/NIP/Username "${username}" sudah dipakai akun lain.` });
+            return sendJSON(res, 409, { error: `NIM/NIDN/Username "${username}" sudah dipakai akun lain.` });
           }
           Object.assign(users[idx], {
             username, nama, password, tgl_lahir: tglLahir || users[idx].tgl_lahir || password,
@@ -141,7 +141,7 @@ const server = http.createServer(async (req, res) => {
           saved = users[idx];
         } else {
           if (users.some((x) => String(x.username || '').toLowerCase() === username.toLowerCase())) {
-            return sendJSON(res, 409, { error: `NIM/NIP/Username "${username}" sudah terdaftar.` });
+            return sendJSON(res, 409, { error: `NIM/NIDN/Username "${username}" sudah terdaftar.` });
           }
           const nextId = users.length ? Math.max(...users.map((x) => Number(x.id) || 0)) + 1 : 1;
           saved = {

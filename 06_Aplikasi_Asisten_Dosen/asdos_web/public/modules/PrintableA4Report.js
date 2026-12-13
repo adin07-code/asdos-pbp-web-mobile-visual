@@ -124,7 +124,7 @@ export function buildPrintableHtml(opts) {
       <h4 class="print-sec-title">Ringkasan Performa 15 Kelas (Angkatan 2024–2026)</h4>
       <table class="print-table">
         <thead>
-          <tr><th>No</th><th>Angkatan</th><th>Kelas</th><th>Dosen Pengampu</th><th>NIP Dosen</th><th>Jml Mhs</th><th>Rata-rata</th><th>IP Kelas</th><th>A / E</th></tr>
+          <tr><th>No</th><th>Angkatan</th><th>Kelas</th><th>Dosen Pengampu</th><th>NIDN Dosen</th><th>Jml Mhs</th><th>Rata-rata</th><th>IP Kelas</th><th>A / E</th></tr>
         </thead>
         <tbody>${classRows}</tbody>
       </table>
@@ -192,7 +192,7 @@ export function buildPrintableHtml(opts) {
     bodyContent = `
       ${chartsHtml}
       <table class="print-table">
-        <thead><tr><th>No</th><th>NIP</th><th>Nama Dosen</th><th>Bidang Keahlian</th><th>Daftar Kelas Diampu</th><th>Jml Kelas</th><th>Total Mhs</th></tr></thead>
+        <thead><tr><th>No</th><th>NIDN</th><th>Nama Dosen</th><th>Bidang Keahlian</th><th>Daftar Kelas Diampu</th><th>Jml Kelas</th><th>Total Mhs</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     `;
@@ -216,7 +216,7 @@ export function buildPrintableHtml(opts) {
     bodyContent = `
       ${chartsHtml}
       <table class="print-table">
-        <thead><tr><th>No</th><th>NIM / NIP / Username</th><th>Nama Lengkap</th><th>Prodi / Unit</th><th>Role</th><th>Tgl Lahir (SIA)</th><th>Sumber Akun</th></tr></thead>
+        <thead><tr><th>No</th><th>NIM / NIDN / Username</th><th>Nama Lengkap</th><th>Prodi / Unit</th><th>Role</th><th>Tgl Lahir (SIA)</th><th>Sumber Akun</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     `;

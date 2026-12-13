@@ -67,7 +67,7 @@ export function renderClassCardGrid(classes, students, weights, activeAngkatan =
                   <strong>${escapeHtml(c.dosenNama)}</strong>
                 </div>
                 <div class="cm-row">
-                  <span>NIP Dosen</span>
+                  <span>NIDN Dosen</span>
                   <span class="mono-sm">${escapeHtml(c.dosenNip)}</span>
                 </div>
                 <div class="cm-row">
