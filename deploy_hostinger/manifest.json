@@ -1,0 +1,19 @@
+{
+  "name": "E-Laporan PBP — Adin Nugraha (UMC)",
+  "short_name": "Laporan PBP",
+  "description": "Aplikasi Mobile & Web pelaporan praktikum PBP UMC dengan upload foto/PDF/ZIP & WhatsApp otomatis ke Dr. Sugiyanto, M.Kom.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#991B1B",
+  "icons": [
+    {
+      "src": "logo-umc.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
