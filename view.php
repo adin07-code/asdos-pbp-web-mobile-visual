@@ -6,7 +6,9 @@ declare(strict_types=1);
  */
 date_default_timezone_set('Asia/Jakarta');
 
-$reportsPath = __DIR__ . '/data/reports.json';
+$reportsPath = is_file(__DIR__ . '/storage/reports.json')
+    ? __DIR__ . '/storage/reports.json'
+    : __DIR__ . '/data/reports.json';
 $id  = trim((string)($_GET['id'] ?? ''));
 $key = trim((string)($_GET['k'] ?? ''));
 

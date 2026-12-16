@@ -14,18 +14,31 @@ header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
-const DATA_DIR        = __DIR__ . '/data';
-const SETTINGS_FILE   = DATA_DIR . '/settings.json';
-const REPORTS_FILE    = DATA_DIR . '/reports.json';
+const SEED_DIR        = __DIR__ . '/data';
+const STORAGE_DIR     = __DIR__ . '/storage';
+const SETTINGS_FILE   = STORAGE_DIR . '/settings.json';
+const REPORTS_FILE    = STORAGE_DIR . '/reports.json';
 const UPLOAD_PHOTOS   = __DIR__ . '/uploads/photos';
 const UPLOAD_DOCS     = __DIR__ . '/uploads/docs';
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;   // 8 MB per foto
 const MAX_DOC_BYTES   = 25 * 1024 * 1024;  // 25 MB per dokumen PDF/ZIP
 
-foreach ([DATA_DIR, UPLOAD_PHOTOS, UPLOAD_DOCS] as $dir) {
+foreach ([STORAGE_DIR, UPLOAD_PHOTOS, UPLOAD_DOCS] as $dir) {
     if (!is_dir($dir)) {
         @mkdir($dir, 0755, true);
     }
+}
+
+// Lindungi folder storage/ dengan .htaccess tambahan (untracked oleh Git -> anti-reset saat deploy!)
+if (!is_file(STORAGE_DIR . '/.htaccess')) {
+    @file_put_contents(STORAGE_DIR . '/.htaccess', "Options -Indexes\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n");
+}
+// Inisialisasi sekali dari folder data/ seed hanya jika storage/*.json belum ada
+if (!is_file(SETTINGS_FILE) && is_file(SEED_DIR . '/settings.json')) {
+    @copy(SEED_DIR . '/settings.json', SETTINGS_FILE);
+}
+if (!is_file(REPORTS_FILE) && is_file(SEED_DIR . '/reports.json')) {
+    @copy(SEED_DIR . '/reports.json', REPORTS_FILE);
 }
 
 function respond(array $payload, int $status = 200): void {
