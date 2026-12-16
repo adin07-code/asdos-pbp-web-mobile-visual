@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="logo-umc.png">
   <link rel="apple-touch-icon" href="logo-umc.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=adin10">
+  <link rel="stylesheet" href="style.css?v=adin11">
 </head>
 <body>
 
@@ -373,6 +373,24 @@
           </div>
         </details>
 
+        <!-- MONITOR PENYIMPANAN SERVER HOSTINGER (REAL-TIME) -->
+        <div class="storage-card">
+          <div class="st-head">
+            <strong>💾 Penyimpanan Server Hostinger</strong>
+            <span id="stSafeBadge" class="st-badge">Anti-Reset Aktif</span>
+          </div>
+          <div class="st-bar-meta">
+            <span id="stDiskMain">Memuat kapasitas server...</span>
+            <strong id="stDiskPct" class="mono">0%</strong>
+          </div>
+          <div class="st-track"><div id="stDiskFill" class="st-fill"></div></div>
+          <div class="st-mini-grid">
+            <div><small>Foto</small><strong id="stPhotos" class="mono">0 B</strong></div>
+            <div><small>PDF / ZIP</small><strong id="stDocs" class="mono">0 B</strong></div>
+            <div><small>Total App</small><strong id="stAppTot" class="mono">0 B</strong></div>
+          </div>
+        </div>
+
         <div class="bs-actions">
           <button type="button" id="btnTestWa" class="btn-wa-green">📱 Tes WA</button>
           <button type="submit" class="btn-main">💾 Simpan</button>
@@ -436,6 +454,6 @@
   <!-- TOAST -->
   <div id="toastArea" class="toast-area no-print" aria-live="polite"></div>
 
-  <script src="app.js?v=adin10"></script></script>
+  <script src="app.js?v=adin11"></script></script>
 </body>
 </html>
