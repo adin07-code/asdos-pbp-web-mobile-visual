@@ -1,0 +1,5 @@
+storage/
+uploads/photos/*
+!uploads/photos/.gitkeep
+uploads/docs/*
+!uploads/docs/.gitkeep

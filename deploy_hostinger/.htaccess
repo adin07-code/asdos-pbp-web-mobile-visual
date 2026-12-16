@@ -3,8 +3,8 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Lindungi folder data JSON (auth, settings, reports) dari akses publik
-  RewriteRule ^data/ - [F,L]
+  # Lindungi folder data seed & storage live JSON dari akses publik
+  RewriteRule ^(data|storage)/ - [F,L]
 
   # Redirect /laporan dan /asdos ke root https://pbp.adinnugraha.site/
   RewriteRule ^laporan(/.*)?$ / [R=302,L]
