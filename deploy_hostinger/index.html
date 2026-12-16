@@ -11,26 +11,25 @@
   <link rel="icon" type="image/png" href="logo-umc.png">
   <link rel="apple-touch-icon" href="logo-umc.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=adin4">
+  <link rel="stylesheet" href="style.css?v=adin5">
 </head>
 <body>
 
-  <!-- ==================== TOP BAR (RINGAN & BERSIH) ==================== -->
+  <!-- ==================== TOP BAR (BERSIH & ANTI-TUMPUK DI HP) ==================== -->
   <header class="app-header no-print">
     <div class="header-inner">
       <div class="brand">
         <img src="logo-umc.png" alt="UMC" class="brand-logo">
-        <div>
+        <div class="brand-copy">
           <div class="brand-title">Laporan PBP</div>
-          <div class="brand-sub">Adin Nugraha &rarr; Pak Sugiyanto</div>
+          <div class="brand-sub">Adin Nugraha &bull; UMC</div>
         </div>
       </div>
 
       <div class="header-right">
-        <button type="button" id="btnInstallApp" class="pill-btn pill-install hidden" title="Install di layar utama HP">📲 Install</button>
-        <button type="button" id="btnOpenSettings" class="pill-btn pill-wa-top" title="Pengaturan WhatsApp Pak Sugiyanto">
+        <button type="button" id="btnOpenSettings" class="pill-btn pill-wa-top" title="Pengaturan WhatsApp">
           <span class="wa-dot" id="waDot"></span>
-          <span id="waTopLabel">WA Pak Sugi</span>
+          <span id="waTopLabel">Atur WA</span>
           <span>⚙️</span>
         </button>
       </div>
@@ -45,6 +44,15 @@
       </div>
     </nav>
   </header>
+
+  <!-- BANNER INSTALL PWA (MUNCUL RAPI DI BAWAH HEADER, TIDAK MENUMPUK) -->
+  <div id="installBanner" class="install-banner hidden no-print">
+    <span>📲 Pasang <strong>Laporan PBP</strong> di layar utama HP</span>
+    <div class="ib-acts">
+      <button type="button" id="btnInstallApp" class="ib-install">Install</button>
+      <button type="button" id="btnDismissInstall" class="ib-close" aria-label="Tutup">&times;</button>
+    </div>
+  </div>
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="main-wrap no-print">
@@ -73,8 +81,14 @@
 
             <!-- RINGKASAN SLOT TERPILIH -->
             <div id="selectedSlotBar" class="slot-summary">
-              <span id="slotSummaryText"><strong>TI24C</strong> &bull; Senin &bull; 07.30 – 10.00 WIB &bull; Mahdor D 405</span>
-              <span class="slot-date" id="slotDateBadge"></span>
+              <div class="slot-row-1">
+                <span class="slot-kls-tag" id="slotKlsTag">TI24C</span>
+                <span class="slot-time" id="slotTimeText">Senin &bull; 07.30 – 10.00 WIB</span>
+              </div>
+              <div class="slot-row-2">
+                <span class="slot-room" id="slotRoomText">🏫 Mahdor D 405</span>
+                <span class="slot-date" id="slotDateBadge"></span>
+              </div>
             </div>
 
             <!-- DETAIL JADWAL MANUAL (TERSEMBUNYI DEFAULT AGAR RAPI) -->
@@ -146,7 +160,7 @@
 
             <!-- OPSIONAL: COLLAPSED BY DEFAULT AGAR RINGKAS -->
             <details id="optionalDetails" class="opt-details">
-              <summary>＋ Tambah Opsional (Kehadiran, Kendala Lab, Platform, Link GitHub)</summary>
+              <summary>＋ Detail Tambahan (Hadir, Kendala, GitHub)</summary>
               <div class="opt-inner">
                 <div class="grid-3">
                   <div class="inp-group">
@@ -418,6 +432,6 @@
   <!-- TOAST -->
   <div id="toastArea" class="toast-area no-print" aria-live="polite"></div>
 
-  <script src="app.js?v=adin4"></script>
+  <script src="app.js?v=adin5"></script>
 </body>
 </html>
