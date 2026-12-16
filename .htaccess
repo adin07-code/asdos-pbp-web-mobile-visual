@@ -9,6 +9,10 @@ Options -Indexes
   # Redirect /laporan dan /asdos ke root https://pbp.adinnugraha.site/
   RewriteRule ^laporan(/.*)?$ / [R=302,L]
   RewriteRule ^asdos(/.*)?$ / [R=302,L]
+
+  # Fallback lampiran permanen di luar Git agar link foto/PDF/ZIP lama tidak pernah mati
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^uploads/(photos|docs)/([^/]+)$ file.php?t=$1&f=$2 [QSA,L]
 </IfModule>
 
 <IfModule mod_headers.c>
