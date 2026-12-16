@@ -10,36 +10,14 @@ declare(strict_types=1);
 
 date_default_timezone_set('Asia/Jakarta');
 
+require_once __DIR__ . '/db_config.php';
+
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
-const SEED_DIR        = __DIR__ . '/data';
-const STORAGE_DIR     = __DIR__ . '/storage';
-const SETTINGS_FILE   = STORAGE_DIR . '/settings.json';
-const REPORTS_FILE    = STORAGE_DIR . '/reports.json';
-const UPLOAD_PHOTOS   = __DIR__ . '/uploads/photos';
-const UPLOAD_DOCS     = __DIR__ . '/uploads/docs';
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;   // 8 MB per foto
 const MAX_DOC_BYTES   = 25 * 1024 * 1024;  // 25 MB per dokumen PDF/ZIP
-
-foreach ([STORAGE_DIR, UPLOAD_PHOTOS, UPLOAD_DOCS] as $dir) {
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0755, true);
-    }
-}
-
-// Lindungi folder storage/ dengan .htaccess tambahan (untracked oleh Git -> anti-reset saat deploy!)
-if (!is_file(STORAGE_DIR . '/.htaccess')) {
-    @file_put_contents(STORAGE_DIR . '/.htaccess', "Options -Indexes\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n");
-}
-// Inisialisasi sekali dari folder data/ seed hanya jika storage/*.json belum ada
-if (!is_file(SETTINGS_FILE) && is_file(SEED_DIR . '/settings.json')) {
-    @copy(SEED_DIR . '/settings.json', SETTINGS_FILE);
-}
-if (!is_file(REPORTS_FILE) && is_file(SEED_DIR . '/reports.json')) {
-    @copy(SEED_DIR . '/reports.json', REPORTS_FILE);
-}
 
 function respond(array $payload, int $status = 200): void {
     http_response_code($status);
@@ -48,24 +26,11 @@ function respond(array $payload, int $status = 200): void {
 }
 
 function read_json_file(string $path, $default) {
-    if (!is_file($path)) {
-        return $default;
-    }
-    $raw = file_get_contents($path);
-    if ($raw === false) {
-        return $default;
-    }
-    $raw = ltrim($raw, "\xEF\xBB\xBF");
-    $decoded = json_decode($raw, true);
-    return is_array($decoded) ? $decoded : $default;
+    return read_json_safe($path, $default);
 }
 
 function write_json_file(string $path, $data): bool {
-    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    if ($json === false) {
-        return false;
-    }
-    return file_put_contents($path, $json . "\n", LOCK_EX) !== false;
+    return write_json_atomic($path, $data, $path === REPORTS_FILE);
 }
 
 function get_json_input(): array {
@@ -462,6 +427,12 @@ function process_uploads(string $fieldName, string $kind): array {
             }
         }
 
+        // Gandakan otomatis ke direktori permanen di luar Git agar link lampiran tidak pernah mati saat deploy
+        $persistDir = $kind === 'photo' ? PERSIST_UPLOAD_PHOTOS : PERSIST_UPLOAD_DOCS;
+        if (is_dir($persistDir)) {
+            @copy($destPath, $persistDir . '/' . $stored);
+        }
+
         $saved[] = [
             'id'            => bin2hex(random_bytes(5)),
             'original_name' => $f['name'],
@@ -526,11 +497,12 @@ if ($action === 'list') {
         'schedule_presets' => get_schedule_presets(),
         'other_courses'    => get_other_courses(),
         'stats'            => [
-            'total_reports' => count($reports),
-            'total_photos'  => $totalPhotos,
-            'total_docs'    => $totalDocs,
-            'wa_sent_auto'  => $waSentCount,
-            'wa_configured' => normalize_wa_number((string)($settings['dosen_wa'] ?? '')) !== '',
+            'total_reports'   => count($reports),
+            'total_photos'    => $totalPhotos,
+            'total_docs'      => $totalDocs,
+            'wa_sent_auto'    => $waSentCount,
+            'wa_configured'   => normalize_wa_number((string)($settings['dosen_wa'] ?? '')) !== '',
+            'persistent_safe' => PERSISTENT_OUTSIDE_GIT,
         ],
     ]);
 }
@@ -671,6 +643,11 @@ if ($action === 'update') {
                     if (is_file($abs)) {
                         @unlink($abs);
                     }
+                    $pDir = $bucket === 'photos' ? PERSIST_UPLOAD_PHOTOS : PERSIST_UPLOAD_DOCS;
+                    $pAbs = $pDir . '/' . basename((string)($item['stored_name'] ?? $item['path'] ?? ''));
+                    if (is_file($pAbs)) {
+                        @unlink($pAbs);
+                    }
                 } else {
                     $kept[] = $item;
                 }
@@ -720,12 +697,17 @@ if ($action === 'delete') {
         respond(['ok' => false, 'error' => 'Laporan tidak ditemukan.'], 404);
     }
 
-    // Bersihkan file fisik dari server
+    // Bersihkan file fisik dari server & salinan permanen
     foreach (['photos', 'docs'] as $bucket) {
         foreach (($deleted[$bucket] ?? []) as $item) {
             $abs = __DIR__ . '/' . ltrim((string)($item['path'] ?? ''), '/');
             if (is_file($abs)) {
                 @unlink($abs);
+            }
+            $pDir = $bucket === 'photos' ? PERSIST_UPLOAD_PHOTOS : PERSIST_UPLOAD_DOCS;
+            $pAbs = $pDir . '/' . basename((string)($item['stored_name'] ?? $item['path'] ?? ''));
+            if (is_file($pAbs)) {
+                @unlink($pAbs);
             }
         }
     }

@@ -6,20 +6,12 @@ declare(strict_types=1);
  */
 date_default_timezone_set('Asia/Jakarta');
 
-$reportsPath = is_file(__DIR__ . '/storage/reports.json')
-    ? __DIR__ . '/storage/reports.json'
-    : __DIR__ . '/data/reports.json';
+require_once __DIR__ . '/db_config.php';
+
 $id  = trim((string)($_GET['id'] ?? ''));
 $key = trim((string)($_GET['k'] ?? ''));
 
-$reports = [];
-if (is_file($reportsPath)) {
-    $raw = ltrim((string)file_get_contents($reportsPath), "\xEF\xBB\xBF");
-    $decoded = json_decode($raw, true);
-    if (is_array($decoded)) {
-        $reports = $decoded;
-    }
-}
+$reports = read_json_safe(REPORTS_FILE, []);
 
 $rep = null;
 foreach ($reports as $r) {
