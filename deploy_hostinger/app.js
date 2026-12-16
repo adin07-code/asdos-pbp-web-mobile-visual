@@ -3,7 +3,7 @@
   'use strict';
 
   const API = 'api.php';
-  const DEFAULT_WA = '6282124228272';
+  const DEFAULT_WA = '';
 
   const state = {
     reports: [],
@@ -34,11 +34,11 @@
   }
 
   function fmtPhoneDisplay(num) {
-    const d = String(num || DEFAULT_WA).replace(/\D+/g, '');
+    const d = String(num || '').replace(/\D+/g, '');
     if (d.startsWith('62') && d.length >= 11) {
       return `+62 ${d.slice(2, 5)}-${d.slice(5, 9)}-${d.slice(9)}`;
     }
-    return d ? '+' + d : '+62 821-2422-8272';
+    return d ? '+' + d : 'Belum diatur';
   }
 
   function toast(msg, type = 'ok') {
