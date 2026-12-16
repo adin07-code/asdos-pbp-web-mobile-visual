@@ -1,14 +1,14 @@
 {
-    "dosen_nama": "Dr. Sugiyanto, M.Kom.",
-    "dosen_nidn": "0404067905",
-    "dosen_sinta": "6862771",
-    "dosen_wa": "",
-    "asdos_nama": "Adin Nugraha",
-    "asdos_nim": "230511143",
-    "wa_mode": "hybrid",
-    "auto_open_wa": true,
-    "fonnte_token": "",
-    "custom_webhook_url": "",
-    "public_base_url": "https://pbp.adinnugraha.site",
-    "updated_at": "2026-12-16 13:08:48"
+  "dosen_nama": "Dr. Sugiyanto, M.Kom.",
+  "dosen_nidn": "0404067905",
+  "dosen_sinta": "6862771",
+  "dosen_wa": "",
+  "asdos_nama": "Adin Nugraha",
+  "asdos_nim": "230511143",
+  "wa_mode": "hybrid",
+  "auto_open_wa": true,
+  "fonnte_token": "",
+  "custom_webhook_url": "",
+  "public_base_url": "https://pbp.adinnugraha.site",
+  "updated_at": "2026-12-16 13:02:00"
 }
