@@ -108,6 +108,23 @@
     $('waDot').classList.toggle('off', !waNum);
     $('waTopLabel').textContent = state.settings.has_fonnte_token ? 'Auto WA' : 'Atur WA';
 
+    if (st.storage) {
+      const sg = st.storage;
+      $('stPhotos').textContent = sg.photos_human || '0 B';
+      $('stDocs').textContent = sg.docs_human || '0 B';
+      $('stAppTot').textContent = sg.app_total_human || '0 B';
+      $('stSafeBadge').textContent = sg.outside_git ? '✓ Anti-Reset Aktif' : 'Mode Lokal';
+      if (sg.disk_available) {
+        $('stDiskMain').textContent = `Sisa ${sg.disk_free_human} dari ${sg.disk_total_human}`;
+        $('stDiskPct').textContent = `${sg.disk_used_pct}% terpakai`;
+        $('stDiskFill').style.width = Math.min(100, Math.max(2, sg.disk_used_pct)) + '%';
+      } else {
+        $('stDiskMain').textContent = `Terpakai aplikasi: ${sg.app_total_human}`;
+        $('stDiskPct').textContent = 'Aktif';
+        $('stDiskFill').style.width = '8%';
+      }
+    }
+
     renderClassRail();
     renderHistory();
     renderSchedule();

@@ -114,7 +114,26 @@ function detect_base_url(array $settings): string {
     return $scheme . '://' . $host . $dir;
 }
 
+function dir_size_bytes(string $dir): int {
+    if (!is_dir($dir)) {
+        return 0;
+    }
+    $total = 0;
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($it as $file) {
+        if ($file->isFile()) {
+            $total += (int)$file->getSize();
+        }
+    }
+    return $total;
+}
+
 function format_bytes_human(int $bytes): string {
+    if ($bytes >= 1073741824) {
+        return number_format($bytes / 1073741824, 2) . ' GB';
+    }
     if ($bytes >= 1048576) {
         return number_format($bytes / 1048576, 2) . ' MB';
     }
@@ -122,6 +141,38 @@ function format_bytes_human(int $bytes): string {
         return number_format($bytes / 1024, 1) . ' KB';
     }
     return $bytes . ' B';
+}
+
+function get_storage_metrics(): array {
+    $photosBytes  = dir_size_bytes(UPLOAD_PHOTOS);
+    $docsBytes    = dir_size_bytes(UPLOAD_DOCS);
+    $dbBytes      = (is_file(REPORTS_FILE) ? (int)filesize(REPORTS_FILE) : 0)
+                  + (is_file(SETTINGS_FILE) ? (int)filesize(SETTINGS_FILE) : 0)
+                  + dir_size_bytes(BACKUPS_DIR);
+    $appTotal     = $photosBytes + $docsBytes + $dbBytes;
+
+    $freeRaw  = function_exists('disk_free_space')  ? @disk_free_space(PERSISTENT_DIR)  : false;
+    $totalRaw = function_exists('disk_total_space') ? @disk_total_space(PERSISTENT_DIR) : false;
+    $hasDisk  = is_numeric($freeRaw) && is_numeric($totalRaw) && $totalRaw > 0;
+    $usedRaw  = $hasDisk ? max(0, (float)$totalRaw - (float)$freeRaw) : 0;
+    $usedPct  = $hasDisk ? round(($usedRaw / (float)$totalRaw) * 100, 1) : 0;
+
+    return [
+        'photos_bytes'    => $photosBytes,
+        'photos_human'    => format_bytes_human($photosBytes),
+        'docs_bytes'      => $docsBytes,
+        'docs_human'      => format_bytes_human($docsBytes),
+        'db_bytes'        => $dbBytes,
+        'db_human'        => format_bytes_human($dbBytes),
+        'app_total_bytes' => $appTotal,
+        'app_total_human' => format_bytes_human($appTotal),
+        'disk_available'  => $hasDisk,
+        'disk_free_human' => $hasDisk ? format_bytes_human((int)$freeRaw) : 'N/A',
+        'disk_used_human' => $hasDisk ? format_bytes_human((int)$usedRaw) : 'N/A',
+        'disk_total_human'=> $hasDisk ? format_bytes_human((int)$totalRaw) : 'N/A',
+        'disk_used_pct'   => $usedPct,
+        'outside_git'     => PERSISTENT_OUTSIDE_GIT,
+    ];
 }
 
 function build_wa_message(array $rep, array $settings): string {
@@ -504,6 +555,7 @@ if ($action === 'list') {
             'wa_sent_auto'    => $waSentCount,
             'wa_configured'   => normalize_wa_number((string)($settings['dosen_wa'] ?? '')) !== '',
             'persistent_safe' => PERSISTENT_OUTSIDE_GIT,
+            'storage'         => get_storage_metrics(),
         ],
     ]);
 }
