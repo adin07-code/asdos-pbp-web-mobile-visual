@@ -20,6 +20,13 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  function fmtDateId(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+    if (!m) return String(iso || '');
+    const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    return `${parseInt(m[3], 10)} ${bln[parseInt(m[2], 10) - 1] || m[2]} ${m[1]}`;
+  }
+
   function fmtSize(b) {
     if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
     if (b >= 1024) return Math.round(b / 1024) + ' KB';
@@ -142,7 +149,7 @@
     $('slotKlsTag').textContent = kls;
     $('slotTimeText').textContent = `${hari} • ${jam} WIB`;
     $('slotRoomText').textContent = `🏫 ${ruang}`;
-    $('slotDateBadge').textContent = tgl;
+    $('slotDateBadge').textContent = fmtDateId(tgl);
   }
 
   ['fKelas', 'fHari', 'fJam', 'fRuangan', 'fTanggal'].forEach((id) => {
@@ -229,7 +236,7 @@
       `• *Judul* : ${$('fJudul').value.trim() || '[Judul Praktikum]'}`,
       `• *Pertemuan* : ${$('fPertemuan').value} (${$('fPlatform').value})`,
       `• *Kelas* : *${$('fKelas').value.trim().toUpperCase() || 'TI24C'}*`,
-      `• *Hari / Tgl* : ${$('fHari').value}, ${$('fTanggal').value}`,
+      `• *Hari / Tgl* : ${$('fHari').value}, ${fmtDateId($('fTanggal').value)}`,
       `• *Jam* : ${$('fJam').value.trim()} WIB`,
       `• *Ruangan* : ${$('fRuangan').value.trim()}`,
       `• *Kehadiran* : ${$('fHadir').value || 0} / ${$('fTotalMhs').value || 0} mahasiswa`,
@@ -460,7 +467,7 @@
             <span class="tag">${esc(r.pertemuan)}</span>
             <span class="tag ${r.status === 'Terlaksana' ? 'ok' : 'warn'}">${esc(r.status)}</span>
           </div>
-          <span class="mono" style="font-size:11px;color:#64748B;">${esc(r.tanggal)}</span>
+          <span class="mono" style="font-size:11px;color:#64748B;">${esc(r.hari)}, ${esc(fmtDateId(r.tanggal))}</span>
         </div>
         <h3 class="h-title">${esc(r.judul)}</h3>
         <div class="h-meta">${esc(r.hari)} &bull; ${esc(r.jam)} WIB &bull; ${esc(r.ruangan)} &bull; Hadir ${r.hadir}/${r.total_mhs}</div>
@@ -597,7 +604,7 @@
       <table class="p-table">
         <thead><tr><th>No</th><th>Tanggal &amp; Jam</th><th>Kelas / Ruang</th><th>Materi &amp; Keterangan</th><th>Hadir</th><th>Status</th></tr></thead>
         <tbody>
-          ${items.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.hari)}, ${esc(r.tanggal)}<br>${esc(r.jam)}</td><td><strong>${esc(r.kelas)}</strong><br>${esc(r.ruangan)}</td><td><strong>${esc(r.pertemuan)}</strong> — ${esc(r.judul)}<br><small>${esc(r.deskripsi)}</small></td><td>${r.hadir}/${r.total_mhs}</td><td>${esc(r.status)}</td></tr>`).join('')}
+          ${items.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.hari)}, ${esc(fmtDateId(r.tanggal))}<br>${esc(r.jam)}</td><td><strong>${esc(r.kelas)}</strong><br>${esc(r.ruangan)}</td><td><strong>${esc(r.pertemuan)}</strong> — ${esc(r.judul)}<br><small>${esc(r.deskripsi)}</small></td><td>${r.hadir}/${r.total_mhs}</td><td>${esc(r.status)}</td></tr>`).join('')}
         </tbody>
       </table>
       <div class="p-sig">

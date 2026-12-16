@@ -371,7 +371,7 @@ $docs   = is_array($rep['docs']   ?? null) ? $rep['docs']   : [];
         <tr><td class="k">Asisten Dosen</td><td><strong><?= e($rep['asdos_nama']) ?></strong><br><span style="font-size:11px;color:#475569;">NIM. <?= e($rep['asdos_nim']) ?></span></td></tr>
         <tr><td class="k">Pertemuan / Topik</td><td><?= e($rep['pertemuan']) ?> &bull; <?= e($rep['platform']) ?></td></tr>
         <tr><td class="k">Kelas / Ruangan</td><td><strong><?= e($rep['kelas']) ?></strong> &bull; <?= e($rep['ruangan']) ?></td></tr>
-        <tr><td class="k">Hari, Tgl &amp; Jam</td><td><?= e($rep['hari']) ?>, <?= e($rep['tanggal']) ?><br><?= e($rep['jam']) ?> WIB</td></tr>
+        <tr><td class="k">Hari, Tgl &amp; Jam</td><td><?= e($rep['hari']) ?>, <?= e(format_tanggal_id((string)($rep['tanggal'] ?? ''))) ?><br><?= e($rep['jam']) ?> WIB</td></tr>
         <tr><td class="k">Kehadiran &amp; Status</td><td><?= intval($rep['hadir']) ?> / <?= intval($rep['total_mhs']) ?> mahasiswa &bull; <strong><?= e($rep['status']) ?></strong></td></tr>
         <?php if (!empty($rep['repo_url'])): ?>
         <tr><td class="k">Link GitHub</td><td><a href="<?= e($rep['repo_url']) ?>" target="_blank" rel="noopener"><?= e($rep['repo_url']) ?></a></td></tr>
@@ -430,7 +430,7 @@ $docs   = is_array($rep['docs']   ?? null) ? $rep['docs']   : [];
           <div class="id">NIDN. <?= e($rep['dosen_nidn']) ?></div>
         </div>
         <div>
-          Cirebon, <?= e($rep['tanggal']) ?><br><strong>Asisten Dosen PBP</strong>
+          Cirebon, <?= e(format_tanggal_id((string)($rep['tanggal'] ?? ''))) ?><br><strong>Asisten Dosen PBP</strong>
           <div class="gap"></div>
           <div class="nm"><?= e($rep['asdos_nama']) ?></div>
           <div class="id">NIM. <?= e($rep['asdos_nim']) ?></div>

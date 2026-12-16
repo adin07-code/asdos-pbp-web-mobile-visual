@@ -70,6 +70,21 @@ if (!is_file(REPORTS_FILE)) {
     }
 }
 
+function format_tanggal_id(string $iso): string {
+    $iso = trim($iso);
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $iso, $m)) {
+        return $iso;
+    }
+    $bulan = [
+        '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+        '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+        '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
+    ];
+    $d = ltrim($m[3], '0') ?: '0';
+    $b = $bulan[$m[2]] ?? $m[2];
+    return "{$d} {$b} {$m[1]}";
+}
+
 function read_json_safe(string $path, $default) {
     if (!is_file($path)) {
         return $default;
