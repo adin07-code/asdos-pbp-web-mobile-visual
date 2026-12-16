@@ -468,8 +468,8 @@
         ${photosHtml}
         ${docsHtml}
         <div class="h-actions">
-          <button type="button" class="btn-wa-green act-wa">💬 WA Pak Sugi</button>
-          <a class="btn-soft" href="${esc(r.view_url)}" target="_blank" rel="noopener">📄 A4</a>
+          <button type="button" class="btn-wa-green act-wa">💬 WA</button>
+          <a class="btn-soft" href="${esc(r.view_url)}">📄 A4</a>
           <button type="button" class="btn-soft act-edit">✏️ Edit</button>
           <button type="button" class="btn-soft act-del" style="color:#DC2626;">🗑️</button>
         </div>
