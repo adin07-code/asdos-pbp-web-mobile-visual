@@ -114,14 +114,15 @@
       $('stDocs').textContent = sg.docs_human || '0 B';
       $('stAppTot').textContent = sg.app_total_human || '0 B';
       $('stSafeBadge').textContent = sg.outside_git ? '✓ Anti-Reset Aktif' : 'Mode Lokal';
-      if (sg.disk_available) {
+      if (sg.disk_available && sg.disk_total_bytes && sg.disk_total_bytes < 500 * 1073741824) {
         $('stDiskMain').textContent = `Sisa ${sg.disk_free_human} dari ${sg.disk_total_human}`;
         $('stDiskPct').textContent = `${sg.disk_used_pct}% terpakai`;
         $('stDiskFill').style.width = Math.min(100, Math.max(2, sg.disk_used_pct)) + '%';
       } else {
-        $('stDiskMain').textContent = `Terpakai aplikasi: ${sg.app_total_human}`;
-        $('stDiskPct').textContent = 'Aktif';
-        $('stDiskFill').style.width = '8%';
+        const pctApp = Math.min(100, Math.max(1, Number(((sg.app_total_bytes || 0) / (50 * 1073741824) * 100).toFixed(2))));
+        $('stDiskMain').textContent = `Data PBP: ${sg.app_total_human} • Server lega (${sg.disk_free_human})`;
+        $('stDiskPct').textContent = `< ${Math.max(0.1, pctApp)}%`;
+        $('stDiskFill').style.width = Math.max(3, pctApp) + '%';
       }
     }
 
