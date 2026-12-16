@@ -3,7 +3,7 @@
   'use strict';
 
   const API = 'api.php';
-  const DEFAULT_WA = '6281223244234';
+  const DEFAULT_WA = '6282124228272';
 
   const state = {
     reports: [],
@@ -31,7 +31,7 @@
     if (d.startsWith('62') && d.length >= 11) {
       return `+62 ${d.slice(2, 5)}-${d.slice(5, 9)}-${d.slice(9)}`;
     }
-    return d ? '+' + d : '+62 812-2324-4234';
+    return d ? '+' + d : '+62 821-2422-8272';
   }
 
   function toast(msg, type = 'ok') {
