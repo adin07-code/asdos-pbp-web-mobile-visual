@@ -61,7 +61,7 @@ function get_default_settings(): array {
         'dosen_nama'         => 'Dr. Sugiyanto, M.Kom.',
         'dosen_nidn'         => '0404067905',
         'dosen_sinta'        => '6862771',
-        'dosen_wa'           => '6282124228272',
+        'dosen_wa'           => '',
         'asdos_nama'         => 'Adin Nugraha',
         'asdos_nim'          => '230511143',
         'wa_mode'            => 'hybrid',
