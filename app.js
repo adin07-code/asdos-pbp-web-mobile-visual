@@ -1,354 +1,346 @@
-/* Portal E-Laporan Praktikum PBP — Khusus Adin Nugraha (UMC) */
+/* E-Laporan PBP Mobile-First PWA — Khusus Adin Nugraha (UMC) */
 (() => {
   'use strict';
 
   const API = 'api.php';
+  const DEFAULT_WA = '6281223244234';
+
   const state = {
     reports: [],
     settings: {},
-    schedulePresets: [],
+    presets: [],
     otherCourses: [],
-    selectedPhotos: [],
-    selectedDocs: [],
-    pendingDeleteId: null,
-    activeTab: 'compose',
+    photos: [],
+    docs: [],
+    filterKelas: '',
+    deleteId: null,
+    deferredInstall: null,
   };
 
   const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  function esc(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function fmtSize(b) {
+    if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+    if (b >= 1024) return Math.round(b / 1024) + ' KB';
+    return b + ' B';
   }
 
-  function formatBytes(bytes) {
-    if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
-    if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return bytes + ' B';
+  function fmtPhoneDisplay(num) {
+    const d = String(num || DEFAULT_WA).replace(/\D+/g, '');
+    if (d.startsWith('62') && d.length >= 11) {
+      return `+62 ${d.slice(2, 5)}-${d.slice(5, 9)}-${d.slice(9)}`;
+    }
+    return d ? '+' + d : '+62 812-2324-4234';
   }
 
   function toast(msg, type = 'ok') {
-    const el = document.createElement('div');
-    el.className = 'toast' + (type === 'err' ? ' err' : type === 'warn' ? ' warn' : '');
-    el.textContent = msg;
-    $('toastStack').appendChild(el);
-    setTimeout(() => el.remove(), 4200);
+    const t = document.createElement('div');
+    t.className = 'toast' + (type === 'err' ? ' err' : type === 'warn' ? ' warn' : '');
+    t.textContent = msg;
+    $('toastArea').appendChild(t);
+    setTimeout(() => t.remove(), 3500);
   }
 
-  async function apiJson(action, bodyObj = null) {
-    const opts = { credentials: 'same-origin' };
-    if (bodyObj !== null) {
-      opts.method = 'POST';
-      opts.headers = { 'Content-Type': 'application/json' };
-      opts.body = JSON.stringify(bodyObj);
-    }
+  async function apiJson(action, body = null) {
+    const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
     const res = await fetch(`${API}?action=${encodeURIComponent(action)}`, opts);
-    const data = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid.' }));
-    return { status: res.status, data };
+    return res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid.' }));
   }
 
-  // ==================== TABS ====================
-  function switchTab(tabName) {
-    state.activeTab = tabName;
-    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-    document.querySelectorAll('.nav-tab, .mnav-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tab === tabName);
-    });
-    const target = $(`tab-${tabName}`);
-    if (target) target.classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // ==================== PWA INSTALL & SERVICE WORKER ====================
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-
-  document.querySelectorAll('.nav-tab, .mnav-btn').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredInstall = e;
+    $('btnInstallApp').classList.remove('hidden');
+  });
+  $('btnInstallApp').addEventListener('click', async () => {
+    if (!state.deferredInstall) return;
+    state.deferredInstall.prompt();
+    await state.deferredInstall.userChoice;
+    state.deferredInstall = null;
+    $('btnInstallApp').classList.add('hidden');
   });
 
-  $('kpiWaCard').addEventListener('click', () => switchTab('settings'));
+  // ==================== NAVIGATION ====================
+  function switchTab(name) {
+    document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+    document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    const el = $(`tab-${name}`);
+    if (el) el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-  // ==================== DATA LOADING ====================
-  async function loadAllData() {
-    const { data } = await apiJson('list');
-    if (!data.ok) return;
+  // ==================== LOAD DATA ====================
+  async function loadAll() {
+    const data = await apiJson('list');
+    if (!data.ok) {
+      toast('Gagal memuat data server.', 'err');
+      return;
+    }
     state.reports = data.reports || [];
     state.settings = data.settings || {};
-    state.schedulePresets = data.schedule_presets || [];
+    state.presets = data.schedule_presets || [];
     state.otherCourses = data.other_courses || [];
 
-    renderKpis(data.stats || {});
-    renderQuickClassChips();
-    renderReports();
-    renderScheduleTab();
-    populateSettingsForm();
-    updateWaPreview();
+    const st = data.stats || {};
+    const cnt = st.total_reports ?? state.reports.length;
+    $('badgeCount').textContent = cnt;
+    $('mobBadge').textContent = cnt;
+    $('archiveStatsText').textContent = `${cnt} laporan • ${st.total_photos ?? 0} foto • ${st.total_docs ?? 0} dokumen`;
+
+    const waNum = state.settings.dosen_wa || DEFAULT_WA;
+    $('waTargetDisplay').textContent = fmtPhoneDisplay(waNum);
+    $('waDot').classList.toggle('off', !waNum);
+    $('waTopLabel').textContent = state.settings.has_fonnte_token ? 'Auto WA' : 'WA Pak Sugi';
+
+    renderClassRail();
+    renderHistory();
+    renderSchedule();
+    syncSettingsUI();
+    updateSlotSummary();
   }
 
-  function renderKpis(stats) {
-    $('kpiReports').textContent = stats.total_reports ?? state.reports.length;
-    $('kpiPhotos').textContent = stats.total_photos ?? 0;
-    $('kpiDocs').textContent = stats.total_docs ?? 0;
-    $('navCountBadge').textContent = stats.total_reports ?? state.reports.length;
-
-    const waCard = $('kpiWaCard');
-    const waConfigured = Boolean(stats.wa_configured);
-    const hasFonnte = Boolean(state.settings.has_fonnte_token);
-    if (waConfigured) {
-      waCard.classList.remove('unconfigured');
-      $('kpiWaStatus').textContent = hasFonnte ? 'Auto Fonnte Aktif' : 'Siap (+' + state.settings.dosen_wa + ')';
-      $('kpiWaSub').textContent = hasFonnte
-        ? 'Kirim otomatis ke +' + state.settings.dosen_wa
-        : 'Otomatis buka WA siap kirim (klik ubah)';
-      $('prevWaPill').textContent = hasFonnte ? 'Auto-Background' : 'Auto-Buka WA';
-    } else {
-      waCard.classList.add('unconfigured');
-      $('kpiWaStatus').textContent = 'Isi No. WA Dosen';
-      $('kpiWaSub').textContent = 'Klik di sini untuk isi nomor Bapak Sugiyanto';
-      $('prevWaPill').textContent = 'No. WA Belum Diisi';
-    }
-    $('prevDosenName').textContent = state.settings.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
+  // ==================== STEP 1: CLASS RAIL ====================
+  function selectClassPreset(p) {
+    $('fKelas').value = p.kelas;
+    $('fHari').value = p.hari;
+    $('fJam').value = p.jam;
+    $('fRuangan').value = p.ruangan;
+    document.querySelectorAll('.cls-card').forEach((c) => c.classList.toggle('active', c.dataset.kls === p.kelas));
+    updateSlotSummary();
   }
 
-  // ==================== QUICK SCHEDULE CHIPS ====================
-  function applyPresetToForm(preset) {
-    $('fKelas').value = preset.kelas;
-    $('fHari').value = preset.hari;
-    $('fJam').value = preset.jam;
-    $('fRuangan').value = preset.ruangan;
-    document.querySelectorAll('.class-chip').forEach((c) => {
-      c.classList.toggle('active', c.dataset.kelas === preset.kelas);
-    });
-    updateWaPreview();
-  }
-
-  function renderQuickClassChips() {
-    const wrap = $('quickClassChips');
-    wrap.innerHTML = '';
-    state.schedulePresets.forEach((p) => {
+  function renderClassRail() {
+    const rail = $('classRail');
+    const cur = $('fKelas').value.trim().toUpperCase() || 'TI24C';
+    rail.innerHTML = '';
+    state.presets.forEach((p) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'class-chip';
-      btn.dataset.kelas = p.kelas;
-      btn.innerHTML = `${esc(p.kelas)} <small>${esc(p.hari)} ${esc(p.jam.split(' ')[0])}</small>`;
-      btn.addEventListener('click', () => applyPresetToForm(p));
-      wrap.appendChild(btn);
+      btn.className = 'cls-card' + (p.kelas === cur ? ' active' : '');
+      btn.dataset.kls = p.kelas;
+      btn.innerHTML = `<strong>${esc(p.kelas)}</strong><small>${esc(p.hari)} • ${esc(p.jam.split(' ')[0])}</small>`;
+      btn.addEventListener('click', () => selectClassPreset(p));
+      rail.appendChild(btn);
     });
   }
 
-  // ==================== FILE UPLOAD HANDLING ====================
-  function bindDropZone(zoneId, inputId, kind) {
-    const zone = $(zoneId);
-    const input = $(inputId);
-    const addFiles = (fileList) => {
-      const arr = Array.from(fileList || []);
-      if (!arr.length) return;
-      if (kind === 'photo') {
-        arr.forEach((f) => {
-          if (f.size > 8 * 1024 * 1024) {
-            toast(`Foto ${f.name} melebihi 8 MB.`, 'warn');
-            return;
-          }
-          state.selectedPhotos.push(f);
-        });
-        renderSelectedPhotos();
-      } else {
-        arr.forEach((f) => {
-          if (f.size > 25 * 1024 * 1024) {
-            toast(`Dokumen ${f.name} melebihi 25 MB.`, 'warn');
-            return;
-          }
-          state.selectedDocs.push(f);
-        });
-        renderSelectedDocs();
-      }
-      input.value = '';
-      updateWaPreview();
-    };
-
-    input.addEventListener('change', () => addFiles(input.files));
-    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
-    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
-    zone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      zone.classList.remove('dragover');
-      addFiles(e.dataTransfer.files);
-    });
-  }
-
-  function renderSelectedPhotos() {
-    const grid = $('photoPreviewGrid');
-    grid.innerHTML = '';
-    state.selectedPhotos.forEach((file, idx) => {
-      const item = document.createElement('div');
-      item.className = 'prev-photo-item';
-      const url = URL.createObjectURL(file);
-      item.innerHTML = `
-        <img src="${url}" alt="${esc(file.name)}">
-        <button type="button" class="rm-btn" title="Hapus">&times;</button>
-        <div class="cap" title="${esc(file.name)}">${esc(file.name)}</div>
-      `;
-      item.querySelector('.rm-btn').addEventListener('click', () => {
-        URL.revokeObjectURL(url);
-        state.selectedPhotos.splice(idx, 1);
-        renderSelectedPhotos();
-        updateWaPreview();
-      });
-      grid.appendChild(item);
-    });
-  }
-
-  function renderSelectedDocs() {
-    const list = $('docPreviewList');
-    list.innerHTML = '';
-    state.selectedDocs.forEach((file, idx) => {
-      const ext = (file.name.split('.').pop() || 'file').toLowerCase();
-      const cls = ext === 'zip' || ext === 'rar' ? 'zip' : ext === 'pdf' ? '' : 'doc';
-      const row = document.createElement('div');
-      row.className = 'prev-doc-item';
-      row.innerHTML = `
-        <div>
-          <span class="ext-badge ${cls}">${esc(ext)}</span>
-          <strong>${esc(file.name)}</strong>
-          <small style="color:#64748B;">(${formatBytes(file.size)})</small>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm">Hapus</button>
-      `;
-      row.querySelector('button').addEventListener('click', () => {
-        state.selectedDocs.splice(idx, 1);
-        renderSelectedDocs();
-        updateWaPreview();
-      });
-      list.appendChild(row);
-    });
-  }
-
-  bindDropZone('photoDropZone', 'fPhotos', 'photo');
-  bindDropZone('docDropZone', 'fDocs', 'doc');
-
-  // ==================== LIVE WHATSAPP PREVIEW ====================
-  function buildLiveWaPreview() {
-    const dosenNama = state.settings.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
-    const asdosNama = state.settings.asdos_nama || 'Adin Nugraha';
-    const asdosNim = state.settings.asdos_nim || '230511143';
-    const judul = $('fJudul').value.trim() || '[Judul Laporan Praktikum]';
-    const pertemuan = $('fPertemuan').value;
-    const platform = $('fPlatform').value;
-    const kelas = $('fKelas').value.trim().toUpperCase() || '[Kelas]';
+  function updateSlotSummary() {
+    const kls = $('fKelas').value.trim().toUpperCase() || '-';
     const hari = $('fHari').value;
-    const tanggal = $('fTanggal').value || new Date().toISOString().slice(0, 10);
-    const jam = $('fJam').value.trim() || '[Jam]';
-    const ruangan = $('fRuangan').value.trim() || '[Ruangan]';
-    const hadir = $('fHadir').value || '0';
-    const total = $('fTotalMhs').value || '0';
-    const status = $('fStatus').value;
-    const deskripsi = $('fDeskripsi').value.trim() || '[Keterangan & deskripsi kegiatan praktikum...]';
-    const kendala = $('fKendala').value.trim();
-    const repo = $('fRepoUrl').value.trim();
+    const jam = $('fJam').value.trim() || '-';
+    const ruang = $('fRuangan').value.trim() || '-';
+    const tgl = $('fTanggal').value || new Date().toISOString().slice(0, 10);
+    $('slotSummaryText').innerHTML = `<strong>${esc(kls)}</strong> &bull; ${esc(hari)} &bull; ${esc(jam)} WIB &bull; ${esc(ruang)}`;
+    $('slotDateBadge').textContent = tgl;
+  }
 
+  ['fKelas', 'fHari', 'fJam', 'fRuangan', 'fTanggal'].forEach((id) => {
+    $(id).addEventListener('input', updateSlotSummary);
+    $(id).addEventListener('change', updateSlotSummary);
+  });
+
+  $('btnToggleScheduleEdit').addEventListener('click', () => {
+    const box = $('manualScheduleBox');
+    const open = box.classList.toggle('hidden');
+    $('btnToggleScheduleEdit').textContent = open ? 'Ubah Jam / Ruang ▾' : 'Tutup ▴';
+  });
+
+  // ==================== FILE PICKERS ====================
+  function bindPicker(tileId, inputId, kind) {
+    const tile = $(tileId);
+    const inp = $(inputId);
+    const add = (flist) => {
+      Array.from(flist || []).forEach((f) => {
+        if (kind === 'photo') {
+          if (f.size > 8 * 1024 * 1024) return toast(`Foto ${f.name} > 8 MB`, 'warn');
+          state.photos.push(f);
+        } else {
+          if (f.size > 25 * 1024 * 1024) return toast(`File ${f.name} > 25 MB`, 'warn');
+          state.docs.push(f);
+        }
+      });
+      inp.value = '';
+      renderSelectedFiles();
+    };
+    inp.addEventListener('change', () => add(inp.files));
+    tile.addEventListener('dragover', (e) => { e.preventDefault(); tile.classList.add('drag'); });
+    tile.addEventListener('dragleave', () => tile.classList.remove('drag'));
+    tile.addEventListener('drop', (e) => { e.preventDefault(); tile.classList.remove('drag'); add(e.dataTransfer.files); });
+  }
+
+  function renderSelectedFiles() {
+    const ps = $('photoStrip');
+    ps.innerHTML = '';
+    state.photos.forEach((f, i) => {
+      const url = URL.createObjectURL(f);
+      const d = document.createElement('div');
+      d.className = 'p-thumb';
+      d.innerHTML = `<img src="${url}" alt="${esc(f.name)}"><button type="button">&times;</button>`;
+      d.querySelector('button').addEventListener('click', () => {
+        URL.revokeObjectURL(url);
+        state.photos.splice(i, 1);
+        renderSelectedFiles();
+      });
+      ps.appendChild(d);
+    });
+
+    const dl = $('docChipList');
+    dl.innerHTML = '';
+    state.docs.forEach((f, i) => {
+      const ext = (f.name.split('.').pop() || 'file').toLowerCase();
+      const cls = ext === 'zip' || ext === 'rar' ? 'zip' : '';
+      const row = document.createElement('div');
+      row.className = 'f-chip';
+      row.innerHTML = `<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span class="ext ${cls}">${esc(ext)}</span>${esc(f.name)} <small style="color:#64748B;">(${fmtSize(f.size)})</small></span><button type="button" class="btn-soft btn-xs">&times;</button>`;
+      row.querySelector('button').addEventListener('click', () => {
+        state.docs.splice(i, 1);
+        renderSelectedFiles();
+      });
+      dl.appendChild(row);
+    });
+  }
+
+  bindPicker('photoDrop', 'fPhotos', 'photo');
+  bindPicker('docDrop', 'fDocs', 'doc');
+
+  // ==================== BUILD LIVE WA PREVIEW ====================
+  function composeWaText() {
+    const s = state.settings;
+    const dosen = s.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
+    const asdos = s.asdos_nama || 'Adin Nugraha';
+    const nim = s.asdos_nim || '230511143';
     const lines = [
       "Assalamu'alaikum Wr. Wb.",
-      `Yth. Bapak *${dosenNama}*,`,
+      `Yth. Bapak *${dosen}*,`,
       '',
       'Berikut kami sampaikan *Laporan Pelaksanaan Praktikum PBP (UMC)*:',
       '━━━━━━━━━━━━━━━━━━━━',
-      `• *Judul* : ${judul}`,
-      `• *Pertemuan* : ${pertemuan} (${platform})`,
-      `• *Kelas* : *${kelas}*`,
-      `• *Hari / Tgl* : ${hari}, ${tanggal}`,
-      `• *Jam* : ${jam} WIB`,
-      `• *Ruangan* : ${ruangan}`,
-      `• *Kehadiran* : ${hadir} / ${total} mahasiswa`,
-      `• *Status* : *${status}*`,
+      `• *Judul* : ${$('fJudul').value.trim() || '[Judul Praktikum]'}`,
+      `• *Pertemuan* : ${$('fPertemuan').value} (${$('fPlatform').value})`,
+      `• *Kelas* : *${$('fKelas').value.trim().toUpperCase() || 'TI24C'}*`,
+      `• *Hari / Tgl* : ${$('fHari').value}, ${$('fTanggal').value}`,
+      `• *Jam* : ${$('fJam').value.trim()} WIB`,
+      `• *Ruangan* : ${$('fRuangan').value.trim()}`,
+      `• *Kehadiran* : ${$('fHadir').value || 0} / ${$('fTotalMhs').value || 0} mahasiswa`,
+      `• *Status* : *${$('fStatus').value}*`,
       '━━━━━━━━━━━━━━━━━━━━',
       '',
       '*Deskripsi & Keterangan:*',
-      deskripsi,
+      $('fDeskripsi').value.trim() || '[Keterangan praktikum...]',
     ];
-    if (kendala) {
-      lines.push('', '*Kendala & Solusi di Lab:*', kendala);
-    }
-    if (repo) {
-      lines.push('', '*Link GitHub / Referensi:*', repo);
-    }
-    if (state.selectedPhotos.length) {
-      lines.push('', `*Foto Dokumentasi (${state.selectedPhotos.length} file):*`);
-      state.selectedPhotos.forEach((f, i) => lines.push(`${i + 1}. ${f.name} — [tautan otomatis setelah unggah]`));
-    }
-    if (state.selectedDocs.length) {
-      lines.push('', `*Dokumen Lampiran PDF/ZIP (${state.selectedDocs.length} file):*`);
-      state.selectedDocs.forEach((f, i) => lines.push(`${i + 1}. ${f.name} (${formatBytes(f.size)}) — [tautan otomatis]`));
-    }
-    lines.push(
-      '',
-      '*Lihat & Cetak Laporan Resmi (A4):*',
-      '[tautan resmi otomatis dibuat server]',
-      '',
-      'Hormat saya,',
-      `*${asdosNama}* (NIM. ${asdosNim})`,
-      '_Asisten Dosen PBP — S1 Teknik Informatika UMC_'
-    );
+    const kend = $('fKendala').value.trim();
+    if (kend) lines.push('', '*Kendala & Solusi di Lab:*', kend);
+    const repo = $('fRepoUrl').value.trim();
+    if (repo) lines.push('', '*Link GitHub:*', repo);
+    if (state.photos.length) lines.push('', `*Foto Dokumentasi:* ${state.photos.length} file (tautan otomatis setelah unggah)`);
+    if (state.docs.length) lines.push('', `*Dokumen PDF/ZIP:* ${state.docs.length} file (tautan otomatis setelah unggah)`);
+    lines.push('', 'Hormat saya,', `*${asdos}* (NIM. ${nim})`, '_Asisten Dosen PBP — S1 Teknik Informatika UMC_');
     return lines.join('\n');
   }
 
-  function updateWaPreview() {
-    $('waPreviewText').textContent = buildLiveWaPreview();
+  function openWaSheet({ title, status, isWarn = false, msg, waUrl, viewUrl = '' }) {
+    $('waSheetTitle').textContent = title;
+    const st = $('waSheetStatus');
+    if (status) {
+      st.textContent = status;
+      st.className = 'status-pill' + (isWarn ? ' warn' : '');
+      st.classList.remove('hidden');
+    } else {
+      st.classList.add('hidden');
+    }
+    $('waSheetMsg').textContent = msg;
+    $('waSendNowBtn').href = waUrl;
+    const vBtn = $('waViewA4Btn');
+    if (viewUrl && viewUrl !== '#') {
+      vBtn.href = viewUrl;
+      vBtn.classList.remove('hidden');
+    } else {
+      vBtn.classList.add('hidden');
+    }
+    $('waSheet').classList.remove('hidden');
   }
 
-  ['fJudul', 'fPertemuan', 'fPlatform', 'fKelas', 'fRuangan', 'fHari', 'fTanggal', 'fJam', 'fStatus', 'fHadir', 'fTotalMhs', 'fDeskripsi', 'fKendala', 'fRepoUrl'].forEach((id) => {
-    $(id).addEventListener('input', updateWaPreview);
-    $(id).addEventListener('change', updateWaPreview);
+  $('btnPreviewWa').addEventListener('click', () => {
+    const msg = composeWaText();
+    const num = (state.settings.dosen_wa || DEFAULT_WA).replace(/\D+/g, '');
+    openWaSheet({
+      title: '👁️ Pratinjau Pesan WA Pak Sugiyanto',
+      msg,
+      waUrl: `https://wa.me/${num}?text=${encodeURIComponent(msg)}`,
+    });
   });
 
-  $('btnCopyPreviewWa').addEventListener('click', async () => {
+  $('waCopyBtn').addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText($('waPreviewText').textContent);
-      toast('Teks pratinjau WA berhasil disalin!');
+      await navigator.clipboard.writeText($('waSheetMsg').textContent);
+      toast('Pesan WA berhasil disalin!');
     } catch {
-      toast('Gagal menyalin ke clipboard.', 'warn');
+      toast('Gagal menyalin.', 'warn');
     }
   });
 
-  // ==================== CREATE / UPDATE REPORT ====================
-  function resetComposeForm() {
-    $('editReportId').value = '';
-    $('reportForm').reset();
+  // ==================== SUBMIT WITH REAL UPLOAD PROGRESS ====================
+  function resetForm() {
+    $('editId').value = '';
+    $('fJudul').value = '';
+    $('fDeskripsi').value = '';
+    $('fKendala').value = '';
+    $('fRepoUrl').value = '';
     $('fTanggal').value = new Date().toISOString().slice(0, 10);
-    $('fPertemuan').value = 'Pertemuan 9';
-    $('fHadir').value = 35;
-    $('fTotalMhs').value = 38;
-    $('fSendWa').checked = true;
-    state.selectedPhotos = [];
-    state.selectedDocs = [];
-    renderSelectedPhotos();
-    renderSelectedDocs();
-    $('existingFilesBox').classList.add('hidden');
+    $('optionalDetails').open = false;
+    state.photos = [];
+    state.docs = [];
+    renderSelectedFiles();
+    $('existingFilesWrap').classList.add('hidden');
     $('existingFilesList').innerHTML = '';
-    $('formHeading').textContent = 'Buat Laporan Praktikum Baru';
-    $('formSubheading').textContent = 'Pilih kelas untuk isi otomatis hari, jam, & ruangan — unggah foto/PDF/ZIP lalu kirim otomatis ke WA Bapak Sugiyanto.';
-    $('btnSubmitReport').textContent = '🚀 Unggah Laporan & Kirim WA Bapak Sugiyanto';
+    $('formTitle').textContent = 'Laporan Cepat Praktikum';
+    $('formSub').textContent = '1 tap pilih kelas, isi materi & unggah foto/PDF/ZIP — langsung kirim ke WA Pak Sugiyanto.';
+    $('btnSubmit').textContent = '🚀 Unggah & Kirim WA Pak Sugiyanto';
     $('btnCancelEdit').classList.add('hidden');
-    document.querySelectorAll('.class-chip').forEach((c) => c.classList.remove('active'));
-    updateWaPreview();
+    updateSlotSummary();
   }
 
-  $('btnResetForm').addEventListener('click', resetComposeForm);
-  $('btnCancelEdit').addEventListener('click', resetComposeForm);
+  $('btnCancelEdit').addEventListener('click', resetForm);
+
+  function uploadWithProgress(url, formData) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url, true);
+      xhr.upload.addEventListener('progress', (e) => {
+        if (!e.lengthComputable) return;
+        const pct = Math.round((e.loaded / e.total) * 100);
+        $('uploadProgFill').style.width = pct + '%';
+        $('uploadProgPct').textContent = pct + '%';
+      });
+      xhr.onload = () => {
+        try {
+          resolve(JSON.parse(xhr.responseText));
+        } catch {
+          reject(new Error('Respons server tidak valid'));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah'));
+      xhr.send(formData);
+    });
+  }
 
   $('reportForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const editId = $('editReportId').value.trim();
     const judul = $('fJudul').value.trim();
+    const desk = $('fDeskripsi').value.trim();
     const kelas = $('fKelas').value.trim();
-    const jam = $('fJam').value.trim();
-    const ruangan = $('fRuangan').value.trim();
-    const deskripsi = $('fDeskripsi').value.trim();
-
-    if (!judul || !kelas || !jam || !ruangan || !deskripsi) {
-      toast('Mohon lengkapi Judul, Kelas, Jam, Ruangan, dan Keterangan/Deskripsi.', 'err');
+    if (!judul || !desk || !kelas) {
+      toast('Isi Judul dan Keterangan terlebih dahulu.', 'err');
       return;
     }
 
+    const editId = $('editId').value.trim();
     const fd = new FormData();
     if (editId) fd.append('id', editId);
     fd.append('judul', judul);
@@ -356,38 +348,33 @@
     fd.append('tanggal', $('fTanggal').value);
     fd.append('hari', $('fHari').value);
     fd.append('kelas', kelas.toUpperCase());
-    fd.append('jam', jam);
-    fd.append('ruangan', ruangan);
+    fd.append('jam', $('fJam').value.trim());
+    fd.append('ruangan', $('fRuangan').value.trim());
     fd.append('platform', $('fPlatform').value);
     fd.append('hadir', $('fHadir').value || '0');
     fd.append('total_mhs', $('fTotalMhs').value || '0');
     fd.append('status', $('fStatus').value);
-    fd.append('deskripsi', deskripsi);
+    fd.append('deskripsi', desk);
     fd.append('kendala', $('fKendala').value.trim());
     fd.append('repo_url', $('fRepoUrl').value.trim());
-    fd.append('send_wa', $('fSendWa').checked ? '1' : '0');
+    fd.append('send_wa', '1');
 
     if (editId) {
-      const rmIds = Array.from(document.querySelectorAll('.rm-existing-file:checked')).map((el) => el.value);
+      const rmIds = Array.from(document.querySelectorAll('.rm-old-file:checked')).map((el) => el.value);
       fd.append('remove_file_ids', JSON.stringify(rmIds));
     }
+    state.photos.forEach((f) => fd.append('photos[]', f));
+    state.docs.forEach((f) => fd.append('docs[]', f));
 
-    state.selectedPhotos.forEach((f) => fd.append('photos[]', f));
-    state.selectedDocs.forEach((f) => fd.append('docs[]', f));
-
-    const btn = $('btnSubmitReport');
+    const btn = $('btnSubmit');
     btn.disabled = true;
-    const origText = btn.textContent;
-    btn.textContent = 'Mengunggah ke server...';
+    $('uploadProgWrap').classList.remove('hidden');
+    $('uploadProgFill').style.width = '15%';
+    $('uploadProgPct').textContent = '15%';
+    $('uploadProgLabel').textContent = state.photos.length + state.docs.length > 0 ? 'Mengunggah foto & dokumen...' : 'Menyimpan laporan...';
 
     try {
-      const action = editId ? 'update' : 'create';
-      const res = await fetch(`${API}?action=${action}`, {
-        method: 'POST',
-        body: fd,
-        credentials: 'same-origin',
-      });
-      const data = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid.' }));
+      const data = await uploadWithProgress(`${API}?action=${editId ? 'update' : 'create'}`, fd);
       if (!data.ok) {
         toast(data.error || 'Gagal menyimpan laporan.', 'err');
         return;
@@ -395,416 +382,314 @@
       if (data.upload_warnings && data.upload_warnings.length) {
         data.upload_warnings.forEach((w) => toast(w, 'warn'));
       }
-
       const rep = data.report;
-      const wa = data.wa || { wa_status: rep.wa_status, wa_log: rep.wa_log, wa_url: rep.wa_url, wa_message: rep.wa_message, sent_auto: false };
+      const wa = data.wa || { wa_url: rep.wa_url, wa_message: rep.wa_message, wa_log: rep.wa_log, sent_auto: false };
 
-      resetComposeForm();
-      await loadAllData();
+      resetForm();
+      await loadAll();
 
       if (editId) {
-        toast('Perubahan laporan berhasil disimpan!');
+        toast('Laporan diperbarui!');
         switchTab('history');
       } else {
-        openWaModal(rep, wa);
-        // Auto-buka WhatsApp jika tidak terkirim background via Fonnte dan checkbox auto_open aktif
+        openWaSheet({
+          title: wa.sent_auto ? '✅ Terkirim Otomatis ke WA Pak Sugiyanto!' : '✅ Laporan Terunggah — Siap Kirim WA',
+          status: wa.wa_log,
+          isWarn: wa.wa_status === 'failed_auto',
+          msg: wa.wa_message,
+          waUrl: wa.wa_url,
+          viewUrl: rep.view_url,
+        });
         if (!wa.sent_auto && state.settings.auto_open_wa !== false && wa.wa_url) {
           window.open(wa.wa_url, '_blank', 'noopener');
         }
       }
     } catch (err) {
-      toast('Gagal terhubung ke server: ' + err.message, 'err');
+      toast(err.message, 'err');
     } finally {
       btn.disabled = false;
-      btn.textContent = origText;
+      setTimeout(() => {
+        $('uploadProgWrap').classList.add('hidden');
+        $('uploadProgFill').style.width = '0%';
+      }, 400);
     }
   });
 
-  function openWaModal(rep, wa) {
-    $('waModalTitle').textContent = wa.sent_auto
-      ? '✅ Terkirim Otomatis ke WA Dr. Sugiyanto!'
-      : '✅ Laporan Diunggah — Siap Kirim ke WhatsApp';
-    const banner = $('waModalStatus');
-    banner.textContent = wa.wa_log || 'Laporan & lampiran tersimpan di server.';
-    banner.className = 'wa-status-banner' + (wa.wa_status === 'failed_auto' ? ' warn' : '');
-    $('waModalMsg').textContent = wa.wa_message || rep.wa_message || '';
-    $('waModalOpenBtn').href = wa.wa_url || rep.wa_url || '#';
-    $('waModalViewBtn').href = rep.view_url || '#';
-    $('waModal').classList.remove('hidden');
-  }
-
-  $('waModalCopyBtn').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText($('waModalMsg').textContent);
-      toast('Pesan WhatsApp berhasil disalin!');
-    } catch {
-      toast('Gagal menyalin pesan.', 'warn');
-    }
-  });
-
-  // ==================== RENDER HISTORY ====================
-  function getFilteredReports() {
-    const q = $('searchInput').value.trim().toLowerCase();
-    const kls = $('filterKelas').value;
-    const st = $('filterStatus').value;
+  // ==================== ARSIP / HISTORY ====================
+  function getFiltered() {
+    const q = $('searchBox').value.trim().toLowerCase();
     return state.reports.filter((r) => {
-      if (kls && r.kelas !== kls) return false;
-      if (st && r.status !== st) return false;
+      if (state.filterKelas && r.kelas !== state.filterKelas) return false;
       if (q) {
-        const hay = `${r.id} ${r.judul} ${r.kelas} ${r.ruangan} ${r.pertemuan} ${r.deskripsi} ${r.kendala}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const h = `${r.judul} ${r.kelas} ${r.ruangan} ${r.pertemuan} ${r.deskripsi} ${r.kendala}`.toLowerCase();
+        if (!h.includes(q)) return false;
       }
       return true;
     });
   }
 
-  function renderReports() {
-    const list = $('reportsList');
-    const items = getFilteredReports();
+  function renderHistory() {
+    const list = $('historyList');
+    const items = getFiltered();
     if (!items.length) {
-      list.innerHTML = '<div class="empty-state"><strong>Belum ada laporan yang cocok.</strong><br>Silakan buat laporan baru pada tab <em>Buat Laporan</em>.</div>';
+      list.innerHTML = '<div class="empty">Belum ada laporan untuk filter ini.</div>';
       return;
     }
-
     list.innerHTML = '';
     items.forEach((r) => {
       const card = document.createElement('article');
-      card.className = 'report-card';
-
-      const statusCls = r.status === 'Terlaksana' ? 'badge-ok' : 'badge-warn';
-      const waBadge = r.wa_status === 'sent_auto'
-        ? '<span class="badge badge-wa-auto">✓ WA Terkirim Otomatis</span>'
-        : '<span class="badge badge-wa-man">WA Siap Kirim</span>';
+      card.className = 'h-card';
 
       const photosHtml = (r.photos || []).length
-        ? `<div class="rep-gallery">${r.photos.map((p) =>
-            `<img class="rep-thumb" src="${esc(p.path)}" alt="${esc(p.original_name)}" data-full="${esc(p.path)}" data-cap="${esc(p.original_name)} (${esc(p.size_human || '')})">`
-          ).join('')}</div>`
+        ? `<div class="h-photos">${r.photos.map((p) => `<img src="${esc(p.path)}" alt="${esc(p.original_name)}" data-src="${esc(p.path)}" data-cap="${esc(p.original_name)}">`).join('')}</div>`
         : '';
 
       const docsHtml = (r.docs || []).length
-        ? `<div class="rep-docs">${r.docs.map((d) => {
-            const ext = (d.ext || 'file').toLowerCase();
-            const bcls = ext === 'zip' || ext === 'rar' ? 'zip' : ext === 'pdf' ? '' : 'doc';
-            return `<a class="doc-chip" href="${esc(d.path)}" target="_blank" download><span class="ext-badge ${bcls}">${esc(ext)}</span>${esc(d.original_name)} <small>(${esc(d.size_human || '')})</small></a>`;
-          }).join('')}</div>`
-        : '';
-
-      const kendalaHtml = r.kendala
-        ? `<div class="rep-kendala"><strong>Kendala &amp; Solusi:</strong> ${esc(r.kendala)}</div>`
-        : '';
-
-      const repoHtml = r.repo_url
-        ? `<div style="font-size:12px;margin-bottom:6px;">🔗 <a href="${esc(r.repo_url)}" target="_blank" rel="noopener" style="color:#2563EB;font-weight:600;">${esc(r.repo_url)}</a></div>`
+        ? `<div class="h-docs">${r.docs.map((d) => `<a class="h-doc-link" href="${esc(d.path)}" target="_blank" download>📎 ${esc(d.original_name)} (${esc(d.size_human || '')})</a>`).join('')}</div>`
         : '';
 
       card.innerHTML = `
-        <div class="rep-top">
-          <div>
-            <div class="rep-badges">
-              <span class="badge badge-cls">${esc(r.kelas)}</span>
-              <span class="badge badge-p">${esc(r.pertemuan)}</span>
-              <span class="badge ${statusCls}">${esc(r.status)}</span>
-              ${waBadge}
-            </div>
-            <h3 class="rep-title">${esc(r.judul)}</h3>
+        <div class="h-top">
+          <div class="h-tags">
+            <span class="tag cls">${esc(r.kelas)}</span>
+            <span class="tag">${esc(r.pertemuan)}</span>
+            <span class="tag ${r.status === 'Terlaksana' ? 'ok' : 'warn'}">${esc(r.status)}</span>
           </div>
-          <span class="mono" style="font-size:11px;color:#64748B;">${esc(r.id)}</span>
+          <span class="mono" style="font-size:11px;color:#64748B;">${esc(r.tanggal)}</span>
         </div>
-        <div class="rep-meta">
-          <span>📅 ${esc(r.hari)}, ${esc(r.tanggal)}</span>
-          <span>⏰ ${esc(r.jam)} WIB</span>
-          <span>🏫 ${esc(r.ruangan)}</span>
-          <span>👥 Hadir: <strong>${r.hadir}/${r.total_mhs}</strong></span>
-          <span>💻 ${esc(r.platform)}</span>
-        </div>
-        <p class="rep-desc">${esc(r.deskripsi)}</p>
-        ${kendalaHtml}
-        ${repoHtml}
+        <h3 class="h-title">${esc(r.judul)}</h3>
+        <div class="h-meta">${esc(r.hari)} &bull; ${esc(r.jam)} WIB &bull; ${esc(r.ruangan)} &bull; Hadir ${r.hadir}/${r.total_mhs}</div>
+        <p class="h-desc">${esc(r.deskripsi)}</p>
         ${photosHtml}
         ${docsHtml}
-        <div class="rep-footer">
-          <span class="rep-wa-log">${esc(r.wa_log || '')}</span>
-          <div class="rep-actions">
-            <button type="button" class="btn btn-emerald btn-sm act-wa">💬 Kirim WA</button>
-            <a class="btn btn-outline btn-sm" href="${esc(r.view_url)}" target="_blank" rel="noopener">🖨️ A4 Dosen</a>
-            <button type="button" class="btn btn-outline btn-sm act-edit">✏️ Edit</button>
-            <button type="button" class="btn btn-outline btn-sm act-del" style="color:#DC2626;border-color:#FECACA;">🗑️ Hapus</button>
-          </div>
+        <div class="h-actions">
+          <button type="button" class="btn-wa-green act-wa">💬 WA Pak Sugi</button>
+          <a class="btn-soft" href="${esc(r.view_url)}" target="_blank" rel="noopener">📄 A4</a>
+          <button type="button" class="btn-soft act-edit">✏️ Edit</button>
+          <button type="button" class="btn-soft act-del" style="color:#DC2626;">🗑️</button>
         </div>
       `;
 
-      // Lightbox clicks
-      card.querySelectorAll('.rep-thumb').forEach((img) => {
-        img.addEventListener('click', () => {
-          $('lightboxImg').src = img.dataset.full;
-          $('lightboxCap').textContent = img.dataset.cap;
-          $('lightboxModal').classList.remove('hidden');
+      card.querySelectorAll('.h-photos img').forEach((im) => {
+        im.addEventListener('click', () => {
+          $('lbImg').src = im.dataset.src;
+          $('lbCap').textContent = im.dataset.cap;
+          $('lightbox').classList.remove('hidden');
         });
       });
 
-      // Resend WA
       card.querySelector('.act-wa').addEventListener('click', async () => {
-        const { data } = await apiJson('resend_wa', { id: r.id });
-        if (!data.ok) {
-          toast(data.error || 'Gagal memproses WA.', 'err');
-          return;
-        }
-        await loadAllData();
-        openWaModal(r, data.wa);
-        if (!data.wa.sent_auto && data.wa.wa_url) {
-          window.open(data.wa.wa_url, '_blank', 'noopener');
-        }
+        const res = await apiJson('resend_wa', { id: r.id });
+        if (!res.ok) return toast(res.error || 'Gagal WA', 'err');
+        await loadAll();
+        openWaSheet({
+          title: res.wa.sent_auto ? '✅ Terkirim Otomatis ke WA Pak Sugiyanto!' : '💬 Kirim ke WA Pak Sugiyanto',
+          status: res.wa.wa_log,
+          isWarn: res.wa.wa_status === 'failed_auto',
+          msg: res.wa.wa_message,
+          waUrl: res.wa.wa_url,
+          viewUrl: r.view_url,
+        });
+        if (!res.wa.sent_auto && res.wa.wa_url) window.open(res.wa.wa_url, '_blank', 'noopener');
       });
 
-      // Edit
-      card.querySelector('.act-edit').addEventListener('click', () => startEditReport(r));
+      card.querySelector('.act-edit').addEventListener('click', () => {
+        $('editId').value = r.id;
+        $('fJudul').value = r.judul || '';
+        $('fPertemuan').value = r.pertemuan || 'Pertemuan 9';
+        $('fStatus').value = r.status || 'Terlaksana';
+        $('fKelas').value = r.kelas || 'TI24C';
+        $('fHari').value = r.hari || 'Senin';
+        $('fTanggal').value = r.tanggal || new Date().toISOString().slice(0, 10);
+        $('fJam').value = r.jam || '';
+        $('fRuangan').value = r.ruangan || '';
+        $('fPlatform').value = r.platform || 'Visual / Desktop';
+        $('fHadir').value = r.hadir ?? 35;
+        $('fTotalMhs').value = r.total_mhs ?? 38;
+        $('fDeskripsi').value = r.deskripsi || '';
+        $('fKendala').value = r.kendala || '';
+        $('fRepoUrl').value = r.repo_url || '';
 
-      // Delete
+        const existing = [...(r.photos || []).map((x) => ({ ...x, t: 'Foto' })), ...(r.docs || []).map((x) => ({ ...x, t: 'Dok' }))];
+        if (existing.length) {
+          $('existingFilesWrap').classList.remove('hidden');
+          $('existingFilesList').innerHTML = existing.map((f) => `
+            <label class="f-chip" style="cursor:pointer;">
+              <span><input type="checkbox" class="rm-old-file" value="${esc(f.id)}" style="margin-right:7px;">[${f.t}] ${esc(f.original_name)}</span>
+              <small style="color:#DC2626;">Hapus</small>
+            </label>
+          `).join('');
+        } else {
+          $('existingFilesWrap').classList.add('hidden');
+        }
+
+        $('formTitle').textContent = 'Edit Laporan';
+        $('formSub').textContent = `Mengubah ${r.id}`;
+        $('btnSubmit').textContent = '💾 Simpan Perubahan';
+        $('btnCancelEdit').classList.remove('hidden');
+        renderClassRail();
+        updateSlotSummary();
+        switchTab('compose');
+      });
+
       card.querySelector('.act-del').addEventListener('click', () => {
-        state.pendingDeleteId = r.id;
-        $('deleteModalDesc').innerHTML = `Anda yakin ingin menghapus laporan <strong>${esc(r.judul)}</strong> (${esc(r.kelas)} — ${esc(r.pertemuan)})?`;
-        $('deleteModal').classList.remove('hidden');
+        state.deleteId = r.id;
+        $('delText').innerHTML = `Hapus <strong>${esc(r.judul)}</strong> (${esc(r.kelas)}) beserta seluruh foto &amp; dokumennya?`;
+        $('delSheet').classList.remove('hidden');
       });
 
       list.appendChild(card);
     });
   }
 
-  function startEditReport(r) {
-    $('editReportId').value = r.id;
-    $('fJudul').value = r.judul || '';
-    $('fPertemuan').value = r.pertemuan || 'Pertemuan 9';
-    $('fPlatform').value = r.platform || 'Visual / Desktop';
-    $('fKelas').value = r.kelas || '';
-    $('fRuangan').value = r.ruangan || '';
-    $('fHari').value = r.hari || 'Senin';
-    $('fTanggal').value = r.tanggal || new Date().toISOString().slice(0, 10);
-    $('fJam').value = r.jam || '';
-    $('fStatus').value = r.status || 'Terlaksana';
-    $('fHadir').value = r.hadir ?? 0;
-    $('fTotalMhs').value = r.total_mhs ?? 0;
-    $('fDeskripsi').value = r.deskripsi || '';
-    $('fKendala').value = r.kendala || '';
-    $('fRepoUrl').value = r.repo_url || '';
-
-    const allExisting = [
-      ...(r.photos || []).map((p) => ({ ...p, kind: 'Foto' })),
-      ...(r.docs || []).map((d) => ({ ...d, kind: 'Dokumen' })),
-    ];
-    if (allExisting.length) {
-      $('existingFilesBox').classList.remove('hidden');
-      $('existingFilesList').innerHTML = allExisting.map((f) => `
-        <label class="prev-doc-item" style="cursor:pointer;">
-          <span><input type="checkbox" class="rm-existing-file" value="${esc(f.id)}" style="margin-right:8px;">[${f.kind}] <strong>${esc(f.original_name)}</strong> (${esc(f.size_human || '')})</span>
-          <span style="font-size:11px;color:#DC2626;">Centang utk hapus</span>
-        </label>
-      `).join('');
-    } else {
-      $('existingFilesBox').classList.add('hidden');
-      $('existingFilesList').innerHTML = '';
-    }
-
-    $('formHeading').textContent = 'Edit Laporan: ' + r.id;
-    $('formSubheading').textContent = 'Perbarui data laporan atau tambahkan foto/dokumen lampiran baru.';
-    $('btnSubmitReport').textContent = '💾 Simpan Perubahan Laporan';
-    $('btnCancelEdit').classList.remove('hidden');
-    updateWaPreview();
-    switchTab('compose');
-  }
-
-  $('confirmDeleteBtn').addEventListener('click', async () => {
-    if (!state.pendingDeleteId) return;
-    const { data } = await apiJson('delete', { id: state.pendingDeleteId });
-    $('deleteModal').classList.add('hidden');
-    state.pendingDeleteId = null;
-    if (!data.ok) {
-      toast(data.error || 'Gagal menghapus laporan.', 'err');
-      return;
-    }
-    toast('Laporan beserta lampirannya berhasil dihapus permanen.');
-    await loadAllData();
+  $('searchBox').addEventListener('input', renderHistory);
+  document.querySelectorAll('.fpill').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.filterKelas = b.dataset.kls;
+      document.querySelectorAll('.fpill').forEach((x) => x.classList.toggle('active', x === b));
+      renderHistory();
+    });
   });
 
-  ['searchInput', 'filterKelas', 'filterStatus'].forEach((id) => {
-    $(id).addEventListener('input', renderReports);
-    $(id).addEventListener('change', renderReports);
+  $('btnConfirmDel').addEventListener('click', async () => {
+    if (!state.deleteId) return;
+    const res = await apiJson('delete', { id: state.deleteId });
+    $('delSheet').classList.add('hidden');
+    state.deleteId = null;
+    if (!res.ok) return toast(res.error || 'Gagal hapus', 'err');
+    toast('Laporan dihapus.');
+    await loadAll();
   });
 
-  // ==================== EXPORT CSV & PRINT RECAP ====================
-  $('btnExportCsv').addEventListener('click', () => {
-    const items = getFilteredReports();
-    if (!items.length) {
-      toast('Tidak ada data laporan untuk diekspor.', 'warn');
-      return;
-    }
-    const headers = ['No', 'Kode Laporan', 'Pertemuan', 'Kelas', 'Hari', 'Tanggal', 'Jam', 'Ruangan', 'Platform', 'Hadir', 'Total Mhs', 'Status', 'Judul', 'Deskripsi', 'Kendala', 'Jumlah Foto', 'Jumlah Dokumen', 'Status WA', 'Tautan A4'];
-    const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = items.map((r, i) => [
-      i + 1, r.id, r.pertemuan, r.kelas, r.hari, `="${r.tanggal}"`, r.jam, r.ruangan, r.platform,
-      r.hadir, r.total_mhs, r.status, r.judul, r.deskripsi, r.kendala,
-      (r.photos || []).length, (r.docs || []).length, r.wa_status, r.view_url,
-    ].map(csvCell).join(','));
-
-    const bom = '\uFEFF' + headers.map(csvCell).join(',') + '\r\n' + rows.join('\r\n');
-    const blob = new Blob([bom], { type: 'text/csv;charset=utf-8;' });
+  // CSV & PRINT A4
+  $('btnCsv').addEventListener('click', () => {
+    const items = getFiltered();
+    if (!items.length) return toast('Belum ada data.', 'warn');
+    const hdr = ['No', 'Kode', 'Pertemuan', 'Kelas', 'Hari', 'Tanggal', 'Jam', 'Ruangan', 'Hadir', 'Total', 'Status', 'Judul', 'Deskripsi', 'Tautan A4'];
+    const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = items.map((r, i) => [i + 1, r.id, r.pertemuan, r.kelas, r.hari, `="${r.tanggal}"`, r.jam, r.ruangan, r.hadir, r.total_mhs, r.status, r.judul, r.deskripsi, r.view_url].map(c).join(','));
+    const blob = new Blob(['\uFEFF' + hdr.map(c).join(',') + '\r\n' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `Rekap_Laporan_PBP_Adin_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.csv`;
+    a.download = `Rekap_Laporan_PBP_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.csv`;
     a.click();
-    toast('Rekap Excel (CSV) berhasil diunduh!');
+    toast('CSV berhasil diunduh!');
   });
 
-  $('btnPrintRecap').addEventListener('click', () => {
-    const items = getFilteredReports();
+  $('btnPrintAll').addEventListener('click', () => {
+    const items = getFiltered();
     const s = state.settings;
     const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     $('printArea').innerHTML = `
       <div class="p-kop">
-        <img src="logo-umc.png" alt="Logo UMC">
-        <div class="p-kop-t">
+        <img src="logo-umc.png" alt="UMC">
+        <div style="flex:1;text-align:center;">
           <div style="font-size:13pt;font-weight:800;color:#991B1B;">UNIVERSITAS MUHAMMADIYAH CIREBON</div>
-          <div style="font-size:10pt;font-weight:700;">FAKULTAS TEKNIK — PRODI S1 TEKNIK INFORMATIKA</div>
-          <div style="font-size:8.5pt;color:#475569;">Rekapitulasi Laporan Pelaksanaan Praktikum Pemrograman Berbasis Platform (PBP)</div>
+          <div style="font-size:10pt;font-weight:700;">FAKULTAS TEKNIK — S1 TEKNIK INFORMATIKA</div>
+          <div style="font-size:8.5pt;color:#475569;">Rekap Laporan Praktikum Pemrograman Berbasis Platform (PBP)</div>
         </div>
       </div>
-      <div style="font-size:9pt;margin-bottom:10px;">
-        <strong>Dosen Pengampu:</strong> ${esc(s.dosen_nama || 'Dr. Sugiyanto, M.Kom.')} (NIDN. ${esc(s.dosen_nidn || '0404067905')}) &nbsp;|&nbsp;
-        <strong>Asisten Dosen:</strong> ${esc(s.asdos_nama || 'Adin Nugraha')} (NIM. ${esc(s.asdos_nim || '230511143')}) &nbsp;|&nbsp;
-        <strong>Total:</strong> ${items.length} laporan
-      </div>
       <table class="p-table">
-        <thead>
-          <tr><th>No</th><th>Tanggal &amp; Jam</th><th>Kelas / Ruang</th><th>Pertemuan &amp; Judul</th><th>Hadir</th><th>Lampiran</th><th>Status</th></tr>
-        </thead>
+        <thead><tr><th>No</th><th>Tanggal &amp; Jam</th><th>Kelas / Ruang</th><th>Materi &amp; Keterangan</th><th>Hadir</th><th>Status</th></tr></thead>
         <tbody>
-          ${items.map((r, i) => `
-            <tr>
-              <td>${i + 1}</td>
-              <td>${esc(r.hari)}, ${esc(r.tanggal)}<br>${esc(r.jam)}</td>
-              <td><strong>${esc(r.kelas)}</strong><br>${esc(r.ruangan)}</td>
-              <td><strong>${esc(r.pertemuan)}</strong> — ${esc(r.judul)}<br><small>${esc(r.deskripsi)}</small></td>
-              <td>${r.hadir}/${r.total_mhs}</td>
-              <td>${(r.photos || []).length} foto<br>${(r.docs || []).length} dok</td>
-              <td>${esc(r.status)}</td>
-            </tr>
-          `).join('')}
+          ${items.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.hari)}, ${esc(r.tanggal)}<br>${esc(r.jam)}</td><td><strong>${esc(r.kelas)}</strong><br>${esc(r.ruangan)}</td><td><strong>${esc(r.pertemuan)}</strong> — ${esc(r.judul)}<br><small>${esc(r.deskripsi)}</small></td><td>${r.hadir}/${r.total_mhs}</td><td>${esc(r.status)}</td></tr>`).join('')}
         </tbody>
       </table>
       <div class="p-sig">
-        <div>Mengetahui,<br><strong>Dosen Pengampu Mata Kuliah</strong><div style="height:52px;"></div><strong><u>${esc(s.dosen_nama || 'Dr. Sugiyanto, M.Kom.')}</u></strong><br>NIDN. ${esc(s.dosen_nidn || '0404067905')}</div>
-        <div>Cirebon, ${today}<br><strong>Asisten Dosen PBP</strong><div style="height:52px;"></div><strong><u>${esc(s.asdos_nama || 'Adin Nugraha')}</u></strong><br>NIM. ${esc(s.asdos_nim || '230511143')}</div>
+        <div>Mengetahui,<br><strong>Dosen Pengampu</strong><div style="height:50px;"></div><strong><u>${esc(s.dosen_nama || 'Dr. Sugiyanto, M.Kom.')}</u></strong><br>NIDN. ${esc(s.dosen_nidn || '0404067905')}</div>
+        <div>Cirebon, ${today}<br><strong>Asisten Dosen</strong><div style="height:50px;"></div><strong><u>${esc(s.asdos_nama || 'Adin Nugraha')}</u></strong><br>NIM. ${esc(s.asdos_nim || '230511143')}</div>
       </div>
     `;
     window.print();
   });
 
-  // ==================== SCHEDULE TAB ====================
-  function renderScheduleTab() {
-    const wrap = $('scheduleCards');
+  // ==================== JADWAL TAB ====================
+  function renderSchedule() {
+    const wrap = $('scheduleList');
     wrap.innerHTML = '';
-    state.schedulePresets.forEach((p) => {
-      const card = document.createElement('div');
-      card.className = 'sched-card' + (p.warn ? ' warn' : '');
-      card.innerHTML = `
-        <div>
-          <div class="sched-head">
-            <strong>${esc(p.kelas)}</strong>
-            <span class="badge ${p.warn ? 'badge-warn' : 'badge-ok'}">${p.warn ? 'Konfirmasi Jam' : 'Normal'}</span>
-          </div>
-          <div class="sched-info" style="margin-top:8px;">
-            <div>📅 <strong>${esc(p.hari)}</strong></div>
-            <div>⏰ <span class="mono">${esc(p.jam)}</span> WIB</div>
-            <div>🏫 ${esc(p.ruangan)}</div>
-            <div style="font-size:11.5px;color:#64748B;margin-top:4px;">${esc(p.note)}</div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm btn-full">+ Buat Laporan ${esc(p.kelas)}</button>
+    state.presets.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sc-item' + (p.warn ? ' warn' : '');
+      btn.innerHTML = `
+        <div class="sc-top"><strong>${esc(p.kelas)}</strong><span class="tag ${p.warn ? 'warn' : 'ok'}">${p.warn ? 'Konfirmasi Jam' : 'Normal'}</span></div>
+        <div class="sc-info">📅 ${esc(p.hari)} &bull; <span class="mono">${esc(p.jam)}</span></div>
+        <div class="sc-info">🏫 ${esc(p.ruangan)}</div>
+        <div class="sc-cta">Tap untuk buat laporan &rarr;</div>
       `;
-      card.querySelector('button').addEventListener('click', () => {
-        resetComposeForm();
-        applyPresetToForm(p);
+      btn.addEventListener('click', () => {
+        resetForm();
+        selectClassPreset(p);
         switchTab('compose');
-        toast(`Form diisi otomatis untuk kelas ${p.kelas} (${p.ruangan}).`);
+        toast(`Kelas ${p.kelas} (${p.ruangan}) dipilih!`);
       });
-      wrap.appendChild(card);
+      wrap.appendChild(btn);
     });
 
-    $('otherCoursesBody').innerHTML = state.otherCourses.map((c) => `
-      <tr>
-        <td><strong>${esc(c.hari)}</strong></td>
-        <td class="mono">${esc(c.jam)}</td>
-        <td>${esc(c.mk)}</td>
-        <td class="mono">${esc(c.kelas)}</td>
-        <td>${esc(c.ruangan)}</td>
-      </tr>
+    $('otherCoursesList').innerHTML = state.otherCourses.map((c) => `
+      <div class="other-row"><strong>${esc(c.mk)}</strong> (${esc(c.kelas)})<br><small style="color:#64748B;">${esc(c.hari)} • ${esc(c.jam)} • ${esc(c.ruangan)}</small></div>
     `).join('');
   }
 
-  // ==================== SETTINGS ====================
-  function populateSettingsForm() {
+  // ==================== SETTINGS SHEET ====================
+  function syncSettingsUI() {
     const s = state.settings;
+    $('sDosenWa').value = s.dosen_wa || DEFAULT_WA;
+    $('sWaMode').value = s.wa_mode || 'hybrid';
+    $('sAutoOpen').value = s.auto_open_wa === false ? '0' : '1';
+    $('sWebhookUrl').value = s.custom_webhook_url || '';
     $('sDosenNama').value = s.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
     $('sDosenNidn').value = s.dosen_nidn || '0404067905';
-    $('sDosenWa').value = s.dosen_wa || '';
     $('sAsdosNama').value = s.asdos_nama || 'Adin Nugraha';
     $('sAsdosNim').value = s.asdos_nim || '230511143';
-    $('sWaMode').value = s.wa_mode || 'hybrid';
-    $('sAutoOpenWa').checked = s.auto_open_wa !== false;
-    $('sWebhookUrl').value = s.custom_webhook_url || '';
-    $('sBaseUrl').value = s.public_base_url || 'https://pbp.adinnugraha.site';
     $('sFonnteToken').value = '';
-    $('sFonnteStatus').textContent = s.has_fonnte_token
-      ? `Status token: Tersimpan (${s.fonnte_token_masked}) — Auto-kirim background aktif!`
-      : 'Status token: Belum diisi (memakai mode Auto-Buka WhatsApp gratis).';
+    $('sFonnteHint').textContent = s.has_fonnte_token
+      ? `Token tersimpan (${s.fonnte_token_masked}) — Auto-background aktif.`
+      : 'Kosongkan jika memakai Auto-Buka WhatsApp gratis.';
   }
+
+  $('btnOpenSettings').addEventListener('click', () => {
+    syncSettingsUI();
+    $('settingsSheet').classList.remove('hidden');
+  });
 
   $('settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const payload = {
-      dosen_nama: $('sDosenNama').value.trim(),
-      dosen_nidn: $('sDosenNidn').value.trim(),
+    const res = await apiJson('save_settings', {
       dosen_wa: $('sDosenWa').value.trim(),
-      asdos_nama: $('sAsdosNama').value.trim(),
-      asdos_nim: $('sAsdosNim').value.trim(),
       wa_mode: $('sWaMode').value,
-      auto_open_wa: $('sAutoOpenWa').checked,
+      auto_open_wa: $('sAutoOpen').value === '1',
       fonnte_token: $('sFonnteToken').value.trim(),
       custom_webhook_url: $('sWebhookUrl').value.trim(),
-      public_base_url: $('sBaseUrl').value.trim(),
-    };
-    const { data } = await apiJson('save_settings', payload);
-    if (!data.ok) {
-      toast(data.error || 'Gagal menyimpan pengaturan.', 'err');
-      return;
-    }
-    toast(data.message || 'Pengaturan WA tersimpan!');
-    await loadAllData();
+      dosen_nama: $('sDosenNama').value.trim(),
+      dosen_nidn: $('sDosenNidn').value.trim(),
+      asdos_nama: $('sAsdosNama').value.trim(),
+      asdos_nim: $('sAsdosNim').value.trim(),
+    });
+    if (!res.ok) return toast(res.error || 'Gagal simpan', 'err');
+    $('settingsSheet').classList.add('hidden');
+    toast('Pengaturan WA Pak Sugiyanto tersimpan!');
+    await loadAll();
   });
 
   $('btnTestWa').addEventListener('click', async () => {
-    const { data } = await apiJson('test_wa', {});
-    if (!data.ok) {
-      toast(data.error || 'Gagal uji WA.', 'err');
-      return;
-    }
-    openWaModal({ view_url: '#' }, data.wa);
-    if (!data.wa.sent_auto && data.wa.wa_url) {
-      window.open(data.wa.wa_url, '_blank', 'noopener');
-    }
-  });
-
-  // ==================== MODAL CLOSE HANDLERS ====================
-  document.querySelectorAll('[data-close]').forEach((btn) => {
-    btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
-  });
-  document.querySelectorAll('.modal-backdrop').forEach((bg) => {
-    bg.addEventListener('click', (e) => {
-      if (e.target === bg) bg.classList.add('hidden');
+    const res = await apiJson('test_wa', {});
+    if (!res.ok) return toast('Gagal uji WA', 'err');
+    $('settingsSheet').classList.add('hidden');
+    openWaSheet({
+      title: res.wa.sent_auto ? '✅ Tes WA Terkirim Otomatis!' : '📱 Uji Kirim WA ke Pak Sugiyanto',
+      status: res.wa.wa_log,
+      msg: res.wa.wa_message,
+      waUrl: res.wa.wa_url,
     });
+    if (!res.wa.sent_auto && res.wa.wa_url) window.open(res.wa.wa_url, '_blank', 'noopener');
   });
 
-  // INIT — langsung muat data tanpa portal login
+  // CLOSE SHEETS
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
+  document.querySelectorAll('.sheet-backdrop').forEach((bg) => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.add('hidden'); }));
+
+  // INIT
   $('fTanggal').value = new Date().toISOString().slice(0, 10);
-  loadAllData();
+  loadAll();
 })();
