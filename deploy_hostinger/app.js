@@ -306,7 +306,7 @@
     $('existingFilesList').innerHTML = '';
     $('formTitle').textContent = 'Laporan Cepat Praktikum';
     $('formSub').textContent = '1 tap pilih kelas, isi materi & unggah foto/PDF/ZIP — langsung kirim ke WA Pak Sugiyanto.';
-    $('btnSubmit').textContent = '🚀 Unggah & Kirim WA Pak Sugiyanto';
+    $('btnSubmit').textContent = '🚀 Unggah & Kirim WA';
     $('btnCancelEdit').classList.add('hidden');
     updateSlotSummary();
   }

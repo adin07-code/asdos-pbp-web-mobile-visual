@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="logo-umc.png">
   <link rel="apple-touch-icon" href="logo-umc.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=adin8">
+  <link rel="stylesheet" href="style.css?v=adin9">
 </head>
 <body>
 
@@ -229,9 +229,9 @@
 
           <!-- SUBMIT BAR -->
           <div class="submit-row">
-            <button type="button" id="btnPreviewWa" class="btn-soft" title="Lihat pratinjau pesan WA">👁️ WA</button>
+            <button type="button" id="btnPreviewWa" class="btn-soft btn-prev-wa" title="Lihat pratinjau pesan WA">👁️ WA</button>
             <button type="submit" id="btnSubmit" class="btn-main">
-              🚀 Unggah &amp; Kirim WA Pak Sugiyanto
+              🚀 Unggah &amp; Kirim WA
             </button>
           </div>
           <div class="wa-target-note">
@@ -274,15 +274,15 @@
     <!-- ==================== TAB 3: JADWAL 6 KELAS ==================== -->
     <section id="tab-schedule" class="view">
       <div class="sheet-card">
-        <div class="sheet-head">
+        <div class="sheet-head" style="margin-bottom:10px;">
           <div>
             <h2>Jadwal 6 Kelas PBP</h2>
             <p>Ketuk kelas mana saja untuk langsung membuat laporan praktikumnya.</p>
           </div>
-          <div class="mini-actions">
-            <a href="docs/Jadwal_PBP_6_Kelas_UMC_2026.pdf" target="_blank" rel="noopener" class="btn-soft btn-xs">📄 Lihat PDF</a>
-            <a href="docs/Jadwal_PBP_6_Kelas_UMC_2026.pdf" download="Jadwal_PBP_6_Kelas_UMC_2026.pdf" class="btn-main btn-xs" style="flex:none;box-shadow:none;">⬇️ Unduh PDF</a>
-          </div>
+        </div>
+        <div class="pdf-action-bar">
+          <a href="docs/Jadwal_PBP_6_Kelas_UMC_2026.pdf" target="_blank" rel="noopener" class="btn-soft btn-bar">📄 Lihat PDF Jadwal</a>
+          <a href="docs/Jadwal_PBP_6_Kelas_UMC_2026.pdf" download="Jadwal_PBP_6_Kelas_UMC_2026.pdf" class="btn-main btn-bar">⬇️ Unduh PDF</a>
         </div>
         <div id="scheduleList" class="sched-list"></div>
 
@@ -436,6 +436,6 @@
   <!-- TOAST -->
   <div id="toastArea" class="toast-area no-print" aria-live="polite"></div>
 
-  <script src="app.js?v=adin8"></script>
+  <script src="app.js?v=adin9"></script>
 </body>
 </html>
