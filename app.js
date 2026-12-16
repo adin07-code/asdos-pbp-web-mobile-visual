@@ -55,14 +55,17 @@
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     state.deferredInstall = e;
-    $('btnInstallApp').classList.remove('hidden');
+    $('installBanner').classList.remove('hidden');
   });
   $('btnInstallApp').addEventListener('click', async () => {
     if (!state.deferredInstall) return;
     state.deferredInstall.prompt();
     await state.deferredInstall.userChoice;
     state.deferredInstall = null;
-    $('btnInstallApp').classList.add('hidden');
+    $('installBanner').classList.add('hidden');
+  });
+  $('btnDismissInstall').addEventListener('click', () => {
+    $('installBanner').classList.add('hidden');
   });
 
   // ==================== NAVIGATION ====================
@@ -96,7 +99,7 @@
     const waNum = state.settings.dosen_wa || DEFAULT_WA;
     $('waTargetDisplay').textContent = fmtPhoneDisplay(waNum);
     $('waDot').classList.toggle('off', !waNum);
-    $('waTopLabel').textContent = state.settings.has_fonnte_token ? 'Auto WA' : 'WA Pak Sugi';
+    $('waTopLabel').textContent = state.settings.has_fonnte_token ? 'Auto WA' : 'Atur WA';
 
     renderClassRail();
     renderHistory();
@@ -136,7 +139,9 @@
     const jam = $('fJam').value.trim() || '-';
     const ruang = $('fRuangan').value.trim() || '-';
     const tgl = $('fTanggal').value || new Date().toISOString().slice(0, 10);
-    $('slotSummaryText').innerHTML = `<strong>${esc(kls)}</strong> &bull; ${esc(hari)} &bull; ${esc(jam)} WIB &bull; ${esc(ruang)}`;
+    $('slotKlsTag').textContent = kls;
+    $('slotTimeText').textContent = `${hari} • ${jam} WIB`;
+    $('slotRoomText').textContent = `🏫 ${ruang}`;
     $('slotDateBadge').textContent = tgl;
   }
 
