@@ -1,5 +1,5 @@
-const CACHE = 'elaporan-pbp-v9';
-const ASSETS = ['./', './index.html', './style.css?v=adin9', './app.js?v=adin9', './logo-umc.png', './manifest.json'];
+const CACHE = 'elaporan-pbp-v10';
+const ASSETS = ['./', './index.html', './style.css?v=adin10', './app.js?v=adin10', './logo-umc.png', './manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {}));

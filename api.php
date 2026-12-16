@@ -140,7 +140,8 @@ function build_wa_message(array $rep, array $settings): string {
     $lines[] = "• *Judul* : {$rep['judul']}";
     $lines[] = "• *Pertemuan* : {$rep['pertemuan']} ({$rep['platform']})";
     $lines[] = "• *Kelas* : *{$rep['kelas']}*";
-    $lines[] = "• *Hari / Tgl* : {$rep['hari']}, {$rep['tanggal']}";
+    $tglId     = format_tanggal_id((string)($rep['tanggal'] ?? ''));
+    $lines[] = "• *Hari / Tgl* : {$rep['hari']}, {$tglId}";
     $lines[] = "• *Jam* : {$rep['jam']} WIB";
     $lines[] = "• *Ruangan* : {$rep['ruangan']}";
     $lines[] = "• *Kehadiran* : {$rep['hadir']} / {$rep['total_mhs']} mahasiswa";
