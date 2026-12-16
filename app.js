@@ -1,1069 +1,909 @@
-const API_LOGIN = 'api/login';
-const API_REGISTER = 'api/register';
-const API_USERS = 'api/users';
-const API_SIA = 'api/sia';
-const API_KRS = 'api/krs';
-const API_KOMPLAIN = 'api/komplain';
-const ASDOSHUB_URL = 'asdos/';
-const SESSION_KEY = 'sia_umc_session_v1';
+/* Portal E-Laporan Praktikum PBP — Khusus Adin Nugraha (UMC) */
+(() => {
+  'use strict';
 
-const $ = (id) => document.getElementById(id);
-let siaState = null;
-let currentUser = null;
-let currentPage = 'dashboard';
+  const API = 'api.php';
+  const state = {
+    authenticated: false,
+    user: null,
+    reports: [],
+    settings: {},
+    schedulePresets: [],
+    otherCourses: [],
+    selectedPhotos: [],
+    selectedDocs: [],
+    pendingDeleteId: null,
+    activeTab: 'compose',
+  };
 
-function showToast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.remove('hidden');
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
-}
+  const $ = (id) => document.getElementById(id);
 
-function esc(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-function krsBadge(st) {
-  if (st === 'Disetujui') return 'badge-acc';
-  if (st === 'Diverifikasi Asdos') return 'badge-verif';
-  if (st === 'Ditolak') return 'badge-rej';
-  return 'badge-wait';
-}
+  function formatBytes(bytes) {
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
+    if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return bytes + ' B';
+  }
 
-function ticketBadge(st) {
-  if (st.startsWith('Selesai')) return 'badge-acc';
-  if (st.startsWith('Diverifikasi') || st.startsWith('ACC Dosen')) return 'badge-verif';
-  if (st === 'Ditolak') return 'badge-rej';
-  return 'badge-wait';
-}
+  function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'err' ? ' err' : type === 'warn' ? ' warn' : '');
+    el.textContent = msg;
+    $('toastStack').appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
 
-function updateClock() {
-  const el = $('liveClock');
-  if (!el) return;
-  const now = new Date();
-  const str = now.toLocaleDateString('id-ID', {
-    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
-  }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  el.textContent = str;
-}
-setInterval(updateClock, 15000);
+  async function apiJson(action, bodyObj = null) {
+    const opts = { credentials: 'same-origin' };
+    if (bodyObj !== null) {
+      opts.method = 'POST';
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(bodyObj);
+    }
+    const res = await fetch(`${API}?action=${encodeURIComponent(action)}`, opts);
+    const data = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid.' }));
+    if (res.status === 401 && data.auth_required) {
+      showLoginScreen();
+    }
+    return { status: res.status, data };
+  }
 
-// ==================== MENU DEFINITIONS PER ROLE ====================
-const ROLE_MENUS = {
-  mahasiswa: [
-    { id: 'dashboard', ico: '🏠', label: 'Dashboard' },
-    { id: 'eclass', ico: '🎓', label: 'Kelas Kuliah & E-Class' },
-    { id: 'krs', ico: '📝', label: 'Akademik — Buat KRS' },
-    { id: 'khs', ico: '📊', label: 'Akademik — KHS & IPK' },
-    { id: 'komplain', ico: '💬', label: 'Komplain & Perbaikan' },
-    { id: 'biodata', ico: '👤', label: 'Biodata Mahasiswa' },
-  ],
-  dosen: [
-    { id: 'dashboard', ico: '🏠', label: 'Dashboard Dosen' },
-    { id: 'dos-krs', ico: '✅', label: 'Validasi & ACC KRS' },
-    { id: 'dos-nilai', ico: '🧮', label: 'Input & Revisi Nilai' },
-    { id: 'dos-komplain', ico: '💬', label: 'ACC Komplain & Perbaikan' },
-    { id: 'eclass', ico: '🎓', label: 'Detail Kelas & Bobot OBE' },
-  ],
-  asdos: [
-    { id: 'dashboard', ico: '🏠', label: 'Dashboard Operator' },
-    { id: 'asd-hub', ico: '📊', label: 'Portal AsdosHub PBP' },
-    { id: 'asd-komplain', ico: '💬', label: 'Verifikasi Komplain (2 Arah)' },
-    { id: 'asd-krs', ico: '📋', label: 'Verifikasi KRS Mahasiswa' },
-    { id: 'asd-users', ico: '👥', label: 'Kelola & Daftarkan Akun' },
-    { id: 'eclass', ico: '🎓', label: 'Detail Kelas & Bobot OBE' },
-  ],
-};
+  // ==================== AUTH FLOW ====================
+  function showLoginScreen() {
+    state.authenticated = false;
+    $('appShell').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    $('loginError').classList.add('hidden');
+  }
 
-// ==================== AUTH ====================
-async function performLogin(username, password) {
-  $('loginError').classList.add('hidden');
-  try {
-    const res = await fetch(API_LOGIN, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      $('loginError').textContent = json.error || 'Login gagal.';
-      $('loginError').classList.remove('hidden');
+  function showAppShell() {
+    state.authenticated = true;
+    $('loginView').classList.add('hidden');
+    $('appShell').classList.remove('hidden');
+  }
+
+  async function checkAuth() {
+    const { data } = await apiJson('auth_status');
+    if (data.ok && data.authenticated) {
+      state.user = data.user;
+      showAppShell();
+      await loadAllData();
+    } else {
+      showLoginScreen();
+    }
+  }
+
+  $('toggleLoginPass').addEventListener('click', () => {
+    const inp = $('loginPass');
+    const isPass = inp.type === 'password';
+    inp.type = isPass ? 'text' : 'password';
+    $('toggleLoginPass').textContent = isPass ? 'Sembunyi' : 'Lihat';
+  });
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = $('loginError');
+    errEl.classList.add('hidden');
+    const username = $('loginUser').value.trim();
+    const password = $('loginPass').value;
+    if (!username || !password) {
+      errEl.textContent = 'NIM / Username dan Password wajib diisi.';
+      errEl.classList.remove('hidden');
       return;
     }
-    currentUser = json.user;
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-    currentPage = 'dashboard';
-    enterPortal();
-    showToast(`Selamat datang, ${currentUser.nama}!`);
-  } catch {
-    $('loginError').textContent = 'Gagal terhubung ke server autentikasi SIA.';
-    $('loginError').classList.remove('hidden');
-  }
-}
-
-window.quickLogin = (u, p) => {
-  $('loginUser').value = u;
-  $('loginPass').value = p;
-  performLogin(u, p);
-};
-
-function enterPortal() {
-  if (!currentUser) {
-    $('loginScreen').classList.remove('hidden');
-    $('appShell').classList.add('hidden');
-    if ($('mobileBottomNav')) $('mobileBottomNav').classList.add('hidden');
-    return;
-  }
-  $('loginScreen').classList.add('hidden');
-  $('appShell').classList.remove('hidden');
-  if ($('mobileBottomNav')) $('mobileBottomNav').classList.remove('hidden');
-  updateClock();
-
-  const initials = (currentUser.nama || 'AN').split(' ').slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
-  $('sbAvatar').textContent = initials || 'AN';
-  $('sbName').textContent = currentUser.nama;
-  $('sbUsername').textContent = currentUser.username;
-  $('sbRolePill').textContent =
-    currentUser.role === 'dosen' ? 'Dosen Pengampu' : currentUser.role === 'asdos' ? 'Asdos (Operator)' : 'Mahasiswa';
-
-  renderSidebar();
-  fetchSia();
-}
-
-function renderSidebar() {
-  const menus = ROLE_MENUS[currentUser.role] || ROLE_MENUS.mahasiswa;
-  const label = currentUser.role === 'dosen' ? 'Menu Dosen' : currentUser.role === 'asdos' ? 'Menu Operator Asdos' : 'Menu Mahasiswa';
-  $('sbNav').innerHTML =
-    `<div class="sb-section-lbl">${label}</div>` +
-    menus
-      .map(
-        (m) => `
-        <button class="sb-item ${currentPage === m.id ? 'active' : ''}" onclick="navigateTo('${m.id}')">
-          <span class="sb-ico">${m.ico}</span><span>${m.label}</span>
-        </button>`
-      )
-      .join('');
-
-  const bnav = $('mobileBottomNav');
-  if (bnav) {
-    const shortLbl = (txt) => txt.split(' ')[0].replace(/&/g, '');
-    const top4 = menus.slice(0, 4);
-    bnav.innerHTML =
-      top4
-        .map(
-          (m) => `
-          <button type="button" class="mbn-item ${currentPage === m.id ? 'active' : ''}" onclick="navigateTo('${m.id}')">
-            <span class="mbn-ico">${m.ico}</span>
-            <span class="mbn-lbl">${shortLbl(m.label)}</span>
-          </button>`
-        )
-        .join('') +
-      `<button type="button" class="mbn-item" onclick="toggleMobileDrawer()">
-        <span class="mbn-ico">☰</span>
-        <span class="mbn-lbl">Menu</span>
-      </button>`;
-  }
-}
-
-window.toggleMobileDrawer = () => {
-  const isOpen = $('sidebar').classList.toggle('open');
-  if ($('sbBackdrop')) $('sbBackdrop').classList.toggle('hidden', !isOpen);
-};
-
-window.closeMobileSidebar = () => {
-  $('sidebar').classList.remove('open');
-  if ($('sbBackdrop')) $('sbBackdrop').classList.add('hidden');
-};
-
-window.navigateTo = (pageId) => {
-  currentPage = pageId;
-  renderSidebar();
-  renderPage();
-  closeMobileSidebar();
-};
-
-async function fetchSia() {
-  try {
-    const res = await fetch(API_SIA);
-    siaState = await res.json();
-    renderPage();
-  } catch {
-    showToast('Gagal mengambil data SIA.');
-  }
-}
-
-// ==================== SHARED WIDGETS ====================
-function renderTicketCard(t, role) {
-  const asdosBox = `
-    <div class="ds-box ${t.acc_asdos ? 'ok' : ''}">
-      <strong>Verifikasi Asdos (Operator):</strong> ${t.acc_asdos ? '✅ Disetujui Asdos' : '⏳ Menunggu Asdos'}<br/>
-      <small>${esc(t.catatan_asdos || 'Belum ada catatan verifikasi.')}</small>
-    </div>`;
-  const dosenBox = `
-    <div class="ds-box ${t.acc_dosen ? 'ok' : ''}">
-      <strong>Persetujuan Dosen:</strong> ${t.acc_dosen ? '✅ Disetujui Dosen' : '⏳ Menunggu Dosen'}<br/>
-      <small>${esc(t.catatan_dosen || 'Belum ada tanggapan dosen.')}</small>
-    </div>`;
-
-  let controls = '';
-  if (role === 'asdos') {
-    controls = `
-      <div class="ticket-actions">
-        <input type="text" id="note-asdos-${t.id}" value="${esc(t.catatan_asdos || '')}" placeholder="Tulis catatan verifikasi hasil cek praktikum..." />
-        <button class="btn btn-verif btn-sm" onclick="actTicket(${t.id}, 'asdos', true)">Verifikasi &amp; ACC Asdos</button>
-        <button class="btn btn-danger btn-sm" onclick="actTicket(${t.id}, 'asdos', false)">Tolak</button>
-      </div>`;
-  } else if (role === 'dosen') {
-    controls = `
-      <div class="ticket-actions">
-        <input type="text" id="note-dosen-${t.id}" value="${esc(t.catatan_dosen || '')}" placeholder="Tulis tanggapan / keputusan dosen..." />
-        <button class="btn btn-acc btn-sm" onclick="actTicket(${t.id}, 'dosen', true)">ACC Final Dosen</button>
-        <button class="btn btn-danger btn-sm" onclick="actTicket(${t.id}, 'dosen', false)">Tolak</button>
-      </div>`;
-  }
-
-  return `
-    <div class="ticket-card">
-      <div class="ticket-top">
-        <div>
-          <strong>#${t.id} [${esc(t.kode_mk)}] ${esc(t.kategori)}</strong>
-          <div style="font-size:0.76rem;color:#64748b;">Diajukan oleh: <strong>${esc(t.pengaju)}</strong> &bull; ${esc(t.tanggal)}</div>
-        </div>
-        <span class="badge ${ticketBadge(t.status)}">${esc(t.status)}</span>
-      </div>
-      <p style="font-size:0.86rem;color:#334155;margin-top:6px;">${esc(t.deskripsi)}</p>
-      <div class="dual-status">${asdosBox}${dosenBox}</div>
-      ${controls}
-    </div>`;
-}
-
-function renderEclassPage() {
-  const mkList = siaState.mata_kuliah || [];
-  const mainMk = mkList[0] || { kode: 'TIF701', nama: 'Pemrograman Berbasis Platform', sks: 4, dosen: 'Tim Dosen PBP UMC', jadwal: 'Senin, 08:00 - 11:20 • Lab TI-1' };
-  $('pageHeading').textContent = `E-Class OBE — ${mainMk.nama}`;
-  $('pageSubheading').textContent = 'Detail Kelas, Persentase Bobot Penilaian & Acuan Patokan Semester 2026/2027 Ganjil';
-
-  $('mainContent').innerHTML = `
-    <div class="grid-asym">
-      <div class="card">
-        <div class="card-title-bar"><h2>Detail Kelas Kuliah</h2><span class="badge badge-acc">Aktif</span></div>
-        <div class="kv-row"><span>Semester</span><strong>2026/2027 Ganjil</strong></div>
-        <div class="kv-row"><span>Fakultas / Prodi</span><strong>Teknik / S1 Teknik Informatika</strong></div>
-        <div class="kv-row"><span>Kode / Kelas</span><strong>${esc(mainMk.kode)} (${mainMk.sks} SKS)</strong></div>
-        <div class="kv-row"><span>Dosen Pengampu</span><strong>${esc(mainMk.dosen)}</strong></div>
-        <div class="kv-row"><span>Asisten Dosen</span><strong>Adin Nugraha (Sem. 7)</strong></div>
-        <div class="kv-row"><span>Jadwal Kuliah</span><strong>${esc(mainMk.jadwal)}</strong></div>
-      </div>
-
-      <div>
-        <div class="pill-tabs-row">
-          <button class="eclass-pill">14 Pertemuan RPS</button>
-          <button class="eclass-pill active">Riwayat &amp; Bobot Kelas</button>
-          <button class="eclass-pill" onclick="navigateTo('${currentUser.role === 'mahasiswa' ? 'khs' : currentUser.role === 'dosen' ? 'dos-nilai' : 'asd-krs'}')">Lihat Nilai / KRS</button>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <div class="card-title-bar"><h2>Status Kelas</h2></div>
-            <div class="kv-row"><span>Periode PBM</span><strong style="color:#16a34a;">Aktif (ON)</strong></div>
-            <div class="kv-row"><span>Validasi RPS</span><strong>Disetujui</strong></div>
-            <div class="kv-row"><span>Target Pertemuan</span><strong>14 Pertemuan</strong></div>
-            <div class="kv-row"><span>Total MK SIA</span><strong>${mkList.length} MK</strong></div>
-          </div>
-          <div class="card">
-            <div class="card-title-bar"><h2>Persentase Nilai</h2></div>
-            <div class="kv-row"><span>Kehadiran</span><strong>10%</strong></div>
-            <div class="kv-row"><span>UTS Praktikum</span><strong>20%</strong></div>
-            <div class="kv-row"><span>UAS / Proyek</span><strong>20%</strong></div>
-            <div class="kv-row"><span>Tugas Harian</span><strong>20%</strong></div>
-            <div class="kv-row"><span>Tugas Kelompok</span><strong>20%</strong></div>
-            <div class="kv-row"><span>Tugas Besar</span><strong>10%</strong></div>
-          </div>
-          <div class="card">
-            <div class="card-title-bar"><h2>Acuan Patokan</h2></div>
-            <div class="kv-row"><span>A (4.00)</span><strong>85 – 100</strong></div>
-            <div class="kv-row"><span>A- (3.70)</span><strong>80 – 84</strong></div>
-            <div class="kv-row"><span>B+ (3.30)</span><strong>75 – 79</strong></div>
-            <div class="kv-row"><span>B (3.00)</span><strong>70 – 74</strong></div>
-            <div class="kv-row"><span>C (2.30)</span><strong>60 – 69</strong></div>
-            <div class="kv-row"><span>D / E</span><strong>&lt; 60</strong></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title-bar"><h2>Daftar Seluruh Kelas Kuliah Terdaftar</h2></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Dosen Pengampu</th><th>Jadwal &amp; Ruang</th><th>Status KRS</th></tr></thead>
-          <tbody>
-            ${mkList.map((mk) => `
-              <tr>
-                <td><strong>${esc(mk.kode)}</strong></td>
-                <td><strong>${esc(mk.nama)}</strong></td>
-                <td>${mk.sks}</td>
-                <td>${esc(mk.dosen)}</td>
-                <td>${esc(mk.jadwal)}</td>
-                <td><span class="badge ${krsBadge(mk.status_krs)}">${esc(mk.status_krs)}</span></td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-}
-
-// ==================== PAGE ROUTER ====================
-function renderPage() {
-  if (!siaState || !currentUser) return;
-  const r = siaState.ringkasan || {};
-  const mkList = siaState.mata_kuliah || [];
-  const kompList = siaState.komplain || [];
-  const peng = siaState.pengumuman || [];
-  const users = siaState.users || [];
-  const ipkStr = Number(r.ipk || 0).toFixed(2);
-  const root = $('mainContent');
-
-  if (currentPage === 'eclass') {
-    renderEclassPage();
-    return;
-  }
-
-  // ---------- 1. DASHBOARD (ADAPTED PER ROLE) ----------
-  if (currentPage === 'dashboard') {
-    $('pageHeading').textContent =
-      currentUser.role === 'dosen' ? 'Dashboard Dosen' : currentUser.role === 'asdos' ? 'Dashboard Operator Asdos' : 'Dashboard';
-    $('pageSubheading').textContent = `Selamat datang kembali, ${currentUser.nama} (${currentUser.label})`;
-
-    if (currentUser.role === 'mahasiswa') {
-      root.innerHTML = `
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title-bar">
-              <h2>Hai, ${esc(currentUser.nama.toUpperCase())}</h2>
-              <span class="badge badge-sky">Jadwal Kuliah Aktif</span>
-            </div>
-            ${mkList.slice(0, 3).map((mk) => `
-              <div class="sched-item">
-                <div class="s-title">${esc(mk.nama)} (${esc(mk.kode)})</div>
-                <div class="s-meta">${esc(mk.jadwal)} &bull; ${esc(mk.dosen)}</div>
-              </div>`).join('')}
-          </div>
-
-          <div class="card">
-            <div class="card-title-bar">
-              <h2 class="sky">Berita &amp; Pengumuman Terbaru</h2>
-              <span class="badge badge-grade">${peng.length} Info</span>
-            </div>
-            ${peng.map((p) => `
-              <div class="sched-item" style="border-left-color:#9b0b12;">
-                <div class="s-title" style="color:#9b0b12;">${esc(p.judul)}</div>
-                <div class="s-meta">${esc(p.tanggal)} — ${esc(p.isi)}</div>
-              </div>`).join('')}
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title-bar"><h2>Status Kamu Semester Ini</h2></div>
-            <div class="status-sem-box">
-              <div class="sem-big">
-                <strong>#${currentUser.semester || 7}</strong>
-                <span>Semester</span>
-              </div>
-              <div>
-                <div class="status-active-line">Status Kuliah Kamu <strong>AKTIF</strong></div>
-                <div class="mini-metrics">
-                  <div class="mm-item"><strong>${ipkStr}</strong><span>IP Semester</span></div>
-                  <div class="mm-item"><strong>${r.total_sks || 0}</strong><span>SKS Semester</span></div>
-                  <div class="mm-item"><strong>${ipkStr}</strong><span>IPK</span></div>
-                  <div class="mm-item"><strong>${r.disetujui || 0}/${r.total_mk || 0}</strong><span>KRS ACC</span></div>
-                </div>
-                <div class="exam-btns">
-                  <button class="btn btn-ghost btn-sm" onclick="openExamModal('UTS')">&#x1F5A8; CETAK KARTU UTS</button>
-                  <button class="btn btn-ghost btn-sm" onclick="openExamModal('UAS')">&#x1F5A8; CETAK KARTU UAS</button>
-                  <button class="btn btn-sky btn-sm" onclick="navigateTo('krs')">Buat / Lihat KRS &rarr;</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title-bar">
-              <h2>Ringkasan Komplain &amp; Perbaikan</h2>
-              <button class="btn btn-primary btn-sm" onclick="navigateTo('komplain')">+ Ajukan Tiket</button>
-            </div>
-            ${kompList.slice(0, 2).map((t) => `
-              <div class="sched-item" style="border-left-color:${t.status.startsWith('Selesai') ? '#16a34a' : '#f59e0b'};">
-                <div class="s-title" style="color:#1e293b;">#${t.id} [${esc(t.kode_mk)}] ${esc(t.kategori)}</div>
-                <div class="s-meta"><span class="badge ${ticketBadge(t.status)}">${esc(t.status)}</span></div>
-              </div>`).join('')}
-          </div>
-        </div>
-      `;
-    } else if (currentUser.role === 'dosen') {
-      const waitKrs = mkList.filter((m) => !m.acc_dosen).length;
-      const waitKomp = kompList.filter((k) => !k.acc_dosen && k.status !== 'Ditolak').length;
-      root.innerHTML = `
-        <div class="grid-3">
-          <div class="card">
-            <div class="card-title-bar"><h2>KRS Menunggu ACC</h2><span class="badge badge-wait">${waitKrs} MK</span></div>
-            <p class="muted">Periksa hasil verifikasi Asdos lalu berikan persetujuan final KRS mahasiswa.</p>
-            <button class="btn btn-primary full" onclick="navigateTo('dos-krs')">Buka Validasi KRS &rarr;</button>
-          </div>
-          <div class="card">
-            <div class="card-title-bar"><h2>Penilaian KHS</h2><span class="badge badge-acc">IPK ${ipkStr}</span></div>
-            <p class="muted">Input atau revisi nilai angka (0–100) — grade &amp; IPK mahasiswa otomatis terhitung ulang.</p>
-            <button class="btn btn-sky full" onclick="navigateTo('dos-nilai')">Input / Revisi Nilai &rarr;</button>
-          </div>
-          <div class="card">
-            <div class="card-title-bar"><h2>Komplain &amp; Perbaikan</h2><span class="badge badge-grade">${waitKomp} Pending</span></div>
-            <p class="muted">Tinjau catatan verifikasi Asdos dan berikan ACC final pada tiket perbaikan mahasiswa.</p>
-            <button class="btn btn-acc full" onclick="navigateTo('dos-komplain')">Tinjau Tiket &rarr;</button>
-          </div>
-        </div>
-      `;
-    } else {
-      const waitVerif = mkList.filter((m) => !m.verifikasi_asdos).length;
-      const waitKomp = kompList.filter((k) => !k.acc_asdos && k.status !== 'Ditolak').length;
-      root.innerHTML = `
-        <div class="grid-2" style="margin-bottom:18px;">
-          <div class="card" style="border-left:5px solid #9b0b12;">
-            <div class="card-title-bar"><h2>Portal AsdosHub PBP (Alat Kerja Asdos)</h2><span class="badge badge-grade">Khusus Asdos</span></div>
-            <p class="muted">Akses penuh Presensi 14 Pertemuan, Kalkulator Rubrik (40/25/20/15), Log Praktikum, Export Excel (CSV) &amp; Cetak Laporan A4.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-primary" onclick="navigateTo('asd-hub')">Buka AsdosHub di Sini &rarr;</button>
-              <a href="${ASDOSHUB_URL}" target="_blank" class="btn btn-ghost">Buka Tab Baru &nearr;</a>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-title-bar"><h2>Verifikasi Komplain (2 Arah)</h2><span class="badge badge-wait">${waitKomp} Antrean</span></div>
-            <p class="muted">Jembatan dua arah Mahasiswa &harr; Dosen untuk verifikasi dan ACC perbaikan nilai/KRS.</p>
-            <button class="btn btn-verif full" onclick="navigateTo('asd-komplain')">Buka Antrean Komplain &rarr;</button>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title-bar"><h2>Verifikasi KRS Mahasiswa</h2><span class="badge badge-verif">${waitVerif} Belum</span></div>
-            <p class="muted">Verifikasi tahap 1 prasyarat &amp; jadwal KRS mahasiswa sebelum diteruskan ke Dosen Wali.</p>
-            <button class="btn btn-acc full" onclick="navigateTo('asd-krs')">Verifikasi KRS &rarr;</button>
-          </div>
-          <div class="card">
-            <div class="card-title-bar"><h2>Manajemen &amp; Daftar Akun</h2><span class="badge badge-sky">${users.length} Akun</span></div>
-            <p class="muted">Daftarkan akun baru untuk Mahasiswa, Dosen, atau Operator Asdos langsung dari portal ini.</p>
-            <button class="btn btn-sky full" onclick="navigateTo('asd-users')">Kelola &amp; Daftar Akun &rarr;</button>
-          </div>
-        </div>
-      `;
+    const btn = $('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Memverifikasi...';
+    try {
+      const { data } = await apiJson('login', { username, password });
+      if (!data.ok) {
+        errEl.textContent = data.error || 'Login gagal.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      state.user = data.user;
+      $('loginPass').value = '';
+      showAppShell();
+      toast('Selamat datang kembali, Adin Nugraha!');
+      await loadAllData();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Masuk ke Portal Pribadi';
     }
-    return;
+  });
+
+  $('btnLogout').addEventListener('click', async () => {
+    await apiJson('logout', {});
+    toast('Anda telah keluar dari portal pribadi.');
+    showLoginScreen();
+  });
+
+  // ==================== TABS ====================
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab, .mnav-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tabName);
+    });
+    const target = $(`tab-${tabName}`);
+    if (target) target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ---------- 2. MAHASISWA: KRS ----------
-  if (currentPage === 'krs') {
-    $('pageHeading').textContent = 'Pengisian Kartu Rencana Studi (KRS)';
-    $('pageSubheading').textContent = 'Ajukan mata kuliah baru — diverifikasi oleh Asdos (Operator) lalu disetujui final oleh Dosen Wali';
-    root.innerHTML = `
-      <div class="grid-asym">
-        <div class="card">
-          <div class="card-title-bar"><h2>Ambil Mata Kuliah Baru</h2></div>
-          <form onsubmit="submitMhsKrs(event)">
-            <div class="form-row">
-              <div class="form-group"><label>Kode MK</label><input id="mKode" placeholder="TIF706" required /></div>
-              <div class="form-group"><label>SKS</label><select id="mSks"><option value="2">2 SKS</option><option value="3" selected>3 SKS</option><option value="4">4 SKS</option></select></div>
-            </div>
-            <div class="form-group"><label>Nama Mata Kuliah</label><input id="mNama" placeholder="Cloud Computing & DevOps" required /></div>
-            <div class="form-group"><label>Dosen Pengampu</label><input id="mDosen" placeholder="Nama Dosen, M.Kom." required /></div>
-            <div class="form-group"><label>Jadwal &amp; Ruang</label><input id="mJadwal" placeholder="Kamis, 13:00 - 15:30 • Lab TI-2" required /></div>
-            <button type="submit" class="btn btn-primary full">Ajukan ke KRS</button>
-          </form>
+  document.querySelectorAll('.nav-tab, .mnav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  $('kpiWaCard').addEventListener('click', () => switchTab('settings'));
+
+  // ==================== DATA LOADING ====================
+  async function loadAllData() {
+    const { data } = await apiJson('list');
+    if (!data.ok) return;
+    state.reports = data.reports || [];
+    state.settings = data.settings || {};
+    state.schedulePresets = data.schedule_presets || [];
+    state.otherCourses = data.other_courses || [];
+
+    renderKpis(data.stats || {});
+    renderQuickClassChips();
+    renderReports();
+    renderScheduleTab();
+    populateSettingsForm();
+    updateWaPreview();
+  }
+
+  function renderKpis(stats) {
+    $('kpiReports').textContent = stats.total_reports ?? state.reports.length;
+    $('kpiPhotos').textContent = stats.total_photos ?? 0;
+    $('kpiDocs').textContent = stats.total_docs ?? 0;
+    $('navCountBadge').textContent = stats.total_reports ?? state.reports.length;
+
+    const waCard = $('kpiWaCard');
+    const waConfigured = Boolean(stats.wa_configured);
+    const hasFonnte = Boolean(state.settings.has_fonnte_token);
+    if (waConfigured) {
+      waCard.classList.remove('unconfigured');
+      $('kpiWaStatus').textContent = hasFonnte ? 'Auto Fonnte Aktif' : 'Siap (+' + state.settings.dosen_wa + ')';
+      $('kpiWaSub').textContent = hasFonnte
+        ? 'Kirim otomatis ke +' + state.settings.dosen_wa
+        : 'Otomatis buka WA siap kirim (klik ubah)';
+      $('prevWaPill').textContent = hasFonnte ? 'Auto-Background' : 'Auto-Buka WA';
+    } else {
+      waCard.classList.add('unconfigured');
+      $('kpiWaStatus').textContent = 'Isi No. WA Dosen';
+      $('kpiWaSub').textContent = 'Klik di sini untuk isi nomor Bapak Sugiyanto';
+      $('prevWaPill').textContent = 'No. WA Belum Diisi';
+    }
+    $('prevDosenName').textContent = state.settings.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
+  }
+
+  // ==================== QUICK SCHEDULE CHIPS ====================
+  function applyPresetToForm(preset) {
+    $('fKelas').value = preset.kelas;
+    $('fHari').value = preset.hari;
+    $('fJam').value = preset.jam;
+    $('fRuangan').value = preset.ruangan;
+    document.querySelectorAll('.class-chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.kelas === preset.kelas);
+    });
+    updateWaPreview();
+  }
+
+  function renderQuickClassChips() {
+    const wrap = $('quickClassChips');
+    wrap.innerHTML = '';
+    state.schedulePresets.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'class-chip';
+      btn.dataset.kelas = p.kelas;
+      btn.innerHTML = `${esc(p.kelas)} <small>${esc(p.hari)} ${esc(p.jam.split(' ')[0])}</small>`;
+      btn.addEventListener('click', () => applyPresetToForm(p));
+      wrap.appendChild(btn);
+    });
+  }
+
+  // ==================== FILE UPLOAD HANDLING ====================
+  function bindDropZone(zoneId, inputId, kind) {
+    const zone = $(zoneId);
+    const input = $(inputId);
+    const addFiles = (fileList) => {
+      const arr = Array.from(fileList || []);
+      if (!arr.length) return;
+      if (kind === 'photo') {
+        arr.forEach((f) => {
+          if (f.size > 8 * 1024 * 1024) {
+            toast(`Foto ${f.name} melebihi 8 MB.`, 'warn');
+            return;
+          }
+          state.selectedPhotos.push(f);
+        });
+        renderSelectedPhotos();
+      } else {
+        arr.forEach((f) => {
+          if (f.size > 25 * 1024 * 1024) {
+            toast(`Dokumen ${f.name} melebihi 25 MB.`, 'warn');
+            return;
+          }
+          state.selectedDocs.push(f);
+        });
+        renderSelectedDocs();
+      }
+      input.value = '';
+      updateWaPreview();
+    };
+
+    input.addEventListener('change', () => addFiles(input.files));
+    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      addFiles(e.dataTransfer.files);
+    });
+  }
+
+  function renderSelectedPhotos() {
+    const grid = $('photoPreviewGrid');
+    grid.innerHTML = '';
+    state.selectedPhotos.forEach((file, idx) => {
+      const item = document.createElement('div');
+      item.className = 'prev-photo-item';
+      const url = URL.createObjectURL(file);
+      item.innerHTML = `
+        <img src="${url}" alt="${esc(file.name)}">
+        <button type="button" class="rm-btn" title="Hapus">&times;</button>
+        <div class="cap" title="${esc(file.name)}">${esc(file.name)}</div>
+      `;
+      item.querySelector('.rm-btn').addEventListener('click', () => {
+        URL.revokeObjectURL(url);
+        state.selectedPhotos.splice(idx, 1);
+        renderSelectedPhotos();
+        updateWaPreview();
+      });
+      grid.appendChild(item);
+    });
+  }
+
+  function renderSelectedDocs() {
+    const list = $('docPreviewList');
+    list.innerHTML = '';
+    state.selectedDocs.forEach((file, idx) => {
+      const ext = (file.name.split('.').pop() || 'file').toLowerCase();
+      const cls = ext === 'zip' || ext === 'rar' ? 'zip' : ext === 'pdf' ? '' : 'doc';
+      const row = document.createElement('div');
+      row.className = 'prev-doc-item';
+      row.innerHTML = `
+        <div>
+          <span class="ext-badge ${cls}">${esc(ext)}</span>
+          <strong>${esc(file.name)}</strong>
+          <small style="color:#64748B;">(${formatBytes(file.size)})</small>
         </div>
-        <div class="card">
-          <div class="card-title-bar"><h2>Daftar KRS Saya (${r.total_sks || 0} SKS)</h2></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Kode</th><th>Mata Kuliah &amp; Jadwal</th><th>SKS</th><th>Status &amp; Persetujuan</th><th>Aksi</th></tr></thead>
-              <tbody>
-                ${mkList.map((mk) => `
-                  <tr>
-                    <td><strong>${esc(mk.kode)}</strong></td>
-                    <td><strong>${esc(mk.nama)}</strong><br/><small style="color:#64748b;">${esc(mk.dosen)} &bull; ${esc(mk.jadwal)}</small></td>
-                    <td><strong>${mk.sks}</strong></td>
-                    <td><span class="badge ${krsBadge(mk.status_krs)}">${esc(mk.status_krs)}</span><div style="font-size:.72rem;color:#64748b;margin-top:3px;">${esc(mk.disetujui_oleh)}</div></td>
-                    <td><button class="btn btn-danger btn-sm" onclick="dropMk(${mk.id},'${esc(mk.kode)}')">Batalkan</button></td>
-                  </tr>`).join('')}
-              </tbody>
-            </table>
+        <button type="button" class="btn btn-outline btn-sm">Hapus</button>
+      `;
+      row.querySelector('button').addEventListener('click', () => {
+        state.selectedDocs.splice(idx, 1);
+        renderSelectedDocs();
+        updateWaPreview();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  bindDropZone('photoDropZone', 'fPhotos', 'photo');
+  bindDropZone('docDropZone', 'fDocs', 'doc');
+
+  // ==================== LIVE WHATSAPP PREVIEW ====================
+  function buildLiveWaPreview() {
+    const dosenNama = state.settings.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
+    const asdosNama = state.settings.asdos_nama || 'Adin Nugraha';
+    const asdosNim = state.settings.asdos_nim || '230511143';
+    const judul = $('fJudul').value.trim() || '[Judul Laporan Praktikum]';
+    const pertemuan = $('fPertemuan').value;
+    const platform = $('fPlatform').value;
+    const kelas = $('fKelas').value.trim().toUpperCase() || '[Kelas]';
+    const hari = $('fHari').value;
+    const tanggal = $('fTanggal').value || new Date().toISOString().slice(0, 10);
+    const jam = $('fJam').value.trim() || '[Jam]';
+    const ruangan = $('fRuangan').value.trim() || '[Ruangan]';
+    const hadir = $('fHadir').value || '0';
+    const total = $('fTotalMhs').value || '0';
+    const status = $('fStatus').value;
+    const deskripsi = $('fDeskripsi').value.trim() || '[Keterangan & deskripsi kegiatan praktikum...]';
+    const kendala = $('fKendala').value.trim();
+    const repo = $('fRepoUrl').value.trim();
+
+    const lines = [
+      "Assalamu'alaikum Wr. Wb.",
+      `Yth. Bapak *${dosenNama}*,`,
+      '',
+      'Berikut kami sampaikan *Laporan Pelaksanaan Praktikum PBP (UMC)*:',
+      '━━━━━━━━━━━━━━━━━━━━',
+      `• *Judul* : ${judul}`,
+      `• *Pertemuan* : ${pertemuan} (${platform})`,
+      `• *Kelas* : *${kelas}*`,
+      `• *Hari / Tgl* : ${hari}, ${tanggal}`,
+      `• *Jam* : ${jam} WIB`,
+      `• *Ruangan* : ${ruangan}`,
+      `• *Kehadiran* : ${hadir} / ${total} mahasiswa`,
+      `• *Status* : *${status}*`,
+      '━━━━━━━━━━━━━━━━━━━━',
+      '',
+      '*Deskripsi & Keterangan:*',
+      deskripsi,
+    ];
+    if (kendala) {
+      lines.push('', '*Kendala & Solusi di Lab:*', kendala);
+    }
+    if (repo) {
+      lines.push('', '*Link GitHub / Referensi:*', repo);
+    }
+    if (state.selectedPhotos.length) {
+      lines.push('', `*Foto Dokumentasi (${state.selectedPhotos.length} file):*`);
+      state.selectedPhotos.forEach((f, i) => lines.push(`${i + 1}. ${f.name} — [tautan otomatis setelah unggah]`));
+    }
+    if (state.selectedDocs.length) {
+      lines.push('', `*Dokumen Lampiran PDF/ZIP (${state.selectedDocs.length} file):*`);
+      state.selectedDocs.forEach((f, i) => lines.push(`${i + 1}. ${f.name} (${formatBytes(f.size)}) — [tautan otomatis]`));
+    }
+    lines.push(
+      '',
+      '*Lihat & Cetak Laporan Resmi (A4):*',
+      '[tautan resmi otomatis dibuat server]',
+      '',
+      'Hormat saya,',
+      `*${asdosNama}* (NIM. ${asdosNim})`,
+      '_Asisten Dosen PBP — S1 Teknik Informatika UMC_'
+    );
+    return lines.join('\n');
+  }
+
+  function updateWaPreview() {
+    $('waPreviewText').textContent = buildLiveWaPreview();
+  }
+
+  ['fJudul', 'fPertemuan', 'fPlatform', 'fKelas', 'fRuangan', 'fHari', 'fTanggal', 'fJam', 'fStatus', 'fHadir', 'fTotalMhs', 'fDeskripsi', 'fKendala', 'fRepoUrl'].forEach((id) => {
+    $(id).addEventListener('input', updateWaPreview);
+    $(id).addEventListener('change', updateWaPreview);
+  });
+
+  $('btnCopyPreviewWa').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('waPreviewText').textContent);
+      toast('Teks pratinjau WA berhasil disalin!');
+    } catch {
+      toast('Gagal menyalin ke clipboard.', 'warn');
+    }
+  });
+
+  // ==================== CREATE / UPDATE REPORT ====================
+  function resetComposeForm() {
+    $('editReportId').value = '';
+    $('reportForm').reset();
+    $('fTanggal').value = new Date().toISOString().slice(0, 10);
+    $('fPertemuan').value = 'Pertemuan 9';
+    $('fHadir').value = 35;
+    $('fTotalMhs').value = 38;
+    $('fSendWa').checked = true;
+    state.selectedPhotos = [];
+    state.selectedDocs = [];
+    renderSelectedPhotos();
+    renderSelectedDocs();
+    $('existingFilesBox').classList.add('hidden');
+    $('existingFilesList').innerHTML = '';
+    $('formHeading').textContent = 'Buat Laporan Praktikum Baru';
+    $('formSubheading').textContent = 'Pilih kelas untuk isi otomatis hari, jam, & ruangan — unggah foto/PDF/ZIP lalu kirim otomatis ke WA Bapak Sugiyanto.';
+    $('btnSubmitReport').textContent = '🚀 Unggah Laporan & Kirim WA Bapak Sugiyanto';
+    $('btnCancelEdit').classList.add('hidden');
+    document.querySelectorAll('.class-chip').forEach((c) => c.classList.remove('active'));
+    updateWaPreview();
+  }
+
+  $('btnResetForm').addEventListener('click', resetComposeForm);
+  $('btnCancelEdit').addEventListener('click', resetComposeForm);
+
+  $('reportForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = $('editReportId').value.trim();
+    const judul = $('fJudul').value.trim();
+    const kelas = $('fKelas').value.trim();
+    const jam = $('fJam').value.trim();
+    const ruangan = $('fRuangan').value.trim();
+    const deskripsi = $('fDeskripsi').value.trim();
+
+    if (!judul || !kelas || !jam || !ruangan || !deskripsi) {
+      toast('Mohon lengkapi Judul, Kelas, Jam, Ruangan, dan Keterangan/Deskripsi.', 'err');
+      return;
+    }
+
+    const fd = new FormData();
+    if (editId) fd.append('id', editId);
+    fd.append('judul', judul);
+    fd.append('pertemuan', $('fPertemuan').value);
+    fd.append('tanggal', $('fTanggal').value);
+    fd.append('hari', $('fHari').value);
+    fd.append('kelas', kelas.toUpperCase());
+    fd.append('jam', jam);
+    fd.append('ruangan', ruangan);
+    fd.append('platform', $('fPlatform').value);
+    fd.append('hadir', $('fHadir').value || '0');
+    fd.append('total_mhs', $('fTotalMhs').value || '0');
+    fd.append('status', $('fStatus').value);
+    fd.append('deskripsi', deskripsi);
+    fd.append('kendala', $('fKendala').value.trim());
+    fd.append('repo_url', $('fRepoUrl').value.trim());
+    fd.append('send_wa', $('fSendWa').checked ? '1' : '0');
+
+    if (editId) {
+      const rmIds = Array.from(document.querySelectorAll('.rm-existing-file:checked')).map((el) => el.value);
+      fd.append('remove_file_ids', JSON.stringify(rmIds));
+    }
+
+    state.selectedPhotos.forEach((f) => fd.append('photos[]', f));
+    state.selectedDocs.forEach((f) => fd.append('docs[]', f));
+
+    const btn = $('btnSubmitReport');
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = 'Mengunggah ke server...';
+
+    try {
+      const action = editId ? 'update' : 'create';
+      const res = await fetch(`${API}?action=${action}`, {
+        method: 'POST',
+        body: fd,
+        credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid.' }));
+      if (!data.ok) {
+        toast(data.error || 'Gagal menyimpan laporan.', 'err');
+        return;
+      }
+      if (data.upload_warnings && data.upload_warnings.length) {
+        data.upload_warnings.forEach((w) => toast(w, 'warn'));
+      }
+
+      const rep = data.report;
+      const wa = data.wa || { wa_status: rep.wa_status, wa_log: rep.wa_log, wa_url: rep.wa_url, wa_message: rep.wa_message, sent_auto: false };
+
+      resetComposeForm();
+      await loadAllData();
+
+      if (editId) {
+        toast('Perubahan laporan berhasil disimpan!');
+        switchTab('history');
+      } else {
+        openWaModal(rep, wa);
+        // Auto-buka WhatsApp jika tidak terkirim background via Fonnte dan checkbox auto_open aktif
+        if (!wa.sent_auto && state.settings.auto_open_wa !== false && wa.wa_url) {
+          window.open(wa.wa_url, '_blank', 'noopener');
+        }
+      }
+    } catch (err) {
+      toast('Gagal terhubung ke server: ' + err.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+
+  function openWaModal(rep, wa) {
+    $('waModalTitle').textContent = wa.sent_auto
+      ? '✅ Terkirim Otomatis ke WA Dr. Sugiyanto!'
+      : '✅ Laporan Diunggah — Siap Kirim ke WhatsApp';
+    const banner = $('waModalStatus');
+    banner.textContent = wa.wa_log || 'Laporan & lampiran tersimpan di server.';
+    banner.className = 'wa-status-banner' + (wa.wa_status === 'failed_auto' ? ' warn' : '');
+    $('waModalMsg').textContent = wa.wa_message || rep.wa_message || '';
+    $('waModalOpenBtn').href = wa.wa_url || rep.wa_url || '#';
+    $('waModalViewBtn').href = rep.view_url || '#';
+    $('waModal').classList.remove('hidden');
+  }
+
+  $('waModalCopyBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('waModalMsg').textContent);
+      toast('Pesan WhatsApp berhasil disalin!');
+    } catch {
+      toast('Gagal menyalin pesan.', 'warn');
+    }
+  });
+
+  // ==================== RENDER HISTORY ====================
+  function getFilteredReports() {
+    const q = $('searchInput').value.trim().toLowerCase();
+    const kls = $('filterKelas').value;
+    const st = $('filterStatus').value;
+    return state.reports.filter((r) => {
+      if (kls && r.kelas !== kls) return false;
+      if (st && r.status !== st) return false;
+      if (q) {
+        const hay = `${r.id} ${r.judul} ${r.kelas} ${r.ruangan} ${r.pertemuan} ${r.deskripsi} ${r.kendala}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderReports() {
+    const list = $('reportsList');
+    const items = getFilteredReports();
+    if (!items.length) {
+      list.innerHTML = '<div class="empty-state"><strong>Belum ada laporan yang cocok.</strong><br>Silakan buat laporan baru pada tab <em>Buat Laporan</em>.</div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    items.forEach((r) => {
+      const card = document.createElement('article');
+      card.className = 'report-card';
+
+      const statusCls = r.status === 'Terlaksana' ? 'badge-ok' : 'badge-warn';
+      const waBadge = r.wa_status === 'sent_auto'
+        ? '<span class="badge badge-wa-auto">✓ WA Terkirim Otomatis</span>'
+        : '<span class="badge badge-wa-man">WA Siap Kirim</span>';
+
+      const photosHtml = (r.photos || []).length
+        ? `<div class="rep-gallery">${r.photos.map((p) =>
+            `<img class="rep-thumb" src="${esc(p.path)}" alt="${esc(p.original_name)}" data-full="${esc(p.path)}" data-cap="${esc(p.original_name)} (${esc(p.size_human || '')})">`
+          ).join('')}</div>`
+        : '';
+
+      const docsHtml = (r.docs || []).length
+        ? `<div class="rep-docs">${r.docs.map((d) => {
+            const ext = (d.ext || 'file').toLowerCase();
+            const bcls = ext === 'zip' || ext === 'rar' ? 'zip' : ext === 'pdf' ? '' : 'doc';
+            return `<a class="doc-chip" href="${esc(d.path)}" target="_blank" download><span class="ext-badge ${bcls}">${esc(ext)}</span>${esc(d.original_name)} <small>(${esc(d.size_human || '')})</small></a>`;
+          }).join('')}</div>`
+        : '';
+
+      const kendalaHtml = r.kendala
+        ? `<div class="rep-kendala"><strong>Kendala &amp; Solusi:</strong> ${esc(r.kendala)}</div>`
+        : '';
+
+      const repoHtml = r.repo_url
+        ? `<div style="font-size:12px;margin-bottom:6px;">🔗 <a href="${esc(r.repo_url)}" target="_blank" rel="noopener" style="color:#2563EB;font-weight:600;">${esc(r.repo_url)}</a></div>`
+        : '';
+
+      card.innerHTML = `
+        <div class="rep-top">
+          <div>
+            <div class="rep-badges">
+              <span class="badge badge-cls">${esc(r.kelas)}</span>
+              <span class="badge badge-p">${esc(r.pertemuan)}</span>
+              <span class="badge ${statusCls}">${esc(r.status)}</span>
+              ${waBadge}
+            </div>
+            <h3 class="rep-title">${esc(r.judul)}</h3>
+          </div>
+          <span class="mono" style="font-size:11px;color:#64748B;">${esc(r.id)}</span>
+        </div>
+        <div class="rep-meta">
+          <span>📅 ${esc(r.hari)}, ${esc(r.tanggal)}</span>
+          <span>⏰ ${esc(r.jam)} WIB</span>
+          <span>🏫 ${esc(r.ruangan)}</span>
+          <span>👥 Hadir: <strong>${r.hadir}/${r.total_mhs}</strong></span>
+          <span>💻 ${esc(r.platform)}</span>
+        </div>
+        <p class="rep-desc">${esc(r.deskripsi)}</p>
+        ${kendalaHtml}
+        ${repoHtml}
+        ${photosHtml}
+        ${docsHtml}
+        <div class="rep-footer">
+          <span class="rep-wa-log">${esc(r.wa_log || '')}</span>
+          <div class="rep-actions">
+            <button type="button" class="btn btn-emerald btn-sm act-wa">💬 Kirim WA</button>
+            <a class="btn btn-outline btn-sm" href="${esc(r.view_url)}" target="_blank" rel="noopener">🖨️ A4 Dosen</a>
+            <button type="button" class="btn btn-outline btn-sm act-edit">✏️ Edit</button>
+            <button type="button" class="btn btn-outline btn-sm act-del" style="color:#DC2626;border-color:#FECACA;">🗑️ Hapus</button>
           </div>
         </div>
-      </div>
-    `;
-    return;
+      `;
+
+      // Lightbox clicks
+      card.querySelectorAll('.rep-thumb').forEach((img) => {
+        img.addEventListener('click', () => {
+          $('lightboxImg').src = img.dataset.full;
+          $('lightboxCap').textContent = img.dataset.cap;
+          $('lightboxModal').classList.remove('hidden');
+        });
+      });
+
+      // Resend WA
+      card.querySelector('.act-wa').addEventListener('click', async () => {
+        const { data } = await apiJson('resend_wa', { id: r.id });
+        if (!data.ok) {
+          toast(data.error || 'Gagal memproses WA.', 'err');
+          return;
+        }
+        await loadAllData();
+        openWaModal(r, data.wa);
+        if (!data.wa.sent_auto && data.wa.wa_url) {
+          window.open(data.wa.wa_url, '_blank', 'noopener');
+        }
+      });
+
+      // Edit
+      card.querySelector('.act-edit').addEventListener('click', () => startEditReport(r));
+
+      // Delete
+      card.querySelector('.act-del').addEventListener('click', () => {
+        state.pendingDeleteId = r.id;
+        $('deleteModalDesc').innerHTML = `Anda yakin ingin menghapus laporan <strong>${esc(r.judul)}</strong> (${esc(r.kelas)} — ${esc(r.pertemuan)})?`;
+        $('deleteModal').classList.remove('hidden');
+      });
+
+      list.appendChild(card);
+    });
   }
 
-  // ---------- 3. MAHASISWA: KHS ----------
-  if (currentPage === 'khs') {
-    $('pageHeading').textContent = 'Kartu Hasil Studi (KHS) & Transkrip';
-    $('pageSubheading').textContent = `Perolehan nilai sementara Semester ${currentUser.semester || 7} — IPK Otomatis: ${ipkStr}`;
-    root.innerHTML = `
-      <div class="card">
-        <div class="card-title-bar">
-          <h2>Transkrip Nilai Semester</h2>
-          <span class="badge badge-acc">IPK Kumulatif: ${ipkStr} (${r.total_sks || 0} SKS)</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Nilai Angka</th><th>Grade</th><th>Bobot</th><th>Mutu</th></tr></thead>
-            <tbody>
-              ${mkList.map((mk) => `
-                <tr>
-                  <td><strong>${esc(mk.kode)}</strong></td>
-                  <td>${esc(mk.nama)}</td>
-                  <td>${mk.sks}</td>
-                  <td><strong>${mk.nilai_angka}</strong></td>
-                  <td><span class="badge badge-grade">${esc(mk.nilai_huruf)}</span></td>
-                  <td>${Number(mk.bobot).toFixed(1)}</td>
-                  <td><strong>${(Number(mk.sks) * Number(mk.bobot)).toFixed(1)}</strong></td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-    return;
+  function startEditReport(r) {
+    $('editReportId').value = r.id;
+    $('fJudul').value = r.judul || '';
+    $('fPertemuan').value = r.pertemuan || 'Pertemuan 9';
+    $('fPlatform').value = r.platform || 'Visual / Desktop';
+    $('fKelas').value = r.kelas || '';
+    $('fRuangan').value = r.ruangan || '';
+    $('fHari').value = r.hari || 'Senin';
+    $('fTanggal').value = r.tanggal || new Date().toISOString().slice(0, 10);
+    $('fJam').value = r.jam || '';
+    $('fStatus').value = r.status || 'Terlaksana';
+    $('fHadir').value = r.hadir ?? 0;
+    $('fTotalMhs').value = r.total_mhs ?? 0;
+    $('fDeskripsi').value = r.deskripsi || '';
+    $('fKendala').value = r.kendala || '';
+    $('fRepoUrl').value = r.repo_url || '';
+
+    const allExisting = [
+      ...(r.photos || []).map((p) => ({ ...p, kind: 'Foto' })),
+      ...(r.docs || []).map((d) => ({ ...d, kind: 'Dokumen' })),
+    ];
+    if (allExisting.length) {
+      $('existingFilesBox').classList.remove('hidden');
+      $('existingFilesList').innerHTML = allExisting.map((f) => `
+        <label class="prev-doc-item" style="cursor:pointer;">
+          <span><input type="checkbox" class="rm-existing-file" value="${esc(f.id)}" style="margin-right:8px;">[${f.kind}] <strong>${esc(f.original_name)}</strong> (${esc(f.size_human || '')})</span>
+          <span style="font-size:11px;color:#DC2626;">Centang utk hapus</span>
+        </label>
+      `).join('');
+    } else {
+      $('existingFilesBox').classList.add('hidden');
+      $('existingFilesList').innerHTML = '';
+    }
+
+    $('formHeading').textContent = 'Edit Laporan: ' + r.id;
+    $('formSubheading').textContent = 'Perbarui data laporan atau tambahkan foto/dokumen lampiran baru.';
+    $('btnSubmitReport').textContent = '💾 Simpan Perubahan Laporan';
+    $('btnCancelEdit').classList.remove('hidden');
+    updateWaPreview();
+    switchTab('compose');
   }
 
-  // ---------- 4. MAHASISWA: KOMPLAIN ----------
-  if (currentPage === 'komplain') {
-    $('pageHeading').textContent = 'Komplain & Permintaan Perbaikan';
-    $('pageSubheading').textContent = 'Setiap pengajuan diverifikasi oleh Asdos (Operator) dan disetujui final oleh Dosen (Dual-ACC)';
-    root.innerHTML = `
-      <div class="grid-asym">
-        <div class="card">
-          <div class="card-title-bar"><h2>Ajukan Tiket Baru</h2></div>
-          <form onsubmit="submitKomplain(event, 'mhs')">
-            <div class="form-row">
-              <div class="form-group"><label>Kode MK</label><input id="kKode" placeholder="TIF703" required /></div>
-              <div class="form-group"><label>Kategori</label><select id="kKat"><option>Perbaikan Nilai Praktikum</option><option>Perbaikan KRS / Jadwal</option><option>Komplain Presensi</option></select></div>
-            </div>
-            <div class="form-group"><label>Detail Komplain / Bukti Perbaikan</label><textarea id="kDesc" rows="4" placeholder="Jelaskan kendala atau bukti perbaikan..." required></textarea></div>
-            <button type="submit" class="btn btn-primary full">Kirim ke Asdos &amp; Dosen</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-title-bar"><h2>Riwayat Tiket Komplain</h2></div>
-          ${kompList.map((t) => renderTicketCard(t, 'mahasiswa')).join('') || '<p class="muted">Belum ada tiket.</p>'}
+  $('confirmDeleteBtn').addEventListener('click', async () => {
+    if (!state.pendingDeleteId) return;
+    const { data } = await apiJson('delete', { id: state.pendingDeleteId });
+    $('deleteModal').classList.add('hidden');
+    state.pendingDeleteId = null;
+    if (!data.ok) {
+      toast(data.error || 'Gagal menghapus laporan.', 'err');
+      return;
+    }
+    toast('Laporan beserta lampirannya berhasil dihapus permanen.');
+    await loadAllData();
+  });
+
+  ['searchInput', 'filterKelas', 'filterStatus'].forEach((id) => {
+    $(id).addEventListener('input', renderReports);
+    $(id).addEventListener('change', renderReports);
+  });
+
+  // ==================== EXPORT CSV & PRINT RECAP ====================
+  $('btnExportCsv').addEventListener('click', () => {
+    const items = getFilteredReports();
+    if (!items.length) {
+      toast('Tidak ada data laporan untuk diekspor.', 'warn');
+      return;
+    }
+    const headers = ['No', 'Kode Laporan', 'Pertemuan', 'Kelas', 'Hari', 'Tanggal', 'Jam', 'Ruangan', 'Platform', 'Hadir', 'Total Mhs', 'Status', 'Judul', 'Deskripsi', 'Kendala', 'Jumlah Foto', 'Jumlah Dokumen', 'Status WA', 'Tautan A4'];
+    const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = items.map((r, i) => [
+      i + 1, r.id, r.pertemuan, r.kelas, r.hari, `="${r.tanggal}"`, r.jam, r.ruangan, r.platform,
+      r.hadir, r.total_mhs, r.status, r.judul, r.deskripsi, r.kendala,
+      (r.photos || []).length, (r.docs || []).length, r.wa_status, r.view_url,
+    ].map(csvCell).join(','));
+
+    const bom = '\uFEFF' + headers.map(csvCell).join(',') + '\r\n' + rows.join('\r\n');
+    const blob = new Blob([bom], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Rekap_Laporan_PBP_Adin_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.csv`;
+    a.click();
+    toast('Rekap Excel (CSV) berhasil diunduh!');
+  });
+
+  $('btnPrintRecap').addEventListener('click', () => {
+    const items = getFilteredReports();
+    const s = state.settings;
+    const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('printArea').innerHTML = `
+      <div class="p-kop">
+        <img src="logo-umc.png" alt="Logo UMC">
+        <div class="p-kop-t">
+          <div style="font-size:13pt;font-weight:800;color:#991B1B;">UNIVERSITAS MUHAMMADIYAH CIREBON</div>
+          <div style="font-size:10pt;font-weight:700;">FAKULTAS TEKNIK — PRODI S1 TEKNIK INFORMATIKA</div>
+          <div style="font-size:8.5pt;color:#475569;">Rekapitulasi Laporan Pelaksanaan Praktikum Pemrograman Berbasis Platform (PBP)</div>
         </div>
       </div>
-    `;
-    return;
-  }
-
-  // ---------- 5. MAHASISWA: BIODATA ----------
-  if (currentPage === 'biodata') {
-    $('pageHeading').textContent = 'Biodata Mahasiswa';
-    $('pageSubheading').textContent = 'Data profil akun yang sedang aktif pada Portal SIA UMC';
-    root.innerHTML = `
-      <div class="card" style="max-width:640px;">
-        <div class="card-title-bar"><h2>Identitas Akademik</h2><span class="badge badge-acc">Aktif</span></div>
-        <div class="kv-row"><span>Nama Lengkap</span><strong>${esc(currentUser.nama)}</strong></div>
-        <div class="kv-row"><span>NIM / Username</span><strong>${esc(currentUser.username)}</strong></div>
-        <div class="kv-row"><span>Program Studi</span><strong>${esc(currentUser.prodi)}</strong></div>
-        <div class="kv-row"><span>Semester</span><strong>Semester ${currentUser.semester || 7}</strong></div>
-        <div class="kv-row"><span>Universitas</span><strong>Universitas Muhammadiyah Cirebon (UMC)</strong></div>
-        <div class="kv-row"><span>Sumber Registrasi Akun</span><strong>${esc(currentUser.dibuat_oleh)}</strong></div>
+      <div style="font-size:9pt;margin-bottom:10px;">
+        <strong>Dosen Pengampu:</strong> ${esc(s.dosen_nama || 'Dr. Sugiyanto, M.Kom.')} (NIDN. ${esc(s.dosen_nidn || '0404067905')}) &nbsp;|&nbsp;
+        <strong>Asisten Dosen:</strong> ${esc(s.asdos_nama || 'Adin Nugraha')} (NIM. ${esc(s.asdos_nim || '230511143')}) &nbsp;|&nbsp;
+        <strong>Total:</strong> ${items.length} laporan
       </div>
-    `;
-    return;
-  }
-
-  // ---------- 6. DOSEN PAGES ----------
-  if (currentPage === 'dos-krs') {
-    $('pageHeading').textContent = 'Validasi & ACC Final KRS Mahasiswa';
-    $('pageSubheading').textContent = 'Setujui atau tolak mata kuliah KRS yang telah diverifikasi oleh Asdos';
-    root.innerHTML = `
-      <div class="card">
-        <div class="card-title-bar"><h2>Daftar KRS — Adin Nugraha (230511007)</h2></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Verifikasi Asdos</th><th>Status Final</th><th>Aksi Dosen</th></tr></thead>
-            <tbody>
-              ${mkList.map((mk) => `
-                <tr>
-                  <td><strong>${esc(mk.kode)}</strong></td>
-                  <td><strong>${esc(mk.nama)}</strong><br/><small style="color:#64748b;">${esc(mk.jadwal)}</small></td>
-                  <td>${mk.sks}</td>
-                  <td>${mk.verifikasi_asdos ? '<span class="badge badge-verif">Asdos ✓</span>' : '<span class="badge badge-wait">Belum Asdos</span>'}</td>
-                  <td><span class="badge ${krsBadge(mk.status_krs)}">${esc(mk.status_krs)}</span></td>
-                  <td>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                      <button class="btn btn-acc btn-sm" onclick="dosenAccKrs(${mk.id}, true)">ACC Dosen</button>
-                      <button class="btn btn-danger btn-sm" onclick="dosenAccKrs(${mk.id}, false)">Tolak</button>
-                    </div>
-                  </td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  if (currentPage === 'dos-nilai') {
-    $('pageHeading').textContent = 'Input & Revisi Nilai KHS';
-    $('pageSubheading').textContent = `Perubahan nilai otomatis memperbarui Grade, Bobot & IPK (Saat ini: ${ipkStr})`;
-    root.innerHTML = `
-      <div class="card">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Grade Saat Ini</th><th>Nilai Angka (0–100)</th><th>Simpan</th></tr></thead>
-            <tbody>
-              ${mkList.map((mk) => `
-                <tr>
-                  <td><strong>${esc(mk.kode)}</strong></td>
-                  <td>${esc(mk.nama)}</td>
-                  <td>${mk.sks}</td>
-                  <td><span class="badge badge-grade">${esc(mk.nilai_huruf)} (${Number(mk.bobot).toFixed(1)})</span></td>
-                  <td><input type="number" min="0" max="100" id="nilai-mk-${mk.id}" class="nilai-inline" value="${mk.nilai_angka}" /></td>
-                  <td><button class="btn btn-primary btn-sm" onclick="saveNilai(${mk.id})">Simpan</button></td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  if (currentPage === 'dos-komplain') {
-    $('pageHeading').textContent = 'ACC Komplain & Instruksi Perbaikan (Dosen)';
-    $('pageSubheading').textContent = 'Tinjau hasil verifikasi Asdos atau kirim instruksi perbaikan baru ke Asdos';
-    root.innerHTML = `
-      <div class="grid-asym">
-        <div class="card">
-          <div class="card-title-bar"><h2>Kirim Instruksi Perbaikan</h2></div>
-          <form onsubmit="submitKomplain(event, 'dosen')">
-            <div class="form-row">
-              <div class="form-group"><label>Kode MK</label><input id="kKode" placeholder="TIF701" required /></div>
-              <div class="form-group"><label>Kategori</label><select id="kKat"><option>Instruksi Perbaikan Nilai</option><option>Revisi Materi / Modul</option><option>Klarifikasi KRS</option></select></div>
-            </div>
-            <div class="form-group"><label>Catatan Dosen untuk Asdos/Mhs</label><textarea id="kDesc" rows="3" placeholder="Mohon verifikasi ulang tugas..." required></textarea></div>
-            <button type="submit" class="btn btn-primary full">Kirim ke Antrean Asdos</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-title-bar"><h2>Daftar Tiket Komplain &amp; Perbaikan</h2></div>
-          ${kompList.map((t) => renderTicketCard(t, 'dosen')).join('') || '<p class="muted">Tidak ada tiket.</p>'}
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  // ---------- 7. ASDOS (OPERATOR) PAGES ----------
-  if (currentPage === 'asd-hub') {
-    $('pageHeading').textContent = 'Portal AsdosHub PBP (Khusus Akun Asdos)';
-    $('pageSubheading').textContent = 'Manajemen Presensi 14 Pertemuan, Kalkulator Rubrik (40/25/20/15), Berita Acara & Laporan A4';
-    root.innerHTML = `
-      <div class="card" style="padding:12px;">
-        <div class="card-title-bar" style="padding:0 6px 10px;margin-bottom:10px;">
-          <h2>AsdosHub PBP Terintegrasi</h2>
-          <a href="${ASDOSHUB_URL}" target="_blank" class="btn btn-primary btn-sm">Buka Layar Penuh (Tab Baru) &nearr;</a>
-        </div>
-        <iframe src="${ASDOSHUB_URL}" title="Portal AsdosHub PBP" style="width:100%;height:760px;border:1px solid #e5e9f0;border-radius:10px;background:#fff;"></iframe>
-      </div>
-    `;
-    return;
-  }
-
-  if (currentPage === 'asd-komplain') {
-    $('pageHeading').textContent = 'Verifikasi & ACC Komplain (Operator Asdos)';
-    $('pageSubheading').textContent = 'Verifikasi keluhan/perbaikan dari Mahasiswa maupun instruksi dari Dosen (Dual-ACC)';
-    root.innerHTML = `
-      <div class="card">
-        <div class="card-title-bar">
-          <h2>Antrean Komplain &amp; Perbaikan Dua Arah</h2>
-          <span class="badge badge-sky">Total: ${kompList.length} Tiket</span>
-        </div>
-        ${kompList.map((t) => renderTicketCard(t, 'asdos')).join('') || '<p class="muted">Belum ada tiket.</p>'}
-      </div>
-    `;
-    return;
-  }
-
-  if (currentPage === 'asd-krs') {
-    $('pageHeading').textContent = 'Verifikasi Tahap 1 KRS Mahasiswa';
-    $('pageSubheading').textContent = 'Operator Asdos memverifikasi kelengkapan jadwal/prasyarat sebelum ACC Final Dosen';
-    root.innerHTML = `
-      <div class="card">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Kode</th><th>Mata Kuliah &amp; Jadwal</th><th>SKS</th><th>Verif Asdos</th><th>ACC Dosen</th><th>Status</th><th>Aksi Operator</th></tr></thead>
-            <tbody>
-              ${mkList.map((mk) => `
-                <tr>
-                  <td><strong>${esc(mk.kode)}</strong></td>
-                  <td><strong>${esc(mk.nama)}</strong><br/><small style="color:#64748b;">${esc(mk.jadwal)}</small></td>
-                  <td>${mk.sks}</td>
-                  <td>${mk.verifikasi_asdos ? '<span class="badge badge-verif">Verified ✓</span>' : '<span class="badge badge-wait">Belum</span>'}</td>
-                  <td>${mk.acc_dosen ? '<span class="badge badge-acc">ACC ✓</span>' : '<span class="badge badge-wait">Menunggu</span>'}</td>
-                  <td><span class="badge ${krsBadge(mk.status_krs)}">${esc(mk.status_krs)}</span></td>
-                  <td>
-                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                      <button class="btn btn-verif btn-sm" onclick="asdosVerifKrs(${mk.id}, true)">Verifikasi</button>
-                      <button class="btn btn-danger btn-sm" onclick="asdosVerifKrs(${mk.id}, false)">Batal</button>
-                    </div>
-                  </td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  if (currentPage === 'asd-users') {
-    $('pageHeading').textContent = 'Kelola & Daftarkan Akun (Operator Asdos)';
-    $('pageSubheading').textContent = 'Buat akun baru Mahasiswa, Dosen, atau Asdos — langsung bisa login di SIA Web & SIA Mobile';
-    root.innerHTML = `
-      <div class="grid-asym">
-        <div class="card">
-          <div class="card-title-bar"><h2>Daftarkan Akun Baru</h2></div>
-          <form onsubmit="submitAsdosCreateUser(event)">
-            <div class="form-row">
-              <div class="form-group"><label>Peran (Role)</label><select id="auRole"><option value="mahasiswa">Mahasiswa</option><option value="dosen">Dosen</option><option value="asdos">Asdos (Operator)</option></select></div>
-              <div class="form-group"><label>NIM / Username</label><input id="auUser" placeholder="230511020" required /></div>
-            </div>
-            <div class="form-group"><label>Nama Lengkap</label><input id="auNama" placeholder="Nama lengkap..." required /></div>
-            <div class="form-row">
-              <div class="form-group"><label>Prodi / Unit</label><input id="auProdi" value="S1 Teknik Informatika" required /></div>
-              <div class="form-group"><label>Semester</label><input type="number" id="auSem" value="7" min="0" max="14" /></div>
-            </div>
-            <div class="form-group"><label>Password Awal (min 4)</label><input id="auPass" value="umc123" minlength="4" required /></div>
-            <button type="submit" class="btn btn-primary full">Buat Akun Sekarang</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-title-bar"><h2>Daftar Seluruh Akun Terdaftar</h2><span class="badge badge-sky">${users.length} Akun</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Username / NIM</th><th>Nama &amp; Prodi</th><th>Role</th><th>Sumber</th><th>Aksi</th></tr></thead>
-              <tbody>
-                ${users.map((u) => {
-                  const rb = u.role === 'dosen' ? 'badge-grade' : u.role === 'asdos' ? 'badge-verif' : 'badge-acc';
-                  const del = [1, 2, 3].includes(u.id)
-                    ? '<span style="font-size:.74rem;color:#94a3b8;">Demo</span>'
-                    : `<button class="btn btn-danger btn-sm" onclick="deleteUserAccount(${u.id},'${esc(u.username)}')">Hapus</button>`;
-                  return `
-                    <tr>
-                      <td><strong>${esc(u.username)}</strong></td>
-                      <td><strong>${esc(u.nama)}</strong><br/><small style="color:#64748b;">${esc(u.prodi)}</small></td>
-                      <td><span class="badge ${rb}">${esc(u.role.toUpperCase())}</span></td>
-                      <td><small>${esc(u.dibuat_oleh)}</small></td>
-                      <td>${del}</td>
-                    </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-}
-
-// ==================== EXAM CARD MODAL ====================
-window.openExamModal = (type) => {
-  const mkList = (siaState && siaState.mata_kuliah) || [];
-  $('examModalTitle').textContent = `Kartu Peserta ${type} — TA 2026/2027 Ganjil (UMC)`;
-  $('examModalBody').innerHTML = `
-    <div style="font-size:0.86rem;margin-bottom:12px;">
-      <strong>Nama:</strong> ${esc(currentUser.nama)} &nbsp;|&nbsp; <strong>NIM:</strong> ${esc(currentUser.username)} &nbsp;|&nbsp; <strong>Prodi:</strong> ${esc(currentUser.prodi)}
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Status KRS</th><th>Paraf Pengawas</th></tr></thead>
+      <table class="p-table">
+        <thead>
+          <tr><th>No</th><th>Tanggal &amp; Jam</th><th>Kelas / Ruang</th><th>Pertemuan &amp; Judul</th><th>Hadir</th><th>Lampiran</th><th>Status</th></tr>
+        </thead>
         <tbody>
-          ${mkList.map((m) => `<tr><td>${esc(m.kode)}</td><td>${esc(m.nama)}</td><td>${m.sks}</td><td>${esc(m.status_krs)}</td><td></td></tr>`).join('')}
+          ${items.map((r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${esc(r.hari)}, ${esc(r.tanggal)}<br>${esc(r.jam)}</td>
+              <td><strong>${esc(r.kelas)}</strong><br>${esc(r.ruangan)}</td>
+              <td><strong>${esc(r.pertemuan)}</strong> — ${esc(r.judul)}<br><small>${esc(r.deskripsi)}</small></td>
+              <td>${r.hadir}/${r.total_mhs}</td>
+              <td>${(r.photos || []).length} foto<br>${(r.docs || []).length} dok</td>
+              <td>${esc(r.status)}</td>
+            </tr>
+          `).join('')}
         </tbody>
       </table>
-    </div>
-  `;
-  $('examModal').classList.remove('hidden');
-};
-window.closeExamModal = () => $('examModal').classList.add('hidden');
-
-// ==================== API ACTIONS ====================
-window.submitMhsKrs = async (e) => {
-  e.preventDefault();
-  await fetch(API_KRS, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      kode: $('mKode').value.trim(),
-      nama: $('mNama').value.trim(),
-      sks: Number($('mSks').value),
-      dosen: $('mDosen').value.trim(),
-      jadwal: $('mJadwal').value.trim(),
-    }),
+      <div class="p-sig">
+        <div>Mengetahui,<br><strong>Dosen Pengampu Mata Kuliah</strong><div style="height:52px;"></div><strong><u>${esc(s.dosen_nama || 'Dr. Sugiyanto, M.Kom.')}</u></strong><br>NIDN. ${esc(s.dosen_nidn || '0404067905')}</div>
+        <div>Cirebon, ${today}<br><strong>Asisten Dosen PBP</strong><div style="height:52px;"></div><strong><u>${esc(s.asdos_nama || 'Adin Nugraha')}</u></strong><br>NIM. ${esc(s.asdos_nim || '230511143')}</div>
+      </div>
+    `;
+    window.print();
   });
-  showToast('Mata kuliah diajukan ke KRS — menunggu verifikasi Asdos & ACC Dosen.');
-  fetchSia();
-};
 
-window.dropMk = async (id, kode) => {
-  if (!confirm(`Batalkan mata kuliah ${kode}?`)) return;
-  await fetch(`${API_KRS}/${id}`, { method: 'DELETE' });
-  showToast(`MK ${kode} dibatalkan.`);
-  fetchSia();
-};
+  // ==================== SCHEDULE TAB ====================
+  function renderScheduleTab() {
+    const wrap = $('scheduleCards');
+    wrap.innerHTML = '';
+    state.schedulePresets.forEach((p) => {
+      const card = document.createElement('div');
+      card.className = 'sched-card' + (p.warn ? ' warn' : '');
+      card.innerHTML = `
+        <div>
+          <div class="sched-head">
+            <strong>${esc(p.kelas)}</strong>
+            <span class="badge ${p.warn ? 'badge-warn' : 'badge-ok'}">${p.warn ? 'Konfirmasi Jam' : 'Normal'}</span>
+          </div>
+          <div class="sched-info" style="margin-top:8px;">
+            <div>📅 <strong>${esc(p.hari)}</strong></div>
+            <div>⏰ <span class="mono">${esc(p.jam)}</span> WIB</div>
+            <div>🏫 ${esc(p.ruangan)}</div>
+            <div style="font-size:11.5px;color:#64748B;margin-top:4px;">${esc(p.note)}</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-full">+ Buat Laporan ${esc(p.kelas)}</button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        resetComposeForm();
+        applyPresetToForm(p);
+        switchTab('compose');
+        toast(`Form diisi otomatis untuk kelas ${p.kelas} (${p.ruangan}).`);
+      });
+      wrap.appendChild(card);
+    });
 
-window.asdosVerifKrs = async (id, ok) => {
-  await fetch(`${API_KRS}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ verifikasi_asdos: ok }),
-  });
-  showToast(ok ? 'KRS diverifikasi oleh Asdos!' : 'Verifikasi Asdos dibatalkan.');
-  fetchSia();
-};
-
-window.dosenAccKrs = async (id, ok) => {
-  const body = ok ? { acc_dosen: true } : { status_krs: 'Ditolak', disetujui_oleh: 'Ditolak Dosen Wali' };
-  await fetch(`${API_KRS}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  showToast(ok ? 'KRS disetujui final oleh Dosen!' : 'KRS ditolak oleh Dosen.');
-  fetchSia();
-};
-
-window.saveNilai = async (id) => {
-  const val = Number($(`nilai-mk-${id}`).value);
-  await fetch(`${API_KRS}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nilai_angka: val }),
-  });
-  showToast(`Nilai MK #${id} disimpan (${val}) — IPK otomatis dihitung ulang!`);
-  fetchSia();
-};
-
-window.submitKomplain = async (e, actor) => {
-  e.preventDefault();
-  const payload = {
-    pengaju: `${actor === 'dosen' ? 'Dosen' : 'Mahasiswa'} (${currentUser.nama})`,
-    kode_mk: $('kKode').value.trim(),
-    kategori: $('kKat').value,
-    deskripsi: $('kDesc').value.trim(),
-  };
-  if (actor === 'dosen') {
-    payload.acc_dosen = true;
-    payload.catatan_dosen = 'Instruksi perbaikan langsung dari Dosen Pengampu.';
+    $('otherCoursesBody').innerHTML = state.otherCourses.map((c) => `
+      <tr>
+        <td><strong>${esc(c.hari)}</strong></td>
+        <td class="mono">${esc(c.jam)}</td>
+        <td>${esc(c.mk)}</td>
+        <td class="mono">${esc(c.kelas)}</td>
+        <td>${esc(c.ruangan)}</td>
+      </tr>
+    `).join('');
   }
-  await fetch(API_KOMPLAIN, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  showToast('Tiket komplain / perbaikan berhasil dikirim!');
-  fetchSia();
-};
 
-window.actTicket = async (id, actor, approve) => {
-  const noteEl = $(`note-${actor}-${id}`);
-  const note = noteEl ? noteEl.value.trim() : '';
-  const payload = {};
-  if (!approve) {
-    payload.status = 'Ditolak';
-    payload[actor === 'asdos' ? 'catatan_asdos' : 'catatan_dosen'] = note || `Ditolak oleh ${actor}`;
-  } else if (actor === 'asdos') {
-    payload.acc_asdos = true;
-    payload.catatan_asdos = note || 'Terverifikasi oleh Asdos (Operator).';
-  } else {
-    payload.acc_dosen = true;
-    payload.catatan_dosen = note || 'Disetujui final oleh Dosen.';
-  }
-  await fetch(`${API_KOMPLAIN}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  showToast(approve ? `Tiket #${id} di-ACC (${actor.toUpperCase()})!` : `Tiket #${id} ditolak.`);
-  fetchSia();
-};
+  // ==================== SETTINGS & PASSWORD ====================
+  function populateSettingsForm() {
+    const s = state.settings;
+    $('sDosenNama').value = s.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
+    $('sDosenNidn').value = s.dosen_nidn || '0404067905';
+    $('sDosenWa').value = s.dosen_wa || '';
+    $('sWaMode').value = s.wa_mode || 'hybrid';
+    $('sAutoOpenWa').checked = s.auto_open_wa !== false;
+    $('sWebhookUrl').value = s.custom_webhook_url || '';
+    $('sBaseUrl').value = s.public_base_url || 'https://pbp.adinnugraha.site';
+    $('sFonnteToken').value = '';
+    $('sFonnteStatus').textContent = s.has_fonnte_token
+      ? `Status token: Tersimpan (${s.fonnte_token_masked}) — Auto-kirim background aktif!`
+      : 'Status token: Belum diisi (memakai mode Auto-Buka WhatsApp gratis).';
 
-window.submitAsdosCreateUser = async (e) => {
-  e.preventDefault();
-  const payload = {
-    role: $('auRole').value,
-    username: $('auUser').value.trim(),
-    nama: $('auNama').value.trim(),
-    prodi: $('auProdi').value.trim(),
-    semester: Number($('auSem').value || 7),
-    password: $('auPass').value,
-    dibuat_oleh: `Asdos (${currentUser.nama})`,
-  };
-  const res = await fetch(API_USERS, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const json = await res.json();
-  showToast(json.message || json.error || 'Selesai');
-  if (res.ok) fetchSia();
-};
-
-window.deleteUserAccount = async (id, uname) => {
-  if (!confirm(`Hapus akun "${uname}"?`)) return;
-  const res = await fetch(`${API_USERS}/${id}`, { method: 'DELETE' });
-  const json = await res.json();
-  showToast(json.message || json.error || 'Akun dihapus.');
-  fetchSia();
-};
-
-// ==================== INIT EVENTS ====================
-$('authTabLogin').addEventListener('click', () => {
-  $('authTabLogin').classList.add('active');
-  $('authTabReg').classList.remove('active');
-  $('authLoginPanel').classList.remove('hidden');
-  $('authRegPanel').classList.add('hidden');
-});
-
-$('authTabReg').addEventListener('click', () => {
-  $('authTabReg').classList.add('active');
-  $('authTabLogin').classList.remove('active');
-  $('authRegPanel').classList.remove('hidden');
-  $('authLoginPanel').classList.add('hidden');
-});
-
-$('btnToggleLoginPass')?.addEventListener('click', () => {
-  const inp = $('loginPass');
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  $('btnToggleLoginPass').textContent = show ? 'Sembunyikan' : 'Tampilkan';
-});
-
-$('btnToggleRegPass')?.addEventListener('click', () => {
-  const inp = $('regPass');
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  $('btnToggleRegPass').textContent = show ? 'Tutup' : 'Lihat';
-});
-
-function validateRegIdentity() {
-  const role = $('regRole').value;
-  const val = $('regUser').value.trim();
-  const errEl = $('regUserErr');
-  errEl.classList.add('hidden');
-  if (!val) return true;
-  if (role === 'mahasiswa') {
-    if (!/^\d+$/.test(val)) {
-      errEl.textContent = 'NIM Mahasiswa hanya boleh berisi angka.';
-      errEl.classList.remove('hidden');
-      return false;
-    }
-    if (!/^(24|25|26)/.test(val)) {
-      errEl.textContent = 'NIM harus diawali prefix angkatan 24, 25, atau 26.';
-      errEl.classList.remove('hidden');
-      return false;
-    }
-  } else if (role === 'dosen') {
-    if (!/^\d{8,}$/.test(val)) {
-      errEl.textContent = 'NIDN Dosen harus berupa angka (minimal 8 digit).';
-      errEl.classList.remove('hidden');
-      return false;
+    if (state.user && state.user.username) {
+      $('pUsername').value = state.user.username;
     }
   }
-  return true;
-}
 
-$('regRole')?.addEventListener('change', () => {
-  const isDosen = $('regRole').value === 'dosen';
-  if ($('regUserLabel')) $('regUserLabel').textContent = isDosen ? 'NIDN Dosen (Angka)' : 'NIM (Prefix 24 / 25 / 26)';
-  $('regUser').placeholder = isDosen ? 'Contoh: 0412058809' : 'Contoh: 2505111099';
-  validateRegIdentity();
-});
-$('regUser')?.addEventListener('input', validateRegIdentity);
-
-$('loginForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const u = $('loginUser').value.trim();
-  const p = $('loginPass').value.trim();
-  if (!u || !p) {
-    $('loginError').textContent = 'NIM / NIDN / Username dan Password (Tanggal Lahir DDMMYYYY) wajib diisi.';
-    $('loginError').classList.remove('hidden');
-    return;
-  }
-  performLogin(u, p);
-});
-
-$('registerForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  $('regError').classList.add('hidden');
-  if (!validateRegIdentity()) return;
-  const u = $('regUser').value.trim();
-  const p = $('regPass').value.trim();
-  if (!u || !$('regNama').value.trim() || p.length < 4) {
-    $('regError').textContent = 'Identitas (NIM/NIDN), Nama Lengkap, dan Password Tanggal Lahir (min 4 karakter) wajib diisi.';
-    $('regError').classList.remove('hidden');
-    return;
-  }
-  const res = await fetch(API_REGISTER, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      role: $('regRole').value,
-      username: u,
-      nama: $('regNama').value.trim(),
-      prodi: $('regProdi').value.trim(),
-      password: p,
-    }),
+  $('settingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      dosen_nama: $('sDosenNama').value.trim(),
+      dosen_nidn: $('sDosenNidn').value.trim(),
+      dosen_wa: $('sDosenWa').value.trim(),
+      wa_mode: $('sWaMode').value,
+      auto_open_wa: $('sAutoOpenWa').checked,
+      fonnte_token: $('sFonnteToken').value.trim(),
+      custom_webhook_url: $('sWebhookUrl').value.trim(),
+      public_base_url: $('sBaseUrl').value.trim(),
+    };
+    const { data } = await apiJson('save_settings', payload);
+    if (!data.ok) {
+      toast(data.error || 'Gagal menyimpan pengaturan.', 'err');
+      return;
+    }
+    toast(data.message || 'Pengaturan WA tersimpan!');
+    await loadAllData();
   });
-  const json = await res.json();
-  if (!res.ok) {
-    $('regError').textContent = json.error || 'Registrasi gagal.';
-    $('regError').classList.remove('hidden');
-    return;
-  }
-  $('registerForm').reset();
-  currentUser = json.user;
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-  currentPage = 'dashboard';
-  enterPortal();
-  showToast(`Akun ${currentUser.username} terdaftar & langsung masuk!`);
-});
 
-$('btnLogout').addEventListener('click', () => {
-  currentUser = null;
-  sessionStorage.removeItem(SESSION_KEY);
-  $('loginForm').reset();
-  enterPortal();
-  showToast('Anda keluar. Silakan pilih peran lain.');
-});
-
-if ($('btnRefresh')) {
-  $('btnRefresh').addEventListener('click', () => {
-    fetchSia();
-    showToast('Data SIA tersinkronisasi!');
+  $('btnTestWa').addEventListener('click', async () => {
+    const { data } = await apiJson('test_wa', {});
+    if (!data.ok) {
+      toast(data.error || 'Gagal uji WA.', 'err');
+      return;
+    }
+    openWaModal({ view_url: '#' }, data.wa);
+    if (!data.wa.sent_auto && data.wa.wa_url) {
+      window.open(data.wa.wa_url, '_blank', 'noopener');
+    }
   });
-}
 
-$('btnToggleSb').addEventListener('click', () => {
-  if (window.innerWidth <= 820) {
-    const isOpen = $('sidebar').classList.toggle('open');
-    if ($('sbBackdrop')) $('sbBackdrop').classList.toggle('hidden', !isOpen);
-  } else {
-    $('sidebar').classList.toggle('collapsed');
-  }
-});
+  $('passForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const oldPass = $('pOldPass').value;
+    const newPass = $('pNewPass').value;
+    const confPass = $('pConfirmPass').value;
+    if (newPass !== confPass) {
+      toast('Konfirmasi password baru tidak sama.', 'err');
+      return;
+    }
+    const { data } = await apiJson('change_password', {
+      username: $('pUsername').value.trim(),
+      old_password: oldPass,
+      new_password: newPass,
+    });
+    if (!data.ok) {
+      toast(data.error || 'Gagal memperbarui password.', 'err');
+      return;
+    }
+    $('pOldPass').value = '';
+    $('pNewPass').value = '';
+    $('pConfirmPass').value = '';
+    toast(data.message || 'Password pribadi diperbarui!');
+  });
 
-const saved = sessionStorage.getItem(SESSION_KEY);
-if (saved) {
-  try { currentUser = JSON.parse(saved); } catch {}
-}
-enterPortal();
+  // ==================== MODAL CLOSE HANDLERS ====================
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.classList.add('hidden');
+    });
+  });
+
+  // INIT
+  $('fTanggal').value = new Date().toISOString().slice(0, 10);
+  checkAuth();
+})();

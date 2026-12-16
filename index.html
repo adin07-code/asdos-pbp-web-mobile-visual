@@ -1,167 +1,566 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIA Akademik UMC — Portal Multi-Role (Mahasiswa, Dosen &amp; Asdos)</title>
-  <link rel="icon" type="image/png" href="logo-umc.png" />
-  <link rel="stylesheet" href="style.css?v=umc12" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Laporan Praktikum PBP — Portal Pribadi Adin Nugraha (UMC)</title>
+  <link rel="icon" type="image/png" href="logo-umc.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=adin1">
 </head>
 <body>
-  <!-- ==================== HALAMAN LOGIN & REGISTER BERSIH ==================== -->
-  <section id="loginScreen" class="login-screen">
-    <div class="login-single">
-      <div class="login-brand-head">
-        <img src="logo-umc.png" alt="Logo Universitas Muhammadiyah Cirebon" class="umc-crest-img" />
-        <h1>SIA Akademik &amp; E-Class</h1>
-        <p>Universitas Muhammadiyah Cirebon</p>
-      </div>
 
-      <div class="login-form-box">
-        <div class="auth-tabs">
-          <button type="button" id="authTabLogin" class="auth-tab active">Masuk</button>
-          <button type="button" id="authTabReg" class="auth-tab">Daftar Akun</button>
-        </div>
-
-        <div id="authLoginPanel">
-          <form id="loginForm" novalidate>
-            <div class="form-group">
-              <label for="loginUser">NIM / NIDN / Username</label>
-              <input type="text" id="loginUser" placeholder="NIM (24/25/26...), NIDN Dosen, atau Username" autocomplete="username" required />
-              <small class="field-hint" id="loginUserHint">Mahasiswa: NIM (<code>24...</code>/<code>25...</code>/<code>26...</code>) &bull; Dosen: NIDN &bull; Asdos: Username</small>
-            </div>
-            <div class="form-group">
-              <label for="loginPass">Password (Tanggal Lahir SIA)</label>
-              <div class="pw-input-wrap">
-                <input type="password" id="loginPass" placeholder="Format DDMMYYYY (contoh: 17082004)" autocomplete="current-password" required />
-                <button type="button" id="btnToggleLoginPass" class="pw-toggle-btn">Tampilkan</button>
-              </div>
-              <small class="field-hint">Gunakan Tanggal Lahir format <code>DDMMYYYY</code> sesuai standar SIA.</small>
-            </div>
-            <div id="loginError" class="error-box hidden"></div>
-            <button type="submit" class="btn btn-primary full" style="padding:11px;font-size:.92rem;">Masuk ke Portal</button>
-          </form>
-        </div>
-
-        <div id="authRegPanel" class="hidden">
-          <form id="registerForm" novalidate>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="regRole">Daftar Sebagai</label>
-                <select id="regRole">
-                  <option value="mahasiswa">Mahasiswa (NIM)</option>
-                  <option value="dosen">Dosen (NIDN)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="regUser" id="regUserLabel">NIM (Prefix 24 / 25 / 26)</label>
-                <input type="text" id="regUser" inputmode="numeric" placeholder="Contoh: 2505111099" required />
-                <small class="field-error hidden" id="regUserErr"></small>
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="regNama">Nama Lengkap</label>
-              <input type="text" id="regNama" placeholder="Masukkan nama lengkap" required />
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="regProdi">Prodi / Unit</label>
-                <input type="text" id="regProdi" value="S1 Teknik Informatika" required />
-              </div>
-              <div class="form-group">
-                <label for="regPass">Password (Tgl Lahir DDMMYYYY)</label>
-                <div class="pw-input-wrap">
-                  <input type="password" id="regPass" placeholder="DDMMYYYY" minlength="4" required />
-                  <button type="button" id="btnToggleRegPass" class="pw-toggle-btn">Lihat</button>
-                </div>
-              </div>
-            </div>
-            <div id="regError" class="error-box hidden"></div>
-            <button type="submit" class="btn btn-primary full" style="padding:11px;font-size:.92rem;">Daftar &amp; Masuk</button>
-          </form>
+  <!-- ==================== LOGIN GATE (KHUSUS ADIN NUGRAHA) ==================== -->
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="logo-umc.png" alt="Logo UMC" class="login-logo">
+        <div>
+          <span class="private-pill">Akses Pribadi Operator</span>
+          <h1>E-Laporan Praktikum PBP</h1>
+          <p>Universitas Muhammadiyah Cirebon &bull; Prodi S1 Teknik Informatika</p>
         </div>
       </div>
 
-      <p class="login-copy">&copy; 2026 Universitas Muhammadiyah Cirebon &bull; Sistem Informasi Akademik</p>
+      <div class="login-owner-strip">
+        <div>
+          <small>Asisten Dosen (Pemilik Portal)</small>
+          <strong>Adin Nugraha</strong>
+        </div>
+        <div>
+          <small>Dosen Pengampu</small>
+          <strong>Dr. Sugiyanto, M.Kom.</strong>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form-stack" autocomplete="on" novalidate>
+        <div class="field">
+          <label for="loginUser">NIM / Username</label>
+          <input id="loginUser" name="username" type="text" placeholder="Masukkan NIM atau username" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <div class="pass-wrap">
+            <input id="loginPass" name="password" type="password" placeholder="Masukkan password pribadi" autocomplete="current-password" required>
+            <button type="button" id="toggleLoginPass" class="btn-eye" aria-label="Tampilkan password">Lihat</button>
+          </div>
+        </div>
+
+        <div id="loginError" class="alert-error hidden" role="alert"></div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">
+          Masuk ke Portal Pribadi
+        </button>
+      </form>
+
+      <div class="login-foot">
+        <span>Khusus operasional laporan Asisten Dosen Adin Nugraha</span>
+        <a href="https://adinnugraha.site/" target="_blank" rel="noopener">Portofolio &nearr;</a>
+      </div>
     </div>
   </section>
 
-  <!-- ==================== MODERN SIDEBAR + CRIMSON BACKDROP SHELL ==================== -->
-  <div id="sbBackdrop" class="sb-backdrop hidden" onclick="closeMobileSidebar()"></div>
-  <div id="appShell" class="app-layout hidden">
-    <!-- SIDEBAR PUTIH KIRI -->
-    <aside id="sidebar" class="sidebar">
-      <div class="sb-brand">
-        <img src="logo-umc.png" alt="Logo UMC" class="sb-logo-img" />
-        <div>
-          <strong class="sb-brand-title">SIA PBP</strong>
-          <small class="sb-brand-sub">E-Class &amp; Akademik</small>
-        </div>
-      </div>
+  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
+  <div id="appShell" class="app-shell hidden">
 
-      <div class="sb-profile">
-        <div id="sbAvatar" class="sb-avatar">AN</div>
-        <div id="sbName" class="sb-name">ADIN NUGRAHA</div>
-        <div id="sbUsername" class="sb-nim">230511143</div>
-        <span id="sbRolePill" class="sb-role-pill">Mahasiswa</span>
-      </div>
-
-      <nav id="sbNav" class="sb-nav" aria-label="Menu Portal"></nav>
-
-      <div class="sb-footer">
-        <button id="btnLogout" class="sb-logout" type="button">
-          <span>&#x21AA;</span> Keluar / Ganti Role
-        </button>
-      </div>
-    </aside>
-
-    <!-- AREA KONTEN KANAN -->
-    <div class="main-area">
-      <!-- TOPBAR MERAH UMC + BACKDROP MELENGKUNG -->
-      <div class="crimson-hero">
-        <header class="top-strip">
-          <div class="ts-left">
-            <button id="btnToggleSb" class="icon-toggle" type="button" title="Tampilkan/Sembunyikan Sidebar">&#9776;</button>
-            <span class="ta-info">TA : <strong>2026/2027 Ganjil</strong> &bull; <span id="liveClock">-</span></span>
+    <!-- HEADER -->
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <img src="logo-umc.png" alt="Logo UMC" class="brand-logo">
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <strong>E-Laporan Praktikum PBP</strong>
+              <span class="badge-private">Khusus Adin</span>
+            </div>
+            <small>Adin Nugraha (NIM. 230511143) &rarr; Dr. Sugiyanto, M.Kom. (NIDN. 0404067905)</small>
           </div>
-        </header>
-        <div class="hero-page-head">
-          <h1 id="pageHeading">Dashboard</h1>
-          <p id="pageSubheading">Ringkasan Akademik &amp; Aktivitas Perkuliahan Semester 7</p>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="https://github.com/adin07-code/asdos-pbp-web-mobile-visual" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm hide-xs">GitHub</a>
+          <a href="https://adinnugraha.site/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm hide-xs">Portofolio</a>
+          <button type="button" id="btnLogout" class="btn btn-light btn-sm">Keluar</button>
         </div>
       </div>
 
-      <!-- KONTEN DINAMIS OVERLAPPING -->
-      <main id="mainContent" class="content-wrap"></main>
+      <!-- DESKTOP NAV TABS -->
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <div class="main-nav-inner">
+          <button type="button" class="nav-tab active" data-tab="compose">📝 Buat Laporan</button>
+          <button type="button" class="nav-tab" data-tab="history">🗂️ Riwayat &amp; Arsip <span id="navCountBadge" class="tab-count">0</span></button>
+          <button type="button" class="nav-tab" data-tab="schedule">📅 Jadwal 6 Kelas</button>
+          <button type="button" class="nav-tab" data-tab="settings">⚙️ WA Bapak Sugiyanto &amp; Akun</button>
+        </div>
+      </nav>
+    </header>
 
-      <footer class="app-footer">
-        Copyright &copy; 2026 <strong>SIA Akademik PBP — Universitas Muhammadiyah Cirebon</strong> &bull; Asdos: Adin Nugraha (NIM. 230511143) &bull; Dosen: Dr. Sugiyanto, M.Kom. (NIDN. 0404067905)
-      </footer>
-    </div>
+    <!-- CONTENT CONTAINER -->
+    <main class="container no-print">
+
+      <!-- KPI STRIP -->
+      <section class="kpi-grid" aria-label="Ringkasan statistik">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Laporan</span>
+          <strong id="kpiReports" class="kpi-val mono">0</strong>
+          <small>Arsip praktikum tersimpan</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Foto Dokumentasi</span>
+          <strong id="kpiPhotos" class="kpi-val mono">0</strong>
+          <small>JPG / PNG / WEBP terunggah</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Dokumen PDF / ZIP</span>
+          <strong id="kpiDocs" class="kpi-val mono">0</strong>
+          <small>Lampiran siap unduh dosen</small>
+        </div>
+        <div class="kpi-card kpi-wa" id="kpiWaCard" role="button" tabindex="0" title="Klik untuk atur nomor WhatsApp Dr. Sugiyanto">
+          <span class="kpi-label">WhatsApp Dr. Sugiyanto</span>
+          <strong id="kpiWaStatus" class="kpi-val kpi-val-sm">Belum Diatur</strong>
+          <small id="kpiWaSub">Klik untuk isi nomor WA dosen</small>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 1: BUAT / EDIT LAPORAN ==================== -->
+      <section id="tab-compose" class="tab-panel active">
+        <div class="compose-layout">
+
+          <!-- FORM COLUMN -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 id="formHeading">Buat Laporan Praktikum Baru</h2>
+                <p id="formSubheading">Pilih kelas untuk isi otomatis hari, jam, &amp; ruangan — unggah foto/PDF/ZIP lalu kirim otomatis ke WA Bapak Sugiyanto.</p>
+              </div>
+              <button type="button" id="btnCancelEdit" class="btn btn-outline btn-sm hidden">Batal Edit</button>
+            </div>
+
+            <!-- QUICK CLASS PRESETS -->
+            <div class="quick-classes">
+              <span class="quick-label">Pilih Cepat Jadwal 6 Kelas PBP:</span>
+              <div id="quickClassChips" class="chip-row"></div>
+            </div>
+
+            <form id="reportForm" class="form-grid" novalidate>
+              <input type="hidden" id="editReportId" value="">
+
+              <div class="field col-2">
+                <label for="fJudul">Judul Laporan / Materi Praktikum <span class="req">*</span></label>
+                <input id="fJudul" name="judul" type="text" placeholder="Contoh: Praktikum Pertemuan 10 — Kalkulator JavaFX 21 (LKP 5B)" required>
+              </div>
+
+              <div class="field">
+                <label for="fPertemuan">Pertemuan</label>
+                <select id="fPertemuan" name="pertemuan">
+                  <option>Pertemuan 1</option><option>Pertemuan 2</option><option>Pertemuan 3</option>
+                  <option>Pertemuan 4</option><option>Pertemuan 5</option><option>Pertemuan 6</option>
+                  <option>Pertemuan 7</option><option>Pertemuan 8 (UTS)</option>
+                  <option selected>Pertemuan 9</option><option>Pertemuan 10</option><option>Pertemuan 11</option>
+                  <option>Pertemuan 12</option><option>Pertemuan 13</option><option>Pertemuan 14</option>
+                  <option>Pertemuan 15</option><option>Pertemuan 16 (UAS)</option><option>Sesi Tambahan / Bimbingan</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fPlatform">Platform / Topik</label>
+                <select id="fPlatform" name="platform">
+                  <option value="Visual / Desktop" selected>Visual / Desktop (JavaFX &amp; C# WPF)</option>
+                  <option value="Web (React / Express)">Web (HTML, JS, React, Express)</option>
+                  <option value="Mobile (Android Kotlin)">Mobile (Android Kotlin Compose)</option>
+                  <option value="Multi-Platform / Proyek">Multi-Platform / Deployment</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fKelas">Kelas <span class="req">*</span></label>
+                <input id="fKelas" name="kelas" type="text" list="kelasList" placeholder="Misal: TI24C" required>
+                <datalist id="kelasList">
+                  <option value="TI24A"><option value="TI24B"><option value="TI24C">
+                  <option value="TI24D"><option value="TI24E"><option value="TI24F">
+                </datalist>
+              </div>
+
+              <div class="field">
+                <label for="fRuangan">Ruangan / Lab <span class="req">*</span></label>
+                <input id="fRuangan" name="ruangan" type="text" list="ruangList" placeholder="Misal: Mahdor D 405" required>
+                <datalist id="ruangList">
+                  <option value="Mahdor D 404"><option value="Mahdor D 405"><option value="Mahdor D 406">
+                  <option value="Lab Komputer UMC"><option value="Google Meet (Online)">
+                </datalist>
+              </div>
+
+              <div class="field">
+                <label for="fHari">Hari</label>
+                <select id="fHari" name="hari">
+                  <option>Senin</option><option>Selasa</option><option>Rabu</option>
+                  <option>Kamis</option><option>Jumat</option><option>Sabtu</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fTanggal">Tanggal Pelaksanaan <span class="req">*</span></label>
+                <input id="fTanggal" name="tanggal" type="date" required>
+              </div>
+
+              <div class="field">
+                <label for="fJam">Jam Perkuliahan <span class="req">*</span></label>
+                <input id="fJam" name="jam" type="text" placeholder="Contoh: 07.30 – 10.00" required>
+              </div>
+
+              <div class="field">
+                <label for="fStatus">Status Pelaksanaan</label>
+                <select id="fStatus" name="status">
+                  <option value="Terlaksana">Terlaksana</option>
+                  <option value="Perlu Konfirmasi">Perlu Konfirmasi</option>
+                  <option value="Terkendala">Terkendala</option>
+                  <option value="Online / Pengganti">Online / Pengganti</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fHadir">Mahasiswa Hadir</label>
+                <input id="fHadir" name="hadir" type="number" min="0" max="200" value="35">
+              </div>
+
+              <div class="field">
+                <label for="fTotalMhs">Total Mahasiswa Kelas</label>
+                <input id="fTotalMhs" name="total_mhs" type="number" min="0" max="200" value="38">
+              </div>
+
+              <div class="field col-2">
+                <label for="fDeskripsi">Keterangan &amp; Deskripsi Kegiatan <span class="req">*</span></label>
+                <textarea id="fDeskripsi" name="deskripsi" rows="4" placeholder="Tuliskan ringkasan materi yang diajarkan, capaian mahasiswa, hasil demo/praktikum, dan catatan penting..." required></textarea>
+              </div>
+
+              <div class="field col-2">
+                <label for="fKendala">Kendala Teknis &amp; Solusi di Lab (Opsional)</label>
+                <textarea id="fKendala" name="kendala" rows="3" placeholder="Contoh: Jaringan lab lambat saat download Maven -> dibagikan paket offline apache-maven-3.9.9-bin.zip..."></textarea>
+              </div>
+
+              <div class="field col-2">
+                <label for="fRepoUrl">Link GitHub / Referensi Materi (Opsional)</label>
+                <input id="fRepoUrl" name="repo_url" type="url" placeholder="https://github.com/adin07-code/...">
+              </div>
+
+              <!-- EXISTING ATTACHMENTS (WHEN EDITING) -->
+              <div id="existingFilesBox" class="col-2 hidden">
+                <label>Lampiran Tersimpan (centang untuk hapus saat simpan)</label>
+                <div id="existingFilesList" class="existing-files-list"></div>
+              </div>
+
+              <!-- UPLOAD PHOTOS -->
+              <div class="field col-2">
+                <label>Upload Foto Dokumentasi Kelas (JPG, PNG, WEBP — maks 8 MB/foto)</label>
+                <div id="photoDropZone" class="dropzone">
+                  <input id="fPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                  <div class="dz-body">
+                    <span class="dz-icon">📷</span>
+                    <strong>Klik atau tarik foto ke sini</strong>
+                    <small>Bisa pilih banyak foto sekaligus (atau langsung kamera HP)</small>
+                  </div>
+                </div>
+                <div id="photoPreviewGrid" class="preview-photo-grid"></div>
+              </div>
+
+              <!-- UPLOAD DOCS PDF / ZIP -->
+              <div class="field col-2">
+                <label>Upload Dokumen Lampiran (PDF, ZIP, RAR, DOCX, XLSX, PPTX — maks 25 MB/file)</label>
+                <div id="docDropZone" class="dropzone dropzone-doc">
+                  <input id="fDocs" type="file" accept=".pdf,.zip,.rar,.docx,.xlsx,.pptx,.doc,.xls,.ppt" multiple>
+                  <div class="dz-body">
+                    <span class="dz-icon">📎</span>
+                    <strong>Klik atau tarik dokumen PDF / ZIP ke sini</strong>
+                    <small>Contoh: Laporan PDF, arsip source code ZIP, daftar hadir, atau modul</small>
+                  </div>
+                </div>
+                <div id="docPreviewList" class="preview-doc-list"></div>
+              </div>
+
+              <!-- AUTO WA TOGGLE -->
+              <div class="col-2 wa-check-box">
+                <label class="checkbox-row">
+                  <input id="fSendWa" type="checkbox" checked>
+                  <span>
+                    <strong>Kirim / Buka Chat WhatsApp Otomatis ke Dr. Sugiyanto, M.Kom.</strong>
+                    <small id="waModeHint">Mode Hybrid aktif: otomatis kirim via Fonnte jika token terisi, atau langsung buka WhatsApp siap kirim.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="col-2 form-actions">
+                <button type="button" id="btnResetForm" class="btn btn-outline">Reset Form</button>
+                <button type="submit" id="btnSubmitReport" class="btn btn-primary btn-lg">
+                  🚀 Unggah Laporan &amp; Kirim WA Bapak Sugiyanto
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- LIVE WHATSAPP PREVIEW COLUMN -->
+          <aside class="card wa-preview-card">
+            <div class="wa-preview-head">
+              <div>
+                <h3>Pratinjau Pesan WhatsApp</h3>
+                <small>Tujuan: <strong id="prevDosenName">Dr. Sugiyanto, M.Kom.</strong></small>
+              </div>
+              <span id="prevWaPill" class="pill-wa">WA Siap</span>
+            </div>
+            <div class="wa-phone-frame">
+              <div class="wa-bubble">
+                <pre id="waPreviewText"></pre>
+                <div class="wa-time">Otomatis terformat + link foto/PDF/ZIP &bull; ✓✓</div>
+              </div>
+            </div>
+            <div class="wa-preview-foot">
+              <button type="button" id="btnCopyPreviewWa" class="btn btn-outline btn-sm btn-full">📋 Salin Teks Pratinjau WA</button>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: RIWAYAT & ARSIP ==================== -->
+      <section id="tab-history" class="tab-panel">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2>Riwayat &amp; Arsip Laporan Praktikum</h2>
+              <p>Semua laporan, foto dokumentasi, dan file PDF/ZIP yang sudah diunggah ke server.</p>
+            </div>
+            <div class="toolbar-btns">
+              <button type="button" id="btnExportCsv" class="btn btn-emerald btn-sm">📊 Export Excel (CSV)</button>
+              <button type="button" id="btnPrintRecap" class="btn btn-outline btn-sm">🖨️ Cetak Rekap A4</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input id="searchInput" type="search" placeholder="Cari judul, kelas, ruangan, atau deskripsi...">
+            <select id="filterKelas">
+              <option value="">Semua Kelas</option>
+              <option value="TI24A">TI24A</option><option value="TI24B">TI24B</option><option value="TI24C">TI24C</option>
+              <option value="TI24D">TI24D</option><option value="TI24E">TI24E</option><option value="TI24F">TI24F</option>
+            </select>
+            <select id="filterStatus">
+              <option value="">Semua Status</option>
+              <option value="Terlaksana">Terlaksana</option>
+              <option value="Perlu Konfirmasi">Perlu Konfirmasi</option>
+              <option value="Terkendala">Terkendala</option>
+              <option value="Online / Pengganti">Online / Pengganti</option>
+            </select>
+          </div>
+
+          <div id="reportsList" class="reports-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: JADWAL 6 KELAS ==================== -->
+      <section id="tab-schedule" class="tab-panel">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2>Jadwal Praktikum PBP — 6 Kelas (TI24A–TI24F)</h2>
+              <p>Klik <strong>+ Buat Laporan</strong> pada kelas mana saja untuk langsung mengisi Hari, Jam, &amp; Ruangan secara otomatis.</p>
+            </div>
+          </div>
+          <div id="scheduleCards" class="schedule-grid"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-head">
+            <div>
+              <h3>Referensi Jadwal Mata Kuliah Lain Dr. Sugiyanto, M.Kom.</h3>
+              <p>Untuk koordinasi waktu bimbingan dan antisipasi irisan jadwal Selasa pukul 10.00 (TI24A).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="simple-table">
+              <thead>
+                <tr><th>Hari</th><th>Jam</th><th>Mata Kuliah</th><th>Kelas</th><th>Ruangan</th></tr>
+              </thead>
+              <tbody id="otherCoursesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PENGATURAN WA & AKUN ==================== -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="settings-grid">
+
+          <!-- WHATSAPP CONFIG -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Integrasi WhatsApp Bapak Dr. Sugiyanto, M.Kom.</h2>
+                <p>Atur nomor WA tujuan serta mode pengiriman otomatis setelah unggah laporan.</p>
+              </div>
+            </div>
+
+            <form id="settingsForm" class="form-stack">
+              <div class="field">
+                <label for="sDosenNama">Nama Dosen Pengampu</label>
+                <input id="sDosenNama" type="text" required>
+              </div>
+              <div class="field">
+                <label for="sDosenNidn">NIDN Dosen</label>
+                <input id="sDosenNidn" type="text" class="mono" required>
+              </div>
+              <div class="field">
+                <label for="sDosenWa">Nomor WhatsApp Dr. Sugiyanto, M.Kom.</label>
+                <input id="sDosenWa" type="tel" class="mono" placeholder="Contoh: 081234567890 atau 6281234567890">
+                <small class="help">Format <code>08...</code> otomatis dikonversi ke format internasional <code>628...</code>.</small>
+              </div>
+
+              <div class="field">
+                <label for="sWaMode">Mode Kirim WhatsApp Otomatis</label>
+                <select id="sWaMode">
+                  <option value="hybrid">Hybrid (Rekomendasi): Auto-Background Fonnte jika token ada, atau Auto-Buka wa.me</option>
+                  <option value="wa_me">Auto-Buka WhatsApp (wa.me) — Gratis Tanpa API Token</option>
+                  <option value="fonnte">Full Otomatis Background (Fonnte API / Webhook)</option>
+                </select>
+              </div>
+
+              <label class="checkbox-row">
+                <input id="sAutoOpenWa" type="checkbox" checked>
+                <span><strong>Otomatis buka tab WhatsApp setelah unggah</strong> (jika mode background belum aktif)</span>
+              </label>
+
+              <div class="divider"></div>
+
+              <div class="field">
+                <label for="sFonnteToken">Fonnte API Token (Opsional — untuk Kirim 100% Otomatis Tanpa Klik)</label>
+                <input id="sFonnteToken" type="password" placeholder="Tempel Token dari fonnte.com (kosongkan jika tidak mengubah)">
+                <small id="sFonnteStatus" class="help">Status token: Belum diisi.</small>
+              </div>
+
+              <div class="field">
+                <label for="sWebhookUrl">Custom WA Webhook URL (Opsional — n8n / Wablas / Bot Pribadi)</label>
+                <input id="sWebhookUrl" type="url" placeholder="https://...">
+              </div>
+
+              <div class="field">
+                <label for="sBaseUrl">URL Publik Website (untuk tautan foto &amp; PDF/ZIP di chat WA)</label>
+                <input id="sBaseUrl" type="url" placeholder="https://pbp.adinnugraha.site">
+              </div>
+
+              <div class="form-actions">
+                <button type="button" id="btnTestWa" class="btn btn-emerald">📱 Uji Kirim WA</button>
+                <button type="submit" class="btn btn-primary">💾 Simpan Pengaturan WA</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- PRIVATE ACCOUNT SECURITY -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Keamanan Akun Pribadi (Khusus Adin)</h2>
+                <p>Portal ini terkunci sesi PHP khusus untuk <strong>Adin Nugraha (NIM. 230511143)</strong>. Ganti password Anda secara berkala.</p>
+              </div>
+            </div>
+
+            <form id="passForm" class="form-stack">
+              <div class="field">
+                <label for="pUsername">NIM / Username Login Utama</label>
+                <input id="pUsername" type="text" class="mono" value="230511143">
+              </div>
+              <div class="field">
+                <label for="pOldPass">Password Lama</label>
+                <input id="pOldPass" type="password" required>
+              </div>
+              <div class="field">
+                <label for="pNewPass">Password Baru (min. 6 karakter)</label>
+                <input id="pNewPass" type="password" minlength="6" required>
+              </div>
+              <div class="field">
+                <label for="pConfirmPass">Konfirmasi Password Baru</label>
+                <input id="pConfirmPass" type="password" minlength="6" required>
+              </div>
+              <button type="submit" class="btn btn-primary">🔐 Perbarui Password Pribadi</button>
+            </form>
+
+            <div class="guide-box">
+              <strong>Cara Aktifkan Kirim WA 100% Otomatis di Background (Opsional):</strong>
+              <ol>
+                <li>Daftar akun gratis di <code>fonnte.com</code> lalu hubungkan WA Anda via scan QR.</li>
+                <li>Salin <strong>API Token</strong> device Anda lalu tempel di kolom <em>Fonnte API Token</em> di sebelah kiri.</li>
+                <li>Simpan pengaturan &amp; klik <strong>Uji Kirim WA</strong> — setiap laporan yang diunggah langsung terkirim otomatis ke WA Bapak Sugiyanto!</li>
+              </ol>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-bottom-nav no-print" aria-label="Navigasi mobile">
+      <button type="button" class="mnav-btn active" data-tab="compose"><span>📝</span><small>Lapor</small></button>
+      <button type="button" class="mnav-btn" data-tab="history"><span>🗂️</span><small>Arsip</small></button>
+      <button type="button" class="mnav-btn" data-tab="schedule"><span>📅</span><small>Jadwal</small></button>
+      <button type="button" class="mnav-btn" data-tab="settings"><span>⚙️</span><small>WA &amp; Akun</small></button>
+    </nav>
+
   </div>
 
-  <!-- BOTTOM NAVIGATION OTOMATIS UNTUK LAYAR HP -->
-  <nav id="mobileBottomNav" class="mobile-bottom-nav hidden" aria-label="Navigasi Mobile"></nav>
-
-  <!-- MODAL CETAK KARTU UTS / UAS -->
-  <div id="examModal" class="modal-overlay hidden">
-    <div class="modal-card">
+  <!-- ==================== POST-SUBMIT WA MODAL ==================== -->
+  <div id="waModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
       <div class="modal-head">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="logo-umc.png" alt="Logo UMC" style="width:36px;height:36px;object-fit:contain;" />
-          <h3 id="examModalTitle">Kartu Ujian Mahasiswa</h3>
-        </div>
-        <button type="button" class="modal-close" onclick="closeExamModal()">&times;</button>
+        <h3 id="waModalTitle">✅ Laporan Berhasil Diunggah!</h3>
+        <button type="button" class="modal-close" data-close="waModal">&times;</button>
       </div>
-      <div id="examModalBody"></div>
+      <div class="modal-body">
+        <div id="waModalStatus" class="wa-status-banner"></div>
+        <label class="small-lbl">Pesan WhatsApp untuk Dr. Sugiyanto, M.Kom.:</label>
+        <pre id="waModalMsg" class="modal-pre"></pre>
+      </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
-        <button type="button" class="btn btn-ghost" onclick="closeExamModal()">Tutup</button>
+        <button type="button" id="waModalCopyBtn" class="btn btn-outline btn-sm">📋 Salin Pesan</button>
+        <a id="waModalViewBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 Pratinjau A4</a>
+        <a id="waModalOpenBtn" href="#" target="_blank" rel="noopener" class="btn btn-emerald btn-sm">💬 Buka WhatsApp Bapak Sugiyanto &rarr;</a>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=umc12"></script>
+  <!-- ==================== DELETE CONFIRM MODAL ==================== -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h3>Hapus Laporan Permanen?</h3>
+        <button type="button" class="modal-close" data-close="deleteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalDesc"></p>
+        <p class="text-danger-sm">Seluruh foto dan file PDF/ZIP yang terlampir pada laporan ini juga akan dihapus dari server.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" data-close="deleteModal">Batal</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm">Ya, Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX MODAL ==================== -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" data-close="lightboxModal">&times;</button>
+      <img id="lightboxImg" src="" alt="Preview foto">
+      <div id="lightboxCap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE A4 RECAP (ONLY VISIBLE ON PRINT) ==================== -->
+  <section id="printArea" class="print-only"></section>
+
+  <!-- TOAST -->
+  <div id="toastStack" class="toast-stack no-print" aria-live="polite"></div>
+
+  <script src="app.js?v=adin1"></script>
 </body>
 </html>
