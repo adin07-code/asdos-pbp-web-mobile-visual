@@ -4,8 +4,6 @@
 
   const API = 'api.php';
   const state = {
-    authenticated: false,
-    user: null,
     reports: [],
     settings: {},
     schedulePresets: [],
@@ -49,81 +47,8 @@
     }
     const res = await fetch(`${API}?action=${encodeURIComponent(action)}`, opts);
     const data = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid.' }));
-    if (res.status === 401 && data.auth_required) {
-      showLoginScreen();
-    }
     return { status: res.status, data };
   }
-
-  // ==================== AUTH FLOW ====================
-  function showLoginScreen() {
-    state.authenticated = false;
-    $('appShell').classList.add('hidden');
-    $('loginView').classList.remove('hidden');
-    $('loginError').classList.add('hidden');
-  }
-
-  function showAppShell() {
-    state.authenticated = true;
-    $('loginView').classList.add('hidden');
-    $('appShell').classList.remove('hidden');
-  }
-
-  async function checkAuth() {
-    const { data } = await apiJson('auth_status');
-    if (data.ok && data.authenticated) {
-      state.user = data.user;
-      showAppShell();
-      await loadAllData();
-    } else {
-      showLoginScreen();
-    }
-  }
-
-  $('toggleLoginPass').addEventListener('click', () => {
-    const inp = $('loginPass');
-    const isPass = inp.type === 'password';
-    inp.type = isPass ? 'text' : 'password';
-    $('toggleLoginPass').textContent = isPass ? 'Sembunyi' : 'Lihat';
-  });
-
-  $('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const errEl = $('loginError');
-    errEl.classList.add('hidden');
-    const username = $('loginUser').value.trim();
-    const password = $('loginPass').value;
-    if (!username || !password) {
-      errEl.textContent = 'NIM / Username dan Password wajib diisi.';
-      errEl.classList.remove('hidden');
-      return;
-    }
-    const btn = $('loginBtn');
-    btn.disabled = true;
-    btn.textContent = 'Memverifikasi...';
-    try {
-      const { data } = await apiJson('login', { username, password });
-      if (!data.ok) {
-        errEl.textContent = data.error || 'Login gagal.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      state.user = data.user;
-      $('loginPass').value = '';
-      showAppShell();
-      toast('Selamat datang kembali, Adin Nugraha!');
-      await loadAllData();
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Masuk ke Portal Pribadi';
-    }
-  });
-
-  $('btnLogout').addEventListener('click', async () => {
-    await apiJson('logout', {});
-    toast('Anda telah keluar dari portal pribadi.');
-    showLoginScreen();
-  });
 
   // ==================== TABS ====================
   function switchTab(tabName) {
@@ -816,12 +741,14 @@
     `).join('');
   }
 
-  // ==================== SETTINGS & PASSWORD ====================
+  // ==================== SETTINGS ====================
   function populateSettingsForm() {
     const s = state.settings;
     $('sDosenNama').value = s.dosen_nama || 'Dr. Sugiyanto, M.Kom.';
     $('sDosenNidn').value = s.dosen_nidn || '0404067905';
     $('sDosenWa').value = s.dosen_wa || '';
+    $('sAsdosNama').value = s.asdos_nama || 'Adin Nugraha';
+    $('sAsdosNim').value = s.asdos_nim || '230511143';
     $('sWaMode').value = s.wa_mode || 'hybrid';
     $('sAutoOpenWa').checked = s.auto_open_wa !== false;
     $('sWebhookUrl').value = s.custom_webhook_url || '';
@@ -830,10 +757,6 @@
     $('sFonnteStatus').textContent = s.has_fonnte_token
       ? `Status token: Tersimpan (${s.fonnte_token_masked}) — Auto-kirim background aktif!`
       : 'Status token: Belum diisi (memakai mode Auto-Buka WhatsApp gratis).';
-
-    if (state.user && state.user.username) {
-      $('pUsername').value = state.user.username;
-    }
   }
 
   $('settingsForm').addEventListener('submit', async (e) => {
@@ -842,6 +765,8 @@
       dosen_nama: $('sDosenNama').value.trim(),
       dosen_nidn: $('sDosenNidn').value.trim(),
       dosen_wa: $('sDosenWa').value.trim(),
+      asdos_nama: $('sAsdosNama').value.trim(),
+      asdos_nim: $('sAsdosNim').value.trim(),
       wa_mode: $('sWaMode').value,
       auto_open_wa: $('sAutoOpenWa').checked,
       fonnte_token: $('sFonnteToken').value.trim(),
@@ -869,30 +794,6 @@
     }
   });
 
-  $('passForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const oldPass = $('pOldPass').value;
-    const newPass = $('pNewPass').value;
-    const confPass = $('pConfirmPass').value;
-    if (newPass !== confPass) {
-      toast('Konfirmasi password baru tidak sama.', 'err');
-      return;
-    }
-    const { data } = await apiJson('change_password', {
-      username: $('pUsername').value.trim(),
-      old_password: oldPass,
-      new_password: newPass,
-    });
-    if (!data.ok) {
-      toast(data.error || 'Gagal memperbarui password.', 'err');
-      return;
-    }
-    $('pOldPass').value = '';
-    $('pNewPass').value = '';
-    $('pConfirmPass').value = '';
-    toast(data.message || 'Password pribadi diperbarui!');
-  });
-
   // ==================== MODAL CLOSE HANDLERS ====================
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
@@ -903,7 +804,7 @@
     });
   });
 
-  // INIT
+  // INIT — langsung muat data tanpa portal login
   $('fTanggal').value = new Date().toISOString().slice(0, 10);
-  checkAuth();
+  loadAllData();
 })();

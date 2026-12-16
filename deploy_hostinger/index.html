@@ -8,63 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=adin1">
+  <link rel="stylesheet" href="style.css?v=adin2">
 </head>
 <body>
 
-  <!-- ==================== LOGIN GATE (KHUSUS ADIN NUGRAHA) ==================== -->
-  <section id="loginView" class="login-screen">
-    <div class="login-card">
-      <div class="login-brand">
-        <img src="logo-umc.png" alt="Logo UMC" class="login-logo">
-        <div>
-          <span class="private-pill">Akses Pribadi Operator</span>
-          <h1>E-Laporan Praktikum PBP</h1>
-          <p>Universitas Muhammadiyah Cirebon &bull; Prodi S1 Teknik Informatika</p>
-        </div>
-      </div>
-
-      <div class="login-owner-strip">
-        <div>
-          <small>Asisten Dosen (Pemilik Portal)</small>
-          <strong>Adin Nugraha</strong>
-        </div>
-        <div>
-          <small>Dosen Pengampu</small>
-          <strong>Dr. Sugiyanto, M.Kom.</strong>
-        </div>
-      </div>
-
-      <form id="loginForm" class="form-stack" autocomplete="on" novalidate>
-        <div class="field">
-          <label for="loginUser">NIM / Username</label>
-          <input id="loginUser" name="username" type="text" placeholder="Masukkan NIM atau username" autocomplete="username" required>
-        </div>
-
-        <div class="field">
-          <label for="loginPass">Password</label>
-          <div class="pass-wrap">
-            <input id="loginPass" name="password" type="password" placeholder="Masukkan password pribadi" autocomplete="current-password" required>
-            <button type="button" id="toggleLoginPass" class="btn-eye" aria-label="Tampilkan password">Lihat</button>
-          </div>
-        </div>
-
-        <div id="loginError" class="alert-error hidden" role="alert"></div>
-
-        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">
-          Masuk ke Portal Pribadi
-        </button>
-      </form>
-
-      <div class="login-foot">
-        <span>Khusus operasional laporan Asisten Dosen Adin Nugraha</span>
-        <a href="https://adinnugraha.site/" target="_blank" rel="noopener">Portofolio &nearr;</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
-  <div id="appShell" class="app-shell hidden">
+  <!-- ==================== MAIN APP (LANGSUNG MASUK — KHUSUS ADIN NUGRAHA) ==================== -->
+  <div id="appShell" class="app-shell">
 
     <!-- HEADER -->
     <header class="topbar no-print">
@@ -82,8 +31,7 @@
 
         <div class="topbar-actions">
           <a href="https://github.com/adin07-code/asdos-pbp-web-mobile-visual" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm hide-xs">GitHub</a>
-          <a href="https://adinnugraha.site/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm hide-xs">Portofolio</a>
-          <button type="button" id="btnLogout" class="btn btn-light btn-sm">Keluar</button>
+          <a href="https://adinnugraha.site/" target="_blank" rel="noopener" class="btn btn-light btn-sm">Portofolio &nearr;</a>
         </div>
       </div>
 
@@ -93,7 +41,7 @@
           <button type="button" class="nav-tab active" data-tab="compose">📝 Buat Laporan</button>
           <button type="button" class="nav-tab" data-tab="history">🗂️ Riwayat &amp; Arsip <span id="navCountBadge" class="tab-count">0</span></button>
           <button type="button" class="nav-tab" data-tab="schedule">📅 Jadwal 6 Kelas</button>
-          <button type="button" class="nav-tab" data-tab="settings">⚙️ WA Bapak Sugiyanto &amp; Akun</button>
+          <button type="button" class="nav-tab" data-tab="settings">⚙️ Pengaturan WA Bapak Sugiyanto</button>
         </div>
       </nav>
     </header>
@@ -454,41 +402,32 @@
             </form>
           </div>
 
-          <!-- PRIVATE ACCOUNT SECURITY -->
+          <!-- IDENTITAS ASDOS & PANDUAN AUTO-WA -->
           <div class="card">
             <div class="card-head">
               <div>
-                <h2>Keamanan Akun Pribadi (Khusus Adin)</h2>
-                <p>Portal ini terkunci sesi PHP khusus untuk <strong>Adin Nugraha (NIM. 230511143)</strong>. Ganti password Anda secara berkala.</p>
+                <h2>Identitas Operator &amp; Panduan Auto-WA</h2>
+                <p>Portal ini didesain langsung pakai khusus untuk <strong>Adin Nugraha (NIM. 230511143)</strong> tanpa hambatan halaman login.</p>
               </div>
             </div>
 
-            <form id="passForm" class="form-stack">
+            <div class="form-stack">
               <div class="field">
-                <label for="pUsername">NIM / Username Login Utama</label>
-                <input id="pUsername" type="text" class="mono" value="230511143">
+                <label for="sAsdosNama">Nama Asisten Dosen (Pelapor)</label>
+                <input id="sAsdosNama" type="text" value="Adin Nugraha">
               </div>
               <div class="field">
-                <label for="pOldPass">Password Lama</label>
-                <input id="pOldPass" type="password" required>
+                <label for="sAsdosNim">NIM Asisten Dosen</label>
+                <input id="sAsdosNim" type="text" class="mono" value="230511143">
               </div>
-              <div class="field">
-                <label for="pNewPass">Password Baru (min. 6 karakter)</label>
-                <input id="pNewPass" type="password" minlength="6" required>
-              </div>
-              <div class="field">
-                <label for="pConfirmPass">Konfirmasi Password Baru</label>
-                <input id="pConfirmPass" type="password" minlength="6" required>
-              </div>
-              <button type="submit" class="btn btn-primary">🔐 Perbarui Password Pribadi</button>
-            </form>
+            </div>
 
             <div class="guide-box">
-              <strong>Cara Aktifkan Kirim WA 100% Otomatis di Background (Opsional):</strong>
+              <strong>Cara Kerja Chat WA Otomatis ke Dr. Sugiyanto, M.Kom.:</strong>
               <ol>
-                <li>Daftar akun gratis di <code>fonnte.com</code> lalu hubungkan WA Anda via scan QR.</li>
-                <li>Salin <strong>API Token</strong> device Anda lalu tempel di kolom <em>Fonnte API Token</em> di sebelah kiri.</li>
-                <li>Simpan pengaturan &amp; klik <strong>Uji Kirim WA</strong> — setiap laporan yang diunggah langsung terkirim otomatis ke WA Bapak Sugiyanto!</li>
+                <li><strong>Mode Langsung (Gratis):</strong> Isi Nomor WA Bapak Sugiyanto di sebelah kiri lalu simpan. Setiap selesai unggah laporan + foto/PDF/ZIP, aplikasi otomatis membuka WhatsApp berisi teks laporan rapi + link lampiran &amp; A4 — tinggal klik Kirim.</li>
+                <li><strong>Mode 100% Otomatis di Background (Opsional via Fonnte):</strong> Daftar gratis di <code>fonnte.com</code>, scan QR WhatsApp, salin <strong>API Token</strong>, lalu tempel di kolom <em>Fonnte API Token</em>. Server PHP langsung mengirim chat WA otomatis tanpa perlu membuka WA!</li>
+                <li>Klik tombol <strong>📱 Uji Kirim WA</strong> kapan saja untuk mencoba format pesan sebelum praktikum.</li>
               </ol>
             </div>
           </div>
@@ -503,7 +442,7 @@
       <button type="button" class="mnav-btn active" data-tab="compose"><span>📝</span><small>Lapor</small></button>
       <button type="button" class="mnav-btn" data-tab="history"><span>🗂️</span><small>Arsip</small></button>
       <button type="button" class="mnav-btn" data-tab="schedule"><span>📅</span><small>Jadwal</small></button>
-      <button type="button" class="mnav-btn" data-tab="settings"><span>⚙️</span><small>WA &amp; Akun</small></button>
+      <button type="button" class="mnav-btn" data-tab="settings"><span>⚙️</span><small>Set WA</small></button>
     </nav>
 
   </div>
@@ -561,6 +500,6 @@
   <!-- TOAST -->
   <div id="toastStack" class="toast-stack no-print" aria-live="polite"></div>
 
-  <script src="app.js?v=adin1"></script>
+  <script src="app.js?v=adin2"></script>
 </body>
 </html>

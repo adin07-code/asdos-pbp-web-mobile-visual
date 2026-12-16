@@ -10,26 +10,11 @@ declare(strict_types=1);
 
 date_default_timezone_set('Asia/Jakarta');
 
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
-    || (intval($_SERVER['SERVER_PORT'] ?? 80) === 443);
-
-session_name('ADIN_LAPORAN_SESS');
-session_set_cookie_params([
-    'lifetime' => 60 * 60 * 24 * 7, // 7 hari
-    'path'     => '/',
-    'secure'   => $isHttps,
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
-session_start();
-
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
 const DATA_DIR        = __DIR__ . '/data';
-const AUTH_FILE       = DATA_DIR . '/auth.json';
 const SETTINGS_FILE   = DATA_DIR . '/settings.json';
 const REPORTS_FILE    = DATA_DIR . '/reports.json';
 const UPLOAD_PHOTOS   = __DIR__ . '/uploads/photos';
@@ -112,22 +97,6 @@ function get_default_settings(): array {
 
 function get_settings(): array {
     return array_merge(get_default_settings(), read_json_file(SETTINGS_FILE, []));
-}
-
-function get_auth(): array {
-    $auth = read_json_file(AUTH_FILE, []);
-    if (empty($auth['password_hash'])) {
-        $auth = [
-            'username'      => '230511143',
-            'aliases'       => ['adin', 'adin.nugraha', 'asdos.adin'],
-            'display_name'  => 'Adin Nugraha',
-            'nim'           => '230511143',
-            'password_hash' => password_hash('17082004', PASSWORD_BCRYPT),
-            'updated_at'    => date('Y-m-d H:i:s'),
-        ];
-        write_json_file(AUTH_FILE, $auth);
-    }
-    return $auth;
 }
 
 function get_schedule_presets(): array {
@@ -498,85 +467,14 @@ function process_uploads(string $fieldName, string $kind): array {
     return [$saved, $errors];
 }
 
-function is_authenticated(): bool {
-    return !empty($_SESSION['adin_logged_in']) && ($_SESSION['adin_logged_in'] === true);
-}
-
-function require_auth(): void {
-    if (!is_authenticated()) {
-        respond(['ok' => false, 'error' => 'Akses ditolak. Silakan login sebagai Adin Nugraha terlebih dahulu.', 'auth_required' => true], 401);
-    }
-}
-
 $action = trim((string)($_GET['action'] ?? $_POST['action'] ?? ''));
 
 // =========================================================================
-// PUBLIC AUTH ROUTES (KHUSUS ADIN NUGRAHA)
+// ROUTES — LANGSUNG AKSES (TANPA PORTAL LOGIN — KHUSUS ADIN NUGRAHA)
 // =========================================================================
-if ($action === 'auth_status') {
-    $auth = get_auth();
-    if (!is_authenticated()) {
-        respond(['ok' => true, 'authenticated' => false]);
-    }
-    respond([
-        'ok'            => true,
-        'authenticated' => true,
-        'user'          => [
-            'username'     => $auth['username'],
-            'display_name' => $auth['display_name'],
-            'nim'          => $auth['nim'],
-        ],
-    ]);
-}
-
-if ($action === 'login') {
-    $in = get_json_input();
-    $user = strtolower(trim((string)($in['username'] ?? '')));
-    $pass = (string)($in['password'] ?? '');
-
-    if ($user === '' || $pass === '') {
-        respond(['ok' => false, 'error' => 'NIM / Username dan Password wajib diisi.'], 400);
-    }
-
-    $auth = get_auth();
-    $validUsers = array_map('strtolower', array_merge([$auth['username']], $auth['aliases'] ?? []));
-    if (!in_array($user, $validUsers, true) || !password_verify($pass, (string)$auth['password_hash'])) {
-        respond(['ok' => false, 'error' => 'Akses ditolak. Kredensial tidak cocok dengan akun operator Adin Nugraha.'], 401);
-    }
-
-    session_regenerate_id(true);
-    $_SESSION['adin_logged_in'] = true;
-    $_SESSION['adin_login_at']  = date('Y-m-d H:i:s');
-
-    respond([
-        'ok'   => true,
-        'user' => [
-            'username'     => $auth['username'],
-            'display_name' => $auth['display_name'],
-            'nim'          => $auth['nim'],
-        ],
-    ]);
-}
-
-if ($action === 'logout') {
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-        $p = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
-    }
-    session_destroy();
-    respond(['ok' => true]);
-}
-
-// =========================================================================
-// PROTECTED ROUTES — WAJIB LOGIN SEBAGAI ADIN NUGRAHA
-// =========================================================================
-require_auth();
-
 if ($action === 'list') {
     $reports  = read_json_file(REPORTS_FILE, []);
     $settings = get_settings();
-    $auth     = get_auth();
 
     // Sort terbaru di atas
     usort($reports, static fn($a, $b) => strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? '')));
@@ -610,11 +508,6 @@ if ($action === 'list') {
 
     respond([
         'ok'               => true,
-        'user'             => [
-            'username'     => $auth['username'],
-            'display_name' => $auth['display_name'],
-            'nim'          => $auth['nim'],
-        ],
         'reports'          => $reports,
         'settings'         => $safeSettings,
         'schedule_presets' => get_schedule_presets(),
@@ -906,28 +799,6 @@ if ($action === 'test_wa') {
     ];
     $wa = dispatch_wa_notification($dummy, $settings);
     respond(['ok' => true, 'phone' => $phone, 'wa' => $wa]);
-}
-
-if ($action === 'change_password') {
-    $in = get_json_input();
-    $oldPass = (string)($in['old_password'] ?? '');
-    $newPass = (string)($in['new_password'] ?? '');
-    $newUser = trim((string)($in['username'] ?? ''));
-
-    $auth = get_auth();
-    if (!password_verify($oldPass, (string)$auth['password_hash'])) {
-        respond(['ok' => false, 'error' => 'Password lama tidak sesuai.'], 400);
-    }
-    if (strlen($newPass) < 6) {
-        respond(['ok' => false, 'error' => 'Password baru minimal 6 karakter.'], 400);
-    }
-    if ($newUser !== '') {
-        $auth['username'] = $newUser;
-    }
-    $auth['password_hash'] = password_hash($newPass, PASSWORD_BCRYPT);
-    $auth['updated_at']    = date('Y-m-d H:i:s');
-    write_json_file(AUTH_FILE, $auth);
-    respond(['ok' => true, 'message' => 'Kredensial login pribadi Adin Nugraha berhasil diperbarui.']);
 }
 
 respond(['ok' => false, 'error' => 'Aksi API tidak dikenal.'], 404);
