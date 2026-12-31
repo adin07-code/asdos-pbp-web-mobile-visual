@@ -82,9 +82,9 @@ function get_schedule_presets(): array {
         ['kelas' => 'TI24C', 'hari' => 'Senin',  'jam' => '07.30 – 10.00',  'ruangan' => 'Mahdor D 405', 'note' => 'Normal (2,5 Jam)', 'warn' => false],
         ['kelas' => 'TI24D', 'hari' => 'Senin',  'jam' => '10.00 – 12.30',  'ruangan' => 'Mahdor D 406', 'note' => 'Normal (2,5 Jam)', 'warn' => false],
         ['kelas' => 'TI24B', 'hari' => 'Senin',  'jam' => '13.00 – 15.30',  'ruangan' => 'Mahdor D 404', 'note' => 'Normal (2,5 Jam)', 'warn' => false],
-        ['kelas' => 'TI24A', 'hari' => 'Selasa', 'jam' => '07.30 – 15.00*', 'ruangan' => 'Mahdor D 405', 'note' => 'Perlu Konfirmasi Jam (bentrok Adv. Mobile 10.00)', 'warn' => true],
         ['kelas' => 'TI24E', 'hari' => 'Kamis',  'jam' => '07.30 – 10.00',  'ruangan' => 'Mahdor D 405', 'note' => 'Normal (2,5 Jam)', 'warn' => false],
-        ['kelas' => 'TI24F', 'hari' => 'Kamis',  'jam' => '13.00 – 22.00*', 'ruangan' => 'Mahdor D 406', 'note' => 'Perlu Konfirmasi Jam Selesai', 'warn' => true],
+        ['kelas' => 'TI24A', 'hari' => 'Kamis',  'jam' => '10.00 – 12.30',  'ruangan' => 'Mahdor D 405', 'note' => 'Normal (2,5 Jam)', 'warn' => false],
+        ['kelas' => 'TI24F', 'hari' => 'Kamis',  'jam' => '13.00 – 15.30',  'ruangan' => 'Mahdor D 406', 'note' => 'Normal (2,5 Jam)', 'warn' => false],
     ];
 }
 
