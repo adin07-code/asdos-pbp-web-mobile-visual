@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#991B1B">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Laporan PBP">
   <title>Laporan PBP — Adin Nugraha (UMC)</title>
   <link rel="icon" type="image/png" href="logo-umc.png">
   <link rel="apple-touch-icon" href="logo-umc.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=adin13">
+  <link rel="stylesheet" href="style.css?v=adin15">
 </head>
 <body>
 
@@ -32,7 +32,16 @@
           <span id="waTopLabel">Atur WA</span>
           <span>⚙️</span>
         </button>
+        <button type="button" id="btnAuthAction" class="pill-btn pill-auth-top hidden" title="Keluar / Masuk Mode Produksi">
+          <span id="authActionLabel">🔒 Keluar</span>
+        </button>
       </div>
+    </div>
+
+    <!-- DEMO MODE BANNER (AMAN UNTUK RECRUITER / PORTOFOLIO) -->
+    <div id="demoBanner" class="demo-banner hidden no-print">
+      <span>👁️ <strong>Mode Demo Portofolio (Sandbox)</strong> — Data contoh aman, tidak mengirim WhatsApp sungguhan.</span>
+      <button type="button" id="btnSwitchToAuth" class="demo-login-btn">🔐 Masuk Asdos</button>
     </div>
 
     <!-- DESKTOP SEGMENTED NAV -->
@@ -439,11 +448,34 @@
     </div>
   </div>
 
+  <!-- ==================== AUTH GATE (PROTEKSI MODE PRODUKSI) ==================== -->
+  <div id="authGate" class="auth-gate hidden no-print" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <div class="auth-card">
+      <img src="logo-umc.png" alt="UMC" class="auth-logo">
+      <span class="auth-pill">🔒 Portal Terproteksi</span>
+      <h2 id="authGateTitle">Portal E-Laporan Praktikum PBP</h2>
+      <p class="auth-sub">Akses data produksi &amp; pengiriman WhatsApp dilindungi PIN Asisten Dosen. Recruiter / pengunjung portofolio dapat langsung mencoba <strong>Mode Demo Sandbox</strong> tanpa login.</p>
+
+      <form id="authForm" class="auth-form" autocomplete="off">
+        <label for="authPinInput" class="auth-label">PIN Asisten Dosen (Mode Produksi)</label>
+        <input id="authPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN operator..." required>
+        <div id="authError" class="auth-error hidden"></div>
+        <button type="submit" id="btnAuthSubmit" class="btn-main">🔓 Masuk Mode Produksi</button>
+      </form>
+
+      <div class="auth-divider"><span>atau</span></div>
+
+      <button type="button" id="btnEnterDemo" class="btn-demo-enter">
+        👁️ Buka Mode Demo Portofolio (Read-Only Sandbox)
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== LIGHTBOX FOTO ==================== -->
   <div id="lightbox" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
     <div class="lb-box">
       <button type="button" class="lb-close" data-close="lightbox">&times;</button>
-      <img id="lbImg" src="" alt="Foto">
+      <img id="lbImg" alt="Foto" hidden>
       <div id="lbCap" class="lb-cap"></div>
     </div>
   </div>
@@ -454,6 +486,6 @@
   <!-- TOAST -->
   <div id="toastArea" class="toast-area no-print" aria-live="polite"></div>
 
-  <script src="app.js?v=adin13"></script></script>
+  <script src="app.js?v=adin15"></script>
 </body>
 </html>

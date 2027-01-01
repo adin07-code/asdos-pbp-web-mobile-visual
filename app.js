@@ -15,6 +15,8 @@
     filterKelas: '',
     deleteId: null,
     deferredInstall: null,
+    isDemo: new URLSearchParams(window.location.search).get('demo') === '1',
+    authenticated: false,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -85,13 +87,54 @@
   }
   document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
+  function showAuthGate(msg = '') {
+    $('authGate').classList.remove('hidden');
+    $('demoBanner').classList.add('hidden');
+    $('btnAuthAction').classList.add('hidden');
+    if (msg) {
+      $('authError').textContent = msg;
+      $('authError').classList.remove('hidden');
+    } else {
+      $('authError').classList.add('hidden');
+    }
+    setTimeout(() => $('authPinInput')?.focus(), 50);
+  }
+
+  function hideAuthGate() {
+    $('authGate').classList.add('hidden');
+    $('authError').classList.add('hidden');
+  }
+
+  function syncModeBanner() {
+    if (state.isDemo) {
+      $('demoBanner').classList.remove('hidden');
+      $('btnAuthAction').classList.add('hidden');
+    } else {
+      $('demoBanner').classList.add('hidden');
+      if (state.authenticated) {
+        $('btnAuthAction').classList.remove('hidden');
+        $('authActionLabel').textContent = '🔒 Keluar';
+      } else {
+        $('btnAuthAction').classList.add('hidden');
+      }
+    }
+  }
+
   // ==================== LOAD DATA ====================
   async function loadAll() {
-    const data = await apiJson('list');
-    if (!data.ok) {
-      toast('Gagal memuat data server.', 'err');
+    const data = await apiJson(state.isDemo ? 'demo' : 'list');
+    if (data.auth_required) {
+      state.authenticated = false;
+      showAuthGate();
       return;
     }
+    if (!data.ok) {
+      toast(data.error || 'Gagal memuat data server.', 'err');
+      return;
+    }
+    state.authenticated = !state.isDemo;
+    hideAuthGate();
+    syncModeBanner();
     state.reports = data.reports || [];
     state.settings = data.settings || {};
     state.presets = data.schedule_presets || [];
@@ -370,6 +413,51 @@
       return;
     }
 
+    if (state.isDemo) {
+      const demoId = 'DEMO-' + Date.now().toString().slice(-6);
+      const demoRec = {
+        id: demoId,
+        share_key: 'demo',
+        judul,
+        pertemuan: $('fPertemuan').value,
+        tanggal: $('fTanggal').value,
+        hari: $('fHari').value,
+        kelas: kelas.toUpperCase(),
+        jam: $('fJam').value.trim(),
+        ruangan: $('fRuangan').value.trim(),
+        platform: $('fPlatform').value,
+        hadir: Number($('fHadir').value || 0),
+        total_mhs: Number($('fTotalMhs').value || 0),
+        status: $('fStatus').value,
+        deskripsi: desk,
+        kendala: $('fKendala').value.trim(),
+        repo_url: $('fRepoUrl').value.trim(),
+        photos: [],
+        docs: [],
+        wa_status: 'ready_manual',
+        wa_log: 'Simulasi Mode Demo — tidak mengirim WhatsApp sungguhan',
+        wa_message: `*LAPORAN PRAKTIKUM PBP (MODE DEMO)*\nKelas: ${kelas.toUpperCase()} (${$('fRuangan').value.trim()})\nPertemuan: ${$('fPertemuan').value}\nMateri: ${judul}\n\n${desk}`,
+        wa_url: '',
+        view_url: '',
+        created_at: new Date().toISOString(),
+      };
+      state.reports.unshift(demoRec);
+      $('badgeCount').textContent = state.reports.length;
+      $('mobBadge').textContent = state.reports.length;
+      $('archiveStatsText').textContent = `${state.reports.length} laporan contoh (Mode Demo)`;
+      resetForm();
+      renderHistory();
+      toast('Mode Demo: Laporan simulasi ditambahkan secara lokal (tanpa ubah data produksi).');
+      openWaSheet({
+        title: '👁️ Simulasi Pratinjau WhatsApp (Mode Demo)',
+        status: 'Mode Demo Sandbox — Tidak mengirim pesan ke WhatsApp asli.',
+        msg: demoRec.wa_message,
+        waUrl: '',
+        viewUrl: '',
+      });
+      return;
+    }
+
     const editId = $('editId').value.trim();
     const fd = new FormData();
     if (editId) fd.append('id', editId);
@@ -503,6 +591,7 @@
       card.querySelectorAll('.h-photos img').forEach((im) => {
         im.addEventListener('click', () => {
           $('lbImg').src = im.dataset.src;
+          $('lbImg').hidden = false;
           $('lbCap').textContent = im.dataset.cap;
           $('lightbox').classList.remove('hidden');
         });
@@ -583,6 +672,16 @@
 
   $('btnConfirmDel').addEventListener('click', async () => {
     if (!state.deleteId) return;
+    if (state.isDemo) {
+      state.reports = state.reports.filter((r) => r.id !== state.deleteId);
+      $('delSheet').classList.add('hidden');
+      state.deleteId = null;
+      $('badgeCount').textContent = state.reports.length;
+      $('mobBadge').textContent = state.reports.length;
+      renderHistory();
+      toast('Mode Demo: Laporan simulasi dihapus secara lokal.');
+      return;
+    }
     const res = await apiJson('delete', { id: state.deleteId });
     $('delSheet').classList.add('hidden');
     state.deleteId = null;
@@ -685,6 +784,11 @@
 
   $('settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (state.isDemo) {
+      $('settingsSheet').classList.add('hidden');
+      toast('Mode Demo: Pengaturan WA dikunci (read-only). Masuk dengan PIN untuk mengubah.', 'warn');
+      return;
+    }
     const res = await apiJson('save_settings', {
       dosen_wa: $('sDosenWa').value.trim(),
       wa_mode: $('sWaMode').value,
@@ -703,6 +807,11 @@
   });
 
   $('btnTestWa').addEventListener('click', async () => {
+    if (state.isDemo) {
+      $('settingsSheet').classList.add('hidden');
+      toast('Mode Demo: Uji kirim WA dinonaktifkan agar tidak mengirim pesan sungguhan.', 'warn');
+      return;
+    }
     const res = await apiJson('test_wa', {});
     if (!res.ok) return toast('Gagal uji WA', 'err');
     $('settingsSheet').classList.add('hidden');
@@ -715,9 +824,69 @@
     if (!res.wa.sent_auto && res.wa.wa_url) window.open(res.wa.wa_url, '_blank', 'noopener');
   });
 
+  // AUTH GATE HANDLERS
+  $('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pin = $('authPinInput').value.trim();
+    if (!pin) return;
+    const btn = $('btnAuthSubmit');
+    btn.disabled = true;
+    $('authError').classList.add('hidden');
+    const res = await apiJson('login', { pin });
+    btn.disabled = false;
+    if (!res.ok) {
+      $('authError').textContent = res.error || 'PIN tidak valid.';
+      $('authError').classList.remove('hidden');
+      return;
+    }
+    $('authPinInput').value = '';
+    state.isDemo = false;
+    state.authenticated = true;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('demo');
+    window.history.replaceState({}, '', url.toString());
+    toast('Berhasil masuk Mode Produksi Asisten Dosen.');
+    await loadAll();
+  });
+
+  $('btnEnterDemo').addEventListener('click', async () => {
+    state.isDemo = true;
+    const url = new URL(window.location.href);
+    url.searchParams.set('demo', '1');
+    window.history.replaceState({}, '', url.toString());
+    await loadAll();
+    toast('Mode Demo Portofolio aktif (data contoh aman).');
+  });
+
+  $('btnSwitchToAuth').addEventListener('click', () => {
+    showAuthGate();
+  });
+
+  $('btnAuthAction').addEventListener('click', async () => {
+    await apiJson('logout', {});
+    state.authenticated = false;
+    state.reports = [];
+    toast('Anda telah keluar dari Mode Produksi.');
+    showAuthGate();
+  });
+
   // CLOSE SHEETS
-  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
-  document.querySelectorAll('.sheet-backdrop').forEach((bg) => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.add('hidden'); }));
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
+    $(b.dataset.close).classList.add('hidden');
+    if (b.dataset.close === 'lightbox') {
+      $('lbImg').hidden = true;
+      $('lbImg').removeAttribute('src');
+    }
+  }));
+  document.querySelectorAll('.sheet-backdrop').forEach((bg) => bg.addEventListener('click', (e) => {
+    if (e.target === bg) {
+      bg.classList.add('hidden');
+      if (bg.id === 'lightbox') {
+        $('lbImg').hidden = true;
+        $('lbImg').removeAttribute('src');
+      }
+    }
+  }));
 
   // INIT
   $('fTanggal').value = new Date().toISOString().slice(0, 10);

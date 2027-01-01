@@ -10,7 +10,24 @@ declare(strict_types=1);
 
 date_default_timezone_set('Asia/Jakarta');
 
+// Session cookie aman untuk autentikasi PIN Asisten Dosen (berlaku 30 hari)
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+session_name('PBP_ASDOS_SID');
+session_set_cookie_params([
+    'lifetime' => 60 * 60 * 24 * 30,
+    'path'     => '/',
+    'secure'   => $isHttps,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 require_once __DIR__ . '/db_config.php';
+
+const DEFAULT_OPERATOR_PIN = '230511';
 
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
@@ -506,8 +523,197 @@ function process_uploads(string $fieldName, string $kind): array {
 
 $action = trim((string)($_GET['action'] ?? $_POST['action'] ?? ''));
 
+function is_authenticated(): bool {
+    return !empty($_SESSION['pbp_auth']) && $_SESSION['pbp_auth'] === true;
+}
+
+function get_pin_hash(array $settings): string {
+    $stored = trim((string)($settings['operator_pin_hash'] ?? ''));
+    if ($stored !== '') {
+        return $stored;
+    }
+    return password_hash(DEFAULT_OPERATOR_PIN, PASSWORD_DEFAULT);
+}
+
+function verify_operator_pin(string $pin, array $settings): bool {
+    $stored = trim((string)($settings['operator_pin_hash'] ?? ''));
+    if ($stored !== '') {
+        return password_verify($pin, $stored);
+    }
+    return hash_equals(DEFAULT_OPERATOR_PIN, $pin);
+}
+
+function build_demo_payload(): array {
+    $demoSettings = [
+        'dosen_nama'          => 'Dr. Sugiyanto, M.Kom.',
+        'dosen_nidn'          => '0404067905',
+        'dosen_wa'            => '6281200000000',
+        'asdos_nama'          => 'Adin Nugraha',
+        'asdos_nim'           => '230511143',
+        'wa_mode'             => 'hybrid',
+        'auto_open_wa'        => false,
+        'has_fonnte_token'    => false,
+        'fonnte_token_masked' => '',
+        'fonnte_token'        => '',
+        'custom_webhook_url'  => '',
+        'public_base_url'     => 'https://pbp.adinnugraha.site',
+    ];
+    $demoReports = [
+        [
+            'id'         => 'DEMO-P11-TI24A',
+            'share_key'  => 'demo',
+            'judul'      => 'Praktikum P11 — REST API & Async State Management (Contoh Demo)',
+            'pertemuan'  => 'Pertemuan 11',
+            'tanggal'    => date('Y-m-d'),
+            'hari'       => 'Kamis',
+            'kelas'      => 'TI24A',
+            'jam'        => '10.00 – 12.30',
+            'ruangan'    => 'Mahdor D 405',
+            'platform'   => 'Multi-Platform',
+            'hadir'      => 36,
+            'total_mhs'  => 38,
+            'status'     => 'Terlaksana',
+            'deskripsi'  => 'Data contoh mode demo portofolio. Mahasiswa mempraktikkan integrasi REST API, validasi form, dan ekspor laporan terstruktur tanpa menyentuh data produksi asli.',
+            'kendala'    => 'Tidak ada kendala berarti; jaringan lab berjalan stabil.',
+            'repo_url'   => 'https://github.com/adin07-code/asdos-pbp-web-mobile-visual',
+            'asdos_nama' => 'Adin Nugraha',
+            'asdos_nim'  => '230511143',
+            'dosen_nama' => 'Dr. Sugiyanto, M.Kom.',
+            'dosen_nidn' => '0404067905',
+            'photos'     => [],
+            'docs'       => [],
+            'wa_status'  => 'sent_auto',
+            'wa_log'     => 'Mode Demo Sandbox — Simulasi pengiriman WA aktif',
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+            'view_url'   => '',
+            'wa_url'     => '',
+        ],
+        [
+            'id'         => 'DEMO-P10-TI24C',
+            'share_key'  => 'demo',
+            'judul'      => 'Praktikum P10 — Event-Driven JavaFX 21 & C# WPF (.NET 8) (Contoh Demo)',
+            'pertemuan'  => 'Pertemuan 10',
+            'tanggal'    => date('Y-m-d', strtotime('-3 days')),
+            'hari'       => 'Senin',
+            'kelas'      => 'TI24C',
+            'jam'        => '07.30 – 10.00',
+            'ruangan'    => 'Mahdor D 405',
+            'platform'   => 'Visual / Desktop',
+            'hadir'      => 34,
+            'total_mhs'  => 36,
+            'status'     => 'Terlaksana',
+            'deskripsi'  => 'Data contoh mode demo portofolio. Praktikum pembuatan aplikasi kalkulator dan formulir desktop berbasis JavaFX 21 serta komparasi arsitektur MVVM pada C# WPF.',
+            'kendala'    => 'Beberapa komputer lab perlu penyesuaian PATH JDK 21 dan berhasil diselesaikan di awal sesi.',
+            'repo_url'   => 'https://github.com/adin07-code/asdos-pbp-web-mobile-visual',
+            'asdos_nama' => 'Adin Nugraha',
+            'asdos_nim'  => '230511143',
+            'dosen_nama' => 'Dr. Sugiyanto, M.Kom.',
+            'dosen_nidn' => '0404067905',
+            'photos'     => [],
+            'docs'       => [],
+            'wa_status'  => 'ready_manual',
+            'wa_log'     => 'Mode Demo Sandbox',
+            'created_at' => date('Y-m-d H:i:s', strtotime('-3 days')),
+            'updated_at' => date('Y-m-d H:i:s', strtotime('-3 days')),
+            'view_url'   => '',
+            'wa_url'     => '',
+        ],
+    ];
+    foreach ($demoReports as &$dr) {
+        $dr['wa_message'] = build_wa_message($dr, $demoSettings);
+    }
+    unset($dr);
+
+    return [
+        'ok'               => true,
+        'demo'             => true,
+        'authenticated'    => is_authenticated(),
+        'reports'          => $demoReports,
+        'settings'         => $demoSettings,
+        'schedule_presets' => get_schedule_presets(),
+        'other_courses'    => get_other_courses(),
+        'stats'            => [
+            'total_reports'   => count($demoReports),
+            'total_photos'    => 0,
+            'total_docs'      => 0,
+            'wa_sent_auto'    => 1,
+            'wa_configured'   => true,
+            'persistent_safe' => true,
+            'storage'         => [
+                'photos_human'     => '0 B (Demo)',
+                'docs_human'       => '0 B (Demo)',
+                'app_total_human'  => 'Sandbox',
+                'app_total_bytes'  => 0,
+                'disk_available'   => false,
+                'disk_free_human'  => 'Mode Demo',
+                'disk_total_human' => 'Mode Demo',
+                'disk_used_pct'    => 1,
+                'outside_git'      => true,
+            ],
+        ],
+    ];
+}
+
 // =========================================================================
-// ROUTES — LANGSUNG AKSES (TANPA PORTAL LOGIN — KHUSUS ADIN NUGRAHA)
+// AUTH & PUBLIC DEMO ROUTES
+// =========================================================================
+if ($action === 'auth_status') {
+    respond(['ok' => true, 'authenticated' => is_authenticated()]);
+}
+
+if ($action === 'demo') {
+    respond(build_demo_payload());
+}
+
+if ($action === 'login') {
+    $lockUntil = (int)($_SESSION['pbp_lock_until'] ?? 0);
+    if ($lockUntil > time()) {
+        $wait = $lockUntil - time();
+        respond(['ok' => false, 'error' => "Terlalu banyak percobaan salah. Coba lagi dalam {$wait} detik."], 429);
+    }
+    $in = get_json_input();
+    $pin = trim((string)($in['pin'] ?? ''));
+    $settings = get_settings();
+    if ($pin === '' || !verify_operator_pin($pin, $settings)) {
+        $fails = (int)($_SESSION['pbp_fails'] ?? 0) + 1;
+        $_SESSION['pbp_fails'] = $fails;
+        if ($fails >= 5) {
+            $_SESSION['pbp_lock_until'] = time() + 60;
+            $_SESSION['pbp_fails'] = 0;
+            respond(['ok' => false, 'error' => 'PIN salah 5x. Akses dikunci sementara selama 60 detik.'], 429);
+        }
+        $sisa = 5 - $fails;
+        respond(['ok' => false, 'error' => "PIN tidak valid (sisa percobaan: {$sisa})."], 401);
+    }
+    $_SESSION['pbp_auth'] = true;
+    $_SESSION['pbp_fails'] = 0;
+    unset($_SESSION['pbp_lock_until']);
+    session_regenerate_id(true);
+    respond(['ok' => true, 'authenticated' => true]);
+}
+
+if ($action === 'logout') {
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+    }
+    session_destroy();
+    respond(['ok' => true, 'authenticated' => false]);
+}
+
+// Semua rute data & aksi produksi wajib terautentikasi PIN Asisten Dosen
+if (!is_authenticated()) {
+    respond([
+        'ok'            => false,
+        'auth_required' => true,
+        'error'         => 'Autentikasi PIN Asisten Dosen diperlukan untuk mengakses data produksi.',
+    ], 401);
+}
+
+// =========================================================================
+// PROTECTED PRODUCTION ROUTES (TERPROTEKSI PIN ASISTEN DOSEN)
 // =========================================================================
 if ($action === 'list') {
     $reports  = read_json_file(REPORTS_FILE, []);
