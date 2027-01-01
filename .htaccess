@@ -3,6 +3,9 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Blokir akses ke file/folder tersembunyi (.git, .env, .htaccess, dll.)
+  RewriteRule (^|/)\. - [F,L]
+
   # Lindungi folder data seed & storage live JSON dari akses publik
   RewriteRule ^(data|storage)/ - [F,L]
 
@@ -16,6 +19,12 @@ Options -Indexes
 </IfModule>
 
 <IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "microphone=(), geolocation=(), payment=(), usb=()"
+
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
